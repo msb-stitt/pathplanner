@@ -1,0 +1,527 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "path",
+      "name": "Features"
+    },
+    {
+      "op": "path",
+      "name": "Reversed"
+    },
+    {
+      "op": "path",
+      "name": "Unlimited"
+    },
+    {
+      "op": "call",
+      "target": "Features",
+      "method": "getGlobalConstraints",
+      "as": "gcF",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "Reversed",
+      "method": "getGlobalConstraints",
+      "as": "gcR",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "Unlimited",
+      "method": "getGlobalConstraints",
+      "as": "gcU",
+      "record": false
+    },
+    {
+      "op": "equals",
+      "a": "gcF",
+      "b": {
+        "ref": "gcR"
+      }
+    },
+    {
+      "op": "equals",
+      "a": "gcF",
+      "b": {
+        "ref": "gcU"
+      }
+    },
+    {
+      "op": "equals",
+      "a": "gcF",
+      "b": {
+        "ref": "gcF"
+      }
+    },
+    {
+      "op": "equals",
+      "a": "gcF",
+      "b": 1.0
+    },
+    {
+      "op": "call",
+      "target": "Features",
+      "method": "getGoalEndState",
+      "as": "goalF",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "Reversed",
+      "method": "getGoalEndState",
+      "as": "goalR",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "Unlimited",
+      "method": "getGoalEndState",
+      "as": "goalU",
+      "record": false
+    },
+    {
+      "op": "equals",
+      "a": "goalF",
+      "b": {
+        "ref": "goalR"
+      }
+    },
+    {
+      "op": "equals",
+      "a": "goalF",
+      "b": {
+        "ref": "goalU"
+      }
+    },
+    {
+      "op": "equals",
+      "a": "goalF",
+      "b": {
+        "ref": "goalF"
+      }
+    },
+    {
+      "op": "equals",
+      "a": "goalF",
+      "b": 1.0
+    },
+    {
+      "op": "call",
+      "target": "Features",
+      "method": "getIdealStartingState",
+      "as": "idealF",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "Reversed",
+      "method": "getIdealStartingState",
+      "as": "idealR",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "Unlimited",
+      "method": "getIdealStartingState",
+      "as": "idealU",
+      "record": false
+    },
+    {
+      "op": "equals",
+      "a": "idealF",
+      "b": {
+        "ref": "idealR"
+      }
+    },
+    {
+      "op": "equals",
+      "a": "idealF",
+      "b": {
+        "ref": "idealU"
+      }
+    },
+    {
+      "op": "equals",
+      "a": "idealF",
+      "b": {
+        "ref": "idealF"
+      }
+    },
+    {
+      "op": "equals",
+      "a": "idealF",
+      "b": 1.0
+    },
+    {
+      "op": "call",
+      "target": "Features",
+      "method": "getConstraintZones",
+      "as": "cz",
+      "record": false
+    },
+    {
+      "op": "item",
+      "list": "cz",
+      "index": 0,
+      "as": "cz0"
+    },
+    {
+      "op": "equals",
+      "a": "cz0",
+      "b": {
+        "ref": "cz0"
+      }
+    },
+    {
+      "op": "equals",
+      "a": "cz0",
+      "b": 1.0
+    },
+    {
+      "op": "call",
+      "target": "Features",
+      "method": "getRotationTargets",
+      "as": "rt",
+      "record": false
+    },
+    {
+      "op": "item",
+      "list": "rt",
+      "index": 0,
+      "as": "rt0"
+    },
+    {
+      "op": "equals",
+      "a": "rt0",
+      "b": {
+        "ref": "rt0"
+      }
+    },
+    {
+      "op": "equals",
+      "a": "rt0",
+      "b": 1.0
+    },
+    {
+      "op": "item",
+      "list": "rt",
+      "index": 1,
+      "as": "rt1"
+    },
+    {
+      "op": "equals",
+      "a": "rt0",
+      "b": {
+        "ref": "rt1"
+      }
+    },
+    {
+      "op": "call",
+      "target": "Features",
+      "method": "getEventMarkers",
+      "as": "em",
+      "record": false
+    },
+    {
+      "op": "item",
+      "list": "em",
+      "index": 0,
+      "as": "em0"
+    },
+    {
+      "op": "equals",
+      "a": "em0",
+      "b": {
+        "ref": "em0"
+      }
+    },
+    {
+      "op": "equals",
+      "a": "em0",
+      "b": 1.0
+    },
+    {
+      "op": "item",
+      "list": "em",
+      "index": 1,
+      "as": "em1"
+    },
+    {
+      "op": "equals",
+      "a": "em0",
+      "b": {
+        "ref": "em1"
+      }
+    },
+    {
+      "op": "call",
+      "target": "Features",
+      "method": "getAllPathPoints",
+      "as": "pp",
+      "record": false
+    },
+    {
+      "op": "item",
+      "list": "pp",
+      "index": 0,
+      "as": "pp0"
+    },
+    {
+      "op": "equals",
+      "a": "pp0",
+      "b": {
+        "ref": "pp0"
+      }
+    },
+    {
+      "op": "equals",
+      "a": "pp0",
+      "b": 1.0
+    },
+    {
+      "op": "item",
+      "list": "pp",
+      "index": 1,
+      "as": "pp1"
+    },
+    {
+      "op": "equals",
+      "a": "pp0",
+      "b": {
+        "ref": "pp1"
+      }
+    },
+    {
+      "op": "call",
+      "target": "Features",
+      "method": "getPointTowardsZones",
+      "as": "ptz",
+      "record": false
+    },
+    {
+      "op": "item",
+      "list": "ptz",
+      "index": 0,
+      "as": "ptz0"
+    },
+    {
+      "op": "equals",
+      "a": "ptz0",
+      "b": {
+        "ref": "ptz0"
+      }
+    },
+    {
+      "op": "equals",
+      "a": "ptz0",
+      "b": 1.0
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "fromPathPoints",
+      "args": [
+        {
+          "ref": "pp"
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.5,
+            1.0
+          ]
+        }
+      ],
+      "as": "fromPoints"
+    },
+    {
+      "op": "pathInfo",
+      "path": "fromPoints"
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "clearCache",
+      "py": "clearPathCache"
+    },
+    {
+      "op": "path",
+      "name": "Features",
+      "as": "Again"
+    },
+    {
+      "op": "equals",
+      "a": "Again",
+      "b": {
+        "ref": "Features"
+      }
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "waypointsFromPoses",
+      "args": [
+        {
+          "list": [
+            {
+              "pose": [
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "waypointsFromPoses",
+      "args": [
+        {
+          "list": [
+            {
+              "pose": [
+                2.0,
+                2.0,
+                0.0
+              ]
+            },
+            {
+              "pose": [
+                5.0,
+                3.0,
+                0.0
+              ]
+            }
+          ]
+        }
+      ],
+      "as": "w",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "ref": "w"
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.3
+          ]
+        }
+      ],
+      "as": "Made"
+    },
+    {
+      "op": "call",
+      "target": "Made",
+      "method": "flipPath",
+      "as": "MadeFlipped"
+    },
+    {
+      "op": "pathInfo",
+      "path": "MadeFlipped"
+    },
+    {
+      "op": "call",
+      "target": "Made",
+      "method": "mirrorPath",
+      "as": "MadeMirrored"
+    },
+    {
+      "op": "pathInfo",
+      "path": "MadeMirrored"
+    },
+    {
+      "op": "path",
+      "name": "Simple",
+      "choreo": true,
+      "split": 1
+    },
+    {
+      "op": "path",
+      "name": "Simple",
+      "choreo": true,
+      "split": 0
+    },
+    {
+      "op": "path",
+      "name": "Simple",
+      "choreo": true
+    },
+    {
+      "op": "path",
+      "name": "Simple.1",
+      "choreo": true
+    },
+    {
+      "op": "path",
+      "name": "Simple",
+      "choreo": true,
+      "split": 1
+    },
+    {
+      "op": "path",
+      "name": "NoSplits.x",
+      "choreo": true
+    },
+    {
+      "op": "path",
+      "name": "Version3",
+      "choreo": true
+    },
+    {
+      "op": "path",
+      "name": "TextVersion",
+      "choreo": true
+    },
+    {
+      "op": "path",
+      "name": "NoVersion",
+      "choreo": true
+    },
+    {
+      "op": "path",
+      "name": "TooNew",
+      "choreo": true
+    }
+  ]
+}

@@ -417,6 +417,15 @@ public class ScenarioRunner {
             Boolean.TRUE.equals(step.get("holonomic")));
       }
       case "chooser" -> chooser(step);
+      case "equals" ->
+          record(
+              "equals",
+              objects.get(step.get("a")).equals(arg(step.get("b"), Object.class, Object.class)));
+      case "item" ->
+          objects.put(
+              (String) step.get("as"),
+              ((List<?>) objects.get(step.get("list")))
+                  .get(((Number) step.get("index")).intValue()));
       case "setField" -> {
         java.lang.reflect.Field f =
             classFor((String) step.get("class")).getField((String) step.get("field"));

@@ -619,6 +619,14 @@ class Runner:
         self.objects[step.get('as', 'alone')] = command
         command.schedule()
 
+    def op_equals(self, step: dict) -> None:
+        """Records whether a stored object equals another, or a number: == here, equals in Java."""
+        self.record('equals', self.objects[step['a']] == self.arg(step['b']))
+
+    def op_item(self, step: dict) -> None:
+        """Stores an element of a stored list."""
+        self.objects[step['as']] = self.objects[step['list']][step['index']]
+
     def op_setField(self, step: dict) -> None:
         """Sets one of the library's static fields, such as FlippingUtil's symmetry."""
         setattr(CLASSES[step['class']], step['field'], self.arg(step['value']))

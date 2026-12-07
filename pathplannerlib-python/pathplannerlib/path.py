@@ -297,12 +297,15 @@ class PathPoint:
         return flipped
 
     def __eq__(self, other):
+        # As the Java library: the same point, or one within 1e-3 in distance and speed
+        if self is other:
+            return True
         return (isinstance(other, PathPoint)
+                and abs(other.distanceAlongPath - self.distanceAlongPath) < 1E-3
+                and abs(other.maxV - self.maxV) < 1E-3
                 and other.position == self.position
-                and other.holonomicRotation == self.rotationTarget
-                and other.constraints == self.constraints
-                and other.distanceAlongPath == self.distanceAlongPath
-                and other.maxV == self.maxV)
+                and other.rotationTarget == self.rotationTarget
+                and other.constraints == self.constraints)
 
 
 @dataclass(frozen=True)
@@ -525,13 +528,11 @@ class PathPlannerPath:
         with open(filePath, 'r') as f:
             fJson = json.loads(f.read())
 
-            version = 0
-
-            try:
-                version = int(fJson['version'])
-            except ValueError:
-                # Assume version 0
-                pass
+            # As the Java library: a version that is not a number is version 0
+            version = fJson.get('version')
+            if isinstance(version, bool) or not isinstance(version, (int, float)):
+                version = 0
+            version = int(version)
 
             if version > 3:
                 raise FileVersionException("Incompatible file version for '" + trajectory_name

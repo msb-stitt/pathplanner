@@ -153,6 +153,9 @@ CHOREO = {
                                  event('late', 0.6, 0.0, None)]),
     'NoSplits': choreo(0, [], []),
     'TooNew': choreo(4, [], []),
+    'Version3': choreo(3, [], []),
+    'TextVersion': choreo('2', [], []),
+    'NoVersion': {k: v for k, v in choreo(0, [], []).items() if k != 'version'},
 }
 
 
