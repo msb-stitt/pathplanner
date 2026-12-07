@@ -281,7 +281,7 @@ def calculateRadius(a: Translation2d, b: Translation2d, c: Translation2d) -> flo
     """
     vba = a - b
     vbc = c - b
-    cross_z = (vba.x * vbc.x) - (vba.x * vbc.x)
+    cross_z = (vba.x * vbc.y) - (vba.y * vbc.x)
     sign = 1 if cross_z < 0 else -1
 
     ab = a.distance(b)
@@ -290,9 +290,11 @@ def calculateRadius(a: Translation2d, b: Translation2d, c: Translation2d) -> flo
 
     p = (ab + bc + ac) / 2
     area = math.sqrt(math.fabs(p * (p - ab) * (p - bc) * (p - ac)))
+    numerator = sign * (ab * bc * ac)
     if area == 0:
-        return float('inf')
-    return sign * (ab * bc * ac) / (4 * area)
+        # As Java's division by zero: infinite with the numerator's sign, or not a number for 0
+        return math.nan if numerator == 0 else math.copysign(math.inf, numerator)
+    return numerator / (4 * area)
 
 
 def decimal_range(start: float, stop: float, increment: float):

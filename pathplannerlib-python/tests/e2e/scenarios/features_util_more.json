@@ -215,6 +215,207 @@
           4.0
         ]
       ]
+    },
+    {
+      "op": "call",
+      "class": "GeometryUtil",
+      "method": "calculateRadius",
+      "args": [
+        {
+          "translation": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "translation": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "translation": [
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "class": "GeometryUtil",
+      "method": "calculateRadius",
+      "args": [
+        {
+          "translation": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "translation": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "translation": [
+            1.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "class": "GeometryUtil",
+      "method": "calculateRadius",
+      "args": [
+        {
+          "translation": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "translation": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "translation": [
+            2.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "class": "GeometryUtil",
+      "method": "calculateRadius",
+      "args": [
+        {
+          "translation": [
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "translation": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "translation": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "class": "GeometryUtil",
+      "method": "calculateRadius",
+      "args": [
+        {
+          "translation": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "translation": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "translation": [
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "new",
+      "class": "DriveFeedforwards",
+      "args": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          3.0,
+          4.0
+        ],
+        [
+          5.0,
+          6.0
+        ],
+        [
+          7.0,
+          8.0
+        ],
+        [
+          9.0,
+          10.0
+        ]
+      ],
+      "as": "ffMade",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "ffMade",
+      "method": "reverse"
+    },
+    {
+      "op": "new",
+      "class": "DriveFeedforwards",
+      "args": [
+        [
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ],
+        [
+          5.0,
+          6.0,
+          7.0,
+          8.0
+        ],
+        [
+          9.0,
+          10.0,
+          11.0,
+          12.0
+        ],
+        [
+          13.0,
+          14.0,
+          15.0,
+          16.0
+        ],
+        [
+          17.0,
+          18.0,
+          19.0,
+          20.0
+        ]
+      ],
+      "as": "ffMade4",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "ffMade4",
+      "method": "reverse"
     }
   ]
 }

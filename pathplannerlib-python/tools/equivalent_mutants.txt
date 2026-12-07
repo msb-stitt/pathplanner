@@ -31,3 +31,5 @@ pathplannerlib.auto.xǁAutoBuilderǁconfigure__mutmut_56: the pathfind-to-pose c
 pathplannerlib.auto.xǁNamedCommandsǁgetCommand__mutmut_6: the warning's print_trace left to report_warning's default, which is False
 pathplannerlib.auto.xǁPathPlannerAutoǁ__init____mutmut_47: the auto file opened with open's default mode, which is 'r'
 pathplannerlib.auto.xǁPathPlannerAutoǁgetPathGroupFromAutoFile__mutmut_20: the auto file opened with open's default mode, which is 'r'
+pathplannerlib.util.x_decimal_range__mutmut_2: <= for < in the loop's test; where start equals stop, isclose holds and ends the loop either way
+pathplannerlib.util.xǁFlippingUtilǁflipFieldRotation__mutmut_4: the rotation turned by +pi for -pi, the same rotation; the two differ by 3.3e-16 at most in cosine or sine, from -360 to 360 degrees in 0.1 degree steps

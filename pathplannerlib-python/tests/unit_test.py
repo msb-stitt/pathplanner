@@ -2,6 +2,7 @@
 Unit tests of what only the Python library has, and of what no end-to-end scenario reaches. The
 scenarios in e2e/ hold the rest of the library to the Java library.
 """
+import itertools
 import math
 import os
 import pathlib
@@ -289,7 +290,9 @@ def test_pose_lerp_is_halfway_at_half():
 
 
 def test_decimal_range_stops_before_its_end():
-    assert list(decimal_range(0.0, 0.3, 0.1)) == pytest.approx([0.0, 0.1, 0.2])
+    """Ten values at most are read, so a range that does not end fails rather than hangs."""
+    assert list(itertools.islice(decimal_range(0.0, 0.3, 0.1), 10)) == pytest.approx([0.0, 0.1, 0.2])
+    assert list(itertools.islice(decimal_range(0.0, 0.25, 0.1), 10)) == pytest.approx([0.0, 0.1, 0.2])
 
 
 def wait_until(condition, seconds: float = 10.0) -> None:
