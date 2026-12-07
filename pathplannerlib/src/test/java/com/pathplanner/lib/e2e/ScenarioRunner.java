@@ -30,6 +30,7 @@ import com.pathplanner.lib.trajectory.PathPlannerTrajectoryState;
 import com.pathplanner.lib.trajectory.SwerveModuleTrajectoryState;
 import com.pathplanner.lib.trajectory.TrajectoryAccess;
 import com.pathplanner.lib.util.DriveFeedforwards;
+import com.pathplanner.lib.util.FlippingUtil;
 import com.pathplanner.lib.util.PPLibTelemetry;
 import com.pathplanner.lib.util.PPLibTesting;
 import com.pathplanner.lib.util.PathPlannerLogging;
@@ -320,6 +321,9 @@ public class ScenarioRunner {
       java.lang.reflect.Field comp = PPLibTelemetry.class.getDeclaredField("compMode");
       comp.setAccessible(true);
       comp.set(null, false);
+      FlippingUtil.symmetryType = FlippingUtil.FieldSymmetry.kRotational;
+      FlippingUtil.fieldSizeX = 16.54;
+      FlippingUtil.fieldSizeY = 8.07;
     } catch (ReflectiveOperationException e) {
       throw new IllegalStateException(e);
     }
@@ -413,6 +417,11 @@ public class ScenarioRunner {
             Boolean.TRUE.equals(step.get("holonomic")));
       }
       case "chooser" -> chooser(step);
+      case "setField" -> {
+        java.lang.reflect.Field f =
+            classFor((String) step.get("class")).getField((String) step.get("field"));
+        f.set(null, arg(step.get("value"), f.getType(), f.getGenericType()));
+      }
       case "followPathAlone" -> followPathAlone(step);
       case "logging" -> logging(step);
       case "telemetry" -> telemetry();
@@ -585,6 +594,10 @@ public class ScenarioRunner {
       } catch (ClassNotFoundException e) {
         // Try the next package.
       }
+    }
+    if (name.equals("FieldSymmetry")) {
+      // A module's class in Python, FlippingUtil's own in Java
+      return FlippingUtil.FieldSymmetry.class;
     }
     throw new IllegalArgumentException("No class " + name);
   }

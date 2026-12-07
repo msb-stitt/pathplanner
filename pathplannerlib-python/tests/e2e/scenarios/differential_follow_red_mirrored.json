@@ -1,0 +1,87 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/differential",
+  "robot": {
+    "drive": "differential",
+    "start": [
+      14.54,
+      2.0,
+      3.141592653589793
+    ]
+  },
+  "steps": [
+    {
+      "op": "setField",
+      "class": "FlippingUtil",
+      "field": "symmetryType",
+      "value": {
+        "enum": [
+          "FieldSymmetry",
+          "kMirrored"
+        ]
+      }
+    },
+    {
+      "op": "config"
+    },
+    {
+      "op": "namedCommand",
+      "name": "shoot",
+      "seconds": 0.1
+    },
+    {
+      "op": "namedCommand",
+      "name": "intake",
+      "seconds": 0.4
+    },
+    {
+      "op": "eventTrigger",
+      "name": "start shooter"
+    },
+    {
+      "op": "eventTrigger",
+      "name": "intake zone"
+    },
+    {
+      "op": "eventTrigger",
+      "name": "flag"
+    },
+    {
+      "op": "eventTrigger",
+      "name": "groups"
+    },
+    {
+      "op": "eventTrigger",
+      "name": "speaker",
+      "zone": true
+    },
+    {
+      "op": "path",
+      "name": "Features"
+    },
+    {
+      "op": "path",
+      "name": "Reversed"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "ltv"
+      },
+      "flip": true
+    },
+    {
+      "op": "followPath",
+      "path": "Features",
+      "as": "follow"
+    },
+    {
+      "op": "run",
+      "seconds": 7.0,
+      "every": 5
+    },
+    {
+      "op": "scheduled",
+      "command": "follow"
+    }
+  ]
+}

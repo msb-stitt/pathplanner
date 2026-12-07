@@ -36,7 +36,7 @@ from pathplannerlib.path import (ConstraintsZone, EventMarker, GoalEndState, Ide
                                  RotationTarget, Waypoint)
 from pathplannerlib.trajectory import (PathPlannerTrajectory, PathPlannerTrajectoryState,
                                        SwerveModuleTrajectoryState)
-from pathplannerlib.util import DriveFeedforwards
+from pathplannerlib.util import DriveFeedforwards, FieldSymmetry, FlippingUtil
 from pathplannerlib.pathfinders import LocalADStar
 from pathplannerlib.pathfinding import Pathfinding
 from pathplannerlib.commands import FollowPathCommand
@@ -208,6 +208,9 @@ def reset_library() -> None:
     Pathfinding._pathfinder = None
     PathPlannerAuto.setCurrentTrajectory(None)
     PPLibTelemetry._compMode = False
+    FlippingUtil.symmetryType = FieldSymmetry.kRotational
+    FlippingUtil.fieldSizeX = 16.54
+    FlippingUtil.fieldSizeY = 8.07
 
 
 def _classes() -> dict:
@@ -615,6 +618,10 @@ class Runner:
             self.config, lambda: self.flip)
         self.objects[step.get('as', 'alone')] = command
         command.schedule()
+
+    def op_setField(self, step: dict) -> None:
+        """Sets one of the library's static fields, such as FlippingUtil's symmetry."""
+        setattr(CLASSES[step['class']], step['field'], self.arg(step['value']))
 
     def op_configureCustom(self, step: dict) -> None:
         """Configures AutoBuilder with a builder whose command records the path it was given."""
