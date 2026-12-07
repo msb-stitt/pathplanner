@@ -33,5 +33,11 @@ Homepage = "https://github.com/mjansen4857/pathplanner"
 branch = true
 source = ["pathplannerlib"]
 
+[tool.mutmut]
+source_paths = ["pathplannerlib/"]
+pytest_add_cli_args_test_selection = ["tests/"]
+# The end-to-end tests start planning threads in the process mutmut would fork its workers from
+process_isolation = "forkserver"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

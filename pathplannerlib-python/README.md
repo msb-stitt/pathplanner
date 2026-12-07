@@ -9,7 +9,8 @@ runs in both libraries on a first-order model robot, `tests/e2e/robot.py` and th
 `FirstOrderRobot`, in simulated time. The Java library's `ScenarioTraceTest` holds its trace to
 the one committed in `tests/e2e/traces`, and the Python tests compare their own trace with it.
 `tests/e2e/traces/motors.json` holds the drive motors the Java library's WPILib gives, which the
-Python tests use in place of their own WPILib's.
+Python tests use in place of their own WPILib's. `tests/unit_test.py` holds what only the Python
+library has and what no scenario reaches.
 
 Make the Python environment:
 

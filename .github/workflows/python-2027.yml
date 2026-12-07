@@ -10,6 +10,11 @@ on:
     - cron: '17 6 * * 1'
   workflow_dispatch:
 
+# A newer push to the branch cancels the run it replaces, so runs do not pile up on Maven Central
+concurrency:
+  group: python-2027-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
 jobs:
   check:
     if: github.event_name != 'schedule'
