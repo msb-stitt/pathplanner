@@ -4,3 +4,4 @@
 pathplannerlib.events.xǁEventSchedulerǁcancelCommand__mutmut_6: None for False in the scheduler's own map of running commands, which it reads only as true or false
 pathplannerlib.events.xǁEventSchedulerǁexecute__mutmut_13: None for False in the scheduler's own map of running commands, which it reads only as true or false
 pathplannerlib.events.xǁEventSchedulerǁend__mutmut_3: None for the scheduler handed to each event's cancelEvent, which no event reads
+pathplannerlib.controller.xǁPPHolonomicDriveControllerǁcalculateRobotRelativeSpeeds__mutmut_12: the 0 dropped from ChassisVelocities(xFF, yFF, 0), whose omega defaults to 0

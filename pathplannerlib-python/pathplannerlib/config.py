@@ -21,12 +21,12 @@ class PIDConstants:
         kP (float): P
         kI (float): I
         kD (float): D
-        iZone (float): Integral range
+        iZone (float): Integral range, 1.0 unless given, as the Java library's
     """
     kP: float = 0.0
     kI: float = 0.0
     kD: float = 0.0
-    iZone: float = 0.0
+    iZone: float = 1.0
 
 
 class ModuleConfig:

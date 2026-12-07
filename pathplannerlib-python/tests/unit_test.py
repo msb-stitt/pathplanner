@@ -140,6 +140,17 @@ def test_ltv_controller_positional_error_is_the_last_distance_to_the_target():
     assert controller.getPositionalError() == 0.0
 
 
+def test_ltv_controller_takes_its_arguments_by_keyword():
+    """Python alone can name WPILib's arguments; the controller is the same either way."""
+    target = PathPlannerTrajectoryState()
+    target.pose = Pose2d(4.0, 5.0, Rotation2d(0.3))
+    target.linearVelocity = 1.0
+    pose = Pose2d(1.0, 1.0, Rotation2d())
+    by_position = PPLTVController(0.02).calculateRobotRelativeSpeeds(pose, target)
+    by_keyword = PPLTVController(dt=0.02).calculateRobotRelativeSpeeds(pose, target)
+    assert (by_keyword.vx, by_keyword.omega) == (by_position.vx, by_position.omega)
+
+
 def test_pose_lerp_is_halfway_at_half():
     pose = poseLerp(Pose2d(0.0, 0.0, Rotation2d()), Pose2d(2.0, 4.0, Rotation2d(1.0)), 0.5)
     assert (pose.x, pose.y, pose.rotation().radians()) == pytest.approx((1.0, 2.0, 0.5))
