@@ -1,0 +1,16 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/motor_miniCIM",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    }
+  ]
+}

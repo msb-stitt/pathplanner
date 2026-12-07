@@ -326,7 +326,11 @@ class Runner:
     # The operations, each named as the scenario's "op".
 
     def op_config(self, step: dict) -> None:
-        c = RobotConfig.fromGUISettings()
+        try:
+            c = RobotConfig.fromGUISettings()
+        except ValueError:
+            self.record('config', ['error'])
+            return
         self.config = c
         self.objects['config'] = c
         m = c.moduleConfig

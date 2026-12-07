@@ -786,7 +786,13 @@ public class ScenarioRunner {
   }
 
   private void config() throws Exception {
-    RobotConfig c = RobotConfig.fromGUISettings();
+    RobotConfig c;
+    try {
+      c = RobotConfig.fromGUISettings();
+    } catch (IllegalArgumentException e) {
+      record("config", list("error"));
+      return;
+    }
     config = c;
     objects.put("config", c);
     var m = c.moduleConfig;
