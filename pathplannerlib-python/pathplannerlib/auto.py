@@ -1,14 +1,15 @@
 from commands2.functionalcommand import FunctionalCommand
 import commands2.cmd as cmd
 from wpilib import EventLoop
-from .path import PathPlannerPath, PathConstraints
-from typing import Callable, List
+from .path import PathPlannerPath, PathConstraints, FileVersionException
+from typing import Callable, Dict, List, Union
 from wpimath import Pose2d, Translation2d
 from wpimath import ChassisVelocities
 from .commands import FollowPathCommand, PathfindingCommand, PathfindThenFollowPath
 from .util import FlippingUtil, DriveFeedforwards
 from .controller import PathFollowingController
-from .events import EventTrigger, PointTowardsZoneTrigger
+from .events import EventTrigger, OneShotTriggerEvent, PointTowardsZoneTrigger, TriggerEvent
+from .trajectory import PathPlannerTrajectory
 import os
 from wpilib import get_deploy_directory, report_error, report_warning, Timer
 from tunables import Selectable
@@ -112,7 +113,7 @@ class CommandUtil:
     @staticmethod
     def _waitCommandFromData(data_json: dict) -> Command:
         waitJson = data_json['waitTime']
-        if waitJson is dict:
+        if isinstance(waitJson, dict):
             # Choreo expression
             return cmd.wait_seconds(float(waitJson['val']))
         else:
@@ -155,7 +156,7 @@ class CommandUtil:
 
 class PathPlannerAuto(Command):
     _autoCommand: Command
-    _startingPose: Pose2d
+    _startingPose: Union[Pose2d, None]
 
     _autoLoop: EventLoop
     _timer: Timer
@@ -163,34 +164,71 @@ class PathPlannerAuto(Command):
 
     _instances: int = 0
 
-    def __init__(self, auto_name: str, mirror: bool=False):
+    currentPathName: str = ''
+    _currentTrajectory: Union[PathPlannerTrajectory, None] = None
+    _eventStartPositions: Dict[str, List[Translation2d]] = {}
+    _eventEndPositions: Dict[str, List[Translation2d]] = {}
+    _trajTimer: Timer = Timer()
+
+    def __init__(self, auto: Union[str, Command], mirror: Union[bool, Pose2d] = False):
         """
         Constructs a new PathPlannerAuto command.
 
-        :param auto_name: the name of the autonomous routine to load and run
+        Overloaded, as the Java library's constructors:
+
+        1. PathPlannerAuto(auto_name: str, mirror: bool = False) loads the auto from its file.
+        2. PathPlannerAuto(auto_command: Command, starting_pose: Pose2d = Pose2d()) wraps a
+           command, so that a custom auto can use this class's triggers.
+
+        :param auto: the name of the autonomous routine to load and run, or the command to wrap
         :param mirror: Mirror all paths to the other side of the current alliance. For example, if a
             path is on the right of the blue alliance side of the field, it will be mirrored to the
-            left of the blue alliance side of the field.
+            left of the blue alliance side of the field. With a command, the auto's starting pose.
         """
         super().__init__()
 
+        if isinstance(auto, Command):
+            self._autoCommand = auto
+            self._startingPose = mirror if isinstance(mirror, Pose2d) else Pose2d()
+            self.add_requirements(*self._autoCommand.get_requirements())
+            self._autoLoop = EventLoop()
+            self.timer = Timer()
+            PathPlannerAuto._instances += 1
+            report_usage("PathPlanner/PathPlannerAuto", PathPlannerAuto._instances, "")
+            return
+
+        auto_name = auto
         if not AutoBuilder.isConfigured():
             raise RuntimeError('AutoBuilder was not configured before attempting to load a PathPlannerAuto from file')
 
         filePath = os.path.join(get_deploy_directory(), 'pathplanner', 'autos', auto_name + '.auto')
 
-        with open(filePath, 'r') as f:
-            auto_json = json.loads(f.read())
+        self._startingPose = None
+        try:
+            with open(filePath, 'r') as f:
+                auto_json = json.loads(f.read())
 
-            version = str(auto_json['version'])
-            versions = version.split('.')
+                version = str(auto_json['version'])
+                versions = version.split('.')
 
-            if versions[0] != '2025':
-                raise RuntimeError("Incompatible file version for '" + auto_name
-                                   + ".auto'. Actual: '" + version
-                                   + "' Expected: '2025.X'")
+                if versions[0] != '2025':
+                    raise FileVersionException("Incompatible file version for '" + auto_name
+                                               + ".auto'. Actual: '" + version
+                                               + "' Expected: '2025.X'")
 
-            self._initFromJson(auto_json, mirror)
+                self._initFromJson(auto_json, mirror)
+        except FileNotFoundError as e:
+            report_error(str(e), True)
+            self._autoCommand = cmd.none()
+        except json.JSONDecodeError:
+            report_error('Failed to parse JSON in file required by auto: ' + auto_name, True)
+            self._autoCommand = cmd.none()
+        except OSError:
+            report_error('Failed to read file required by auto: ' + auto_name, True)
+            self._autoCommand = cmd.none()
+        except FileVersionException as e:
+            report_error('Failed to load auto: ' + auto_name + '. ' + str(e), True)
+            self._autoCommand = cmd.none()
 
         self.add_requirements(*self._autoCommand.get_requirements())
         self.set_name(auto_name)
@@ -217,7 +255,7 @@ class PathPlannerAuto(Command):
             else:
                 self._startingPose = path0.getStartingDifferentialPose()
         else:
-            self._startingPose = Pose2d()
+            self._startingPose = None
 
         if resetOdom:
             self._autoCommand = cmd.sequence(AutoBuilder.resetOdom(self._startingPose), command)
@@ -290,6 +328,46 @@ class PathPlannerAuto(Command):
         """
         return Trigger(self._autoLoop, condition)
 
+    def getStartingPose(self) -> Union[Pose2d, None]:
+        """
+        Get the starting pose of this auto, relative to a blue alliance origin. If there are no paths
+        in this auto, the starting pose will be None.
+
+        :return: The blue alliance starting pose
+        """
+        return self._startingPose
+
+    @staticmethod
+    def setCurrentTrajectory(trajectory: Union[PathPlannerTrajectory, None]) -> None:
+        """
+        Set the trajectory being followed, and the positions of its events, for the event triggers.
+        FollowPathCommand calls it on starting and, with None, on ending.
+
+        :param trajectory: The trajectory being followed, or None
+        """
+        PathPlannerAuto._currentTrajectory = trajectory
+        PathPlannerAuto._eventStartPositions = {}
+        PathPlannerAuto._eventEndPositions = {}
+        PathPlannerAuto._trajTimer.restart()
+
+        if trajectory is None:
+            PathPlannerAuto.currentPathName = ''
+            return
+
+        starts = PathPlannerAuto._eventStartPositions
+        ends = PathPlannerAuto._eventEndPositions
+        for e in trajectory.getEvents():
+            if isinstance(e, OneShotTriggerEvent):
+                pos = trajectory.sample(e.getTimestamp()).pose.translation()
+                starts.setdefault(e.getEventName(), []).append(pos)
+                ends.setdefault(e.getEventName(), []).append(pos)
+            elif isinstance(e, TriggerEvent):
+                pos = trajectory.sample(e.getTimestamp()).pose.translation()
+                if e.getValue():
+                    starts.setdefault(e.getEventName(), []).append(pos)
+                else:
+                    ends.setdefault(e.getEventName(), []).append(pos)
+
     def isRunning(self) -> Trigger:
         """
         Create a trigger that is high when this auto is running, and low when it is not running
@@ -305,7 +383,7 @@ class PathPlannerAuto(Command):
         :param time: The amount of time this auto should run before the trigger is activated
         :return: timeElapsed trigger
         """
-        return self.condition(lambda: self.timer.timeElapsed(time))
+        return self.condition(lambda: self.timer.has_elapsed(time))
 
     def timeRange(self, startTime: float, endTime: float) -> Trigger:
         """
@@ -327,6 +405,72 @@ class PathPlannerAuto(Command):
         """
         return EventTrigger(eventName, self._autoLoop)
 
+    def beforeEvent(self, eventName: str, timeSeconds: float) -> Trigger:
+        """
+        Create a trigger that is high when the given event is less than the given time away, in the
+        path being followed
+
+        :param eventName: The name of the event
+        :param timeSeconds: The time before the event at which the trigger goes high, in seconds
+        :return: beforeEvent trigger
+        """
+
+        def beforeEventCondition() -> bool:
+            trajectory = PathPlannerAuto._currentTrajectory
+            if trajectory is None:
+                return False
+            now = PathPlannerAuto._trajTimer.get()
+            upcoming = None
+            for e in trajectory.getEvents():
+                if isinstance(e, OneShotTriggerEvent):
+                    if e.getTimestamp() > now and eventName == e.getEventName():
+                        upcoming = e
+                        break
+                elif isinstance(e, TriggerEvent):
+                    if e.getValue() and e.getTimestamp() > now and eventName == e.getEventName():
+                        upcoming = e
+                        break
+            if upcoming is None:
+                return False
+            return (upcoming.getTimestamp() - now) < timeSeconds
+
+        return self.condition(beforeEventCondition)
+
+    def distanceFromEvent(self, eventName: str, distanceMeters: float) -> Trigger:
+        """
+        Create a trigger that is high when the robot is within the given distance of where the given
+        event starts, in the path being followed
+
+        :param eventName: The name of the event
+        :param distanceMeters: The distance from the event's start, in meters
+        :return: distanceFromEvent trigger
+        """
+        return self.condition(lambda: PathPlannerAuto._withinDistance(
+            PathPlannerAuto._eventStartPositions, eventName, distanceMeters))
+
+    def distanceFromEventEnd(self, eventName: str, distanceMeters: float) -> Trigger:
+        """
+        Create a trigger that is high when the robot is within the given distance of where the given
+        event ends, in the path being followed
+
+        :param eventName: The name of the event
+        :param distanceMeters: The distance from the event's end, in meters
+        :return: distanceFromEventEnd trigger
+        """
+        return self.condition(lambda: PathPlannerAuto._withinDistance(
+            PathPlannerAuto._eventEndPositions, eventName, distanceMeters))
+
+    @staticmethod
+    def _withinDistance(positions: Dict[str, List[Translation2d]], eventName: str,
+                        distanceMeters: float) -> bool:
+        if eventName not in positions:
+            return False
+        current = AutoBuilder.getCurrentPose().translation()
+        for pos in positions[eventName]:
+            if current.distance(pos) <= distanceMeters:
+                return True
+        return False
+
     def pointTowardsZone(self, zoneName: str) -> Trigger:
         """
         Create a PointTowardsZoneTrigger that will be polled by this auto instead of globally across
@@ -344,7 +488,7 @@ class PathPlannerAuto(Command):
         :param pathName: The name of the path to check for
         :return: activePath trigger
         """
-        return self.condition(lambda: pathName == FollowPathCommand.currentPathName)
+        return self.condition(lambda: pathName == PathPlannerAuto.currentPathName)
 
     def nearFieldPosition(self, fieldPosition: Translation2d, toleranceMeters: float) -> Trigger:
         """
@@ -396,7 +540,8 @@ class PathPlannerAuto(Command):
 
         def inFieldAreaCondition() -> bool:
             currentPose = AutoBuilder.getCurrentPose()
-            return boundingBoxMin.x >= currentPose.x <= boundingBoxMax.x and boundingBoxMin.y >= currentPose.y <= boundingBoxMax.y
+            return (currentPose.x >= boundingBoxMin.x and currentPose.y >= boundingBoxMin.y
+                    and currentPose.x <= boundingBoxMax.x and currentPose.y <= boundingBoxMax.y)
 
         return self.condition(inFieldAreaCondition)
 
@@ -422,10 +567,14 @@ class PathPlannerAuto(Command):
 
         def inFieldAreaFlippedCondition() -> bool:
             currentPose = AutoBuilder.getCurrentPose()
+            # As the Java library: the blue box when flipping and the red one when not, and the red
+            # box's corners flipped, so its minimum is past its maximum.
             if AutoBuilder.shouldFlip():
-                return redBoundingBoxMin.x >= currentPose.x <= redBoundingBoxMax.x and redBoundingBoxMin.y >= currentPose.y <= redBoundingBoxMax.y
+                return (currentPose.x >= blueBoundingBoxMin.x and currentPose.y >= blueBoundingBoxMin.y
+                        and currentPose.x <= blueBoundingBoxMax.x and currentPose.y <= blueBoundingBoxMax.y)
             else:
-                return blueBoundingBoxMin.x >= currentPose.x <= blueBoundingBoxMax.x and blueBoundingBoxMin.y >= currentPose.y <= blueBoundingBoxMax.y
+                return (currentPose.x >= redBoundingBoxMin.x and currentPose.y >= redBoundingBoxMin.y
+                        and currentPose.x <= redBoundingBoxMax.x and currentPose.y <= redBoundingBoxMax.y)
 
         return self.condition(inFieldAreaFlippedCondition)
 

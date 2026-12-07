@@ -30,12 +30,10 @@ class FollowPathCommand(Command):
 
     _eventScheduler: EventScheduler
 
-    _timer: Timer = Timer()
+    _timer: Timer
 
     _path: PathPlannerPath = None
     _trajectory: PathPlannerTrajectory = None
-
-    currentPathName: str = ''
 
     def __init__(self, path: PathPlannerPath, pose_supplier: Callable[[], Pose2d],
                  speeds_supplier: Callable[[], ChassisVelocities],
@@ -59,6 +57,7 @@ class FollowPathCommand(Command):
         :param requirements: Subsystems required by this command, usually just the drive subsystem
         """
         super().__init__()
+        self._timer = Timer()
 
         self._originalPath = path
         self._poseSupplier = pose_supplier
@@ -85,7 +84,6 @@ class FollowPathCommand(Command):
             self._trajectory = idealTrajectory
 
     def initialize(self):
-        FollowPathCommand.currentPathName = self._originalPath.name
         if self._shouldFlipPath() and not self._originalPath.preventFlipping:
             self._path = self._originalPath.flipPath()
         else:
@@ -114,6 +112,9 @@ class FollowPathCommand(Command):
             # No ideal starting state, generate the trajectory
             self._trajectory = self._path.generateTrajectory(currentSpeeds, currentPose.rotation(), self._robotConfig)
 
+        from .auto import PathPlannerAuto
+        PathPlannerAuto.setCurrentTrajectory(self._trajectory)
+        PathPlannerAuto.currentPathName = self._originalPath.name
         PathPlannerLogging.logActivePath(self._path)
         PPLibTelemetry.setCurrentPath(self._path)
 
@@ -153,7 +154,9 @@ class FollowPathCommand(Command):
 
     def end(self, interrupted: bool):
         self._timer.stop()
-        FollowPathCommand.currentPathName = ''
+        from .auto import PathPlannerAuto
+        PathPlannerAuto.currentPathName = ''
+        PathPlannerAuto.setCurrentTrajectory(None)
 
         # Only output 0 speeds when ending a path that is supposed to stop, this allows interrupting
         # the command to smoothly transition into some auto-alignment routine
@@ -166,7 +169,7 @@ class FollowPathCommand(Command):
 
 
 class PathfindingCommand(Command):
-    _timer: Timer = Timer()
+    _timer: Timer
     _targetPath: Union[PathPlannerPath, None]
     _targetPose: Pose2d
     _originalTargetPose: Pose2d
@@ -215,6 +218,7 @@ class PathfindingCommand(Command):
         :param goal_end_vel: The goal end velocity when reaching the target path/pose
         """
         super().__init__()
+        self._timer = Timer()
         if target_path is None and target_pose is None:
             raise ValueError('Either target_path or target_pose must be specified for PathfindingCommand')
 

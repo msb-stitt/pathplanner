@@ -1,0 +1,513 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/differential",
+  "robot": {
+    "drive": "differential",
+    "start": [
+      2.0,
+      2.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "namedCommand",
+      "name": "shoot",
+      "seconds": 0.1
+    },
+    {
+      "op": "namedCommand",
+      "name": "intake",
+      "seconds": 0.4
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "ltv"
+      }
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "FeaturesAuto"
+      ],
+      "as": "auto"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerAuto",
+      "method": "getPathGroupFromAutoFile",
+      "args": [
+        "FeaturesAuto"
+      ]
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "event",
+      "args": [
+        "start shooter"
+      ],
+      "as": "event start shooter",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "event start shooter",
+      "label": "event start shooter"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "beforeEvent",
+      "args": [
+        "start shooter",
+        0.5
+      ],
+      "as": "before start shooter",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "before start shooter",
+      "label": "before start shooter"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "distanceFromEvent",
+      "args": [
+        "start shooter",
+        0.4
+      ],
+      "as": "near start of start shooter",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "near start of start shooter",
+      "label": "near start of start shooter"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "distanceFromEventEnd",
+      "args": [
+        "start shooter",
+        0.4
+      ],
+      "as": "near end of start shooter",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "near end of start shooter",
+      "label": "near end of start shooter"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "event",
+      "args": [
+        "intake zone"
+      ],
+      "as": "event intake zone",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "event intake zone",
+      "label": "event intake zone"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "beforeEvent",
+      "args": [
+        "intake zone",
+        0.5
+      ],
+      "as": "before intake zone",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "before intake zone",
+      "label": "before intake zone"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "distanceFromEvent",
+      "args": [
+        "intake zone",
+        0.4
+      ],
+      "as": "near start of intake zone",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "near start of intake zone",
+      "label": "near start of intake zone"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "distanceFromEventEnd",
+      "args": [
+        "intake zone",
+        0.4
+      ],
+      "as": "near end of intake zone",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "near end of intake zone",
+      "label": "near end of intake zone"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "event",
+      "args": [
+        "flag"
+      ],
+      "as": "event flag",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "event flag",
+      "label": "event flag"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "beforeEvent",
+      "args": [
+        "flag",
+        0.5
+      ],
+      "as": "before flag",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "before flag",
+      "label": "before flag"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "distanceFromEvent",
+      "args": [
+        "flag",
+        0.4
+      ],
+      "as": "near start of flag",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "near start of flag",
+      "label": "near start of flag"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "distanceFromEventEnd",
+      "args": [
+        "flag",
+        0.4
+      ],
+      "as": "near end of flag",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "near end of flag",
+      "label": "near end of flag"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "event",
+      "args": [
+        "groups"
+      ],
+      "as": "event groups",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "event groups",
+      "label": "event groups"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "beforeEvent",
+      "args": [
+        "groups",
+        0.5
+      ],
+      "as": "before groups",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "before groups",
+      "label": "before groups"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "distanceFromEvent",
+      "args": [
+        "groups",
+        0.4
+      ],
+      "as": "near start of groups",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "near start of groups",
+      "label": "near start of groups"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "distanceFromEventEnd",
+      "args": [
+        "groups",
+        0.4
+      ],
+      "as": "near end of groups",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "near end of groups",
+      "label": "near end of groups"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "event",
+      "args": [
+        "missing"
+      ],
+      "as": "event missing",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "event missing",
+      "label": "event missing"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "beforeEvent",
+      "args": [
+        "missing",
+        0.5
+      ],
+      "as": "before missing",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "before missing",
+      "label": "before missing"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "distanceFromEvent",
+      "args": [
+        "missing",
+        0.4
+      ],
+      "as": "near start of missing",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "near start of missing",
+      "label": "near start of missing"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "distanceFromEventEnd",
+      "args": [
+        "missing",
+        0.4
+      ],
+      "as": "near end of missing",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "near end of missing",
+      "label": "near end of missing"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "pointTowardsZone",
+      "args": [
+        "speaker"
+      ],
+      "as": "zone speaker",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "zone speaker",
+      "label": "zone speaker"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "activePath",
+      "args": [
+        "Features"
+      ],
+      "as": "active Features",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "active Features",
+      "label": "active Features"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "activePath",
+      "args": [
+        "Reversed"
+      ],
+      "as": "active Reversed",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "active Reversed",
+      "label": "active Reversed"
+    },
+    {
+      "op": "schedule",
+      "command": "auto"
+    },
+    {
+      "op": "run",
+      "seconds": 10.0,
+      "every": 10
+    },
+    {
+      "op": "scheduled",
+      "command": "auto"
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "buildAuto",
+      "args": [
+        "Waits"
+      ],
+      "as": "waits"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        {
+          "ref": "waits"
+        },
+        {
+          "pose": [
+            1.0,
+            2.0,
+            0.5
+          ]
+        }
+      ],
+      "as": "wrapped"
+    },
+    {
+      "op": "call",
+      "target": "wrapped",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        {
+          "ref": "waits"
+        }
+      ],
+      "as": "wrapped2"
+    },
+    {
+      "op": "call",
+      "target": "wrapped2",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "call",
+      "target": "wrapped",
+      "method": "isRunning",
+      "args": [],
+      "as": "wrapped running",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "wrapped running",
+      "label": "wrapped running"
+    },
+    {
+      "op": "call",
+      "target": "wrapped",
+      "method": "timeElapsed",
+      "args": [
+        0.5
+      ],
+      "as": "wrapped elapsed 0.5 s",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "wrapped elapsed 0.5 s",
+      "label": "wrapped elapsed 0.5 s"
+    },
+    {
+      "op": "schedule",
+      "command": "wrapped"
+    },
+    {
+      "op": "run",
+      "seconds": 1.0,
+      "every": 25
+    },
+    {
+      "op": "scheduled",
+      "command": "wrapped"
+    }
+  ]
+}

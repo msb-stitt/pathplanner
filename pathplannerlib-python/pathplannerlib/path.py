@@ -23,6 +23,10 @@ targetSpacing: Final[float] = 0.2
 autoControlDistanceFactor: Final[float] = 0.4
 
 
+class FileVersionException(RuntimeError):
+    """A file's version that this library cannot read, as the Java library's FileVersionException."""
+
+
 @dataclass(frozen=True)
 class PathConstraints:
     """
@@ -467,11 +471,12 @@ class PathPlannerPath:
             versions = version.split('.')
 
             if versions[0] != '2025':
-                raise RuntimeError("Incompatible file version for '" + path_name
+                raise FileVersionException("Incompatible file version for '" + path_name
                                    + ".path'. Actual: '" + version
                                    + "' Expected: '2025.X'")
 
             path = PathPlannerPath._fromJson(pathJson)
+            path.name = path_name
             PathPlannerPath._pathCache[path_name] = path
             return path
 
@@ -529,7 +534,7 @@ class PathPlannerPath:
                 pass
 
             if version > 3:
-                raise RuntimeError("Incompatible file version for '" + trajectory_name
+                raise FileVersionException("Incompatible file version for '" + trajectory_name
                                    + ".traj'. Actual: '" + str(version)
                                    + "' Expected: <= 3")
 

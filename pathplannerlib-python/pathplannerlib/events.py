@@ -267,6 +267,18 @@ class TriggerEvent(Event):
     def copyWithTime(self, timestamp: float) -> Event:
         return TriggerEvent(timestamp, self._name, self._active)
 
+    def getEventName(self) -> str:
+        """
+        :return: The name of the event trigger this controls
+        """
+        return self._name
+
+    def getValue(self) -> bool:
+        """
+        :return: The value the event trigger is set to
+        """
+        return self._active
+
 
 class PointTowardsZoneEvent(Event):
     _name: str
@@ -310,6 +322,12 @@ class OneShotTriggerEvent(Event):
         self._name = name
         self._resetCommand = cmd.wait_seconds(0).and_then(
             cmd.run_once(lambda: EventTrigger.setCondition(self._name, False))).ignoring_disable(True)
+
+    def getEventName(self) -> str:
+        """
+        :return: The name of the event trigger this controls
+        """
+        return self._name
 
     def handleEvent(self, eventScheduler: 'EventScheduler') -> None:
         EventTrigger.setCondition(self._name, True)
