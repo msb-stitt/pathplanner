@@ -2,14 +2,15 @@ from __future__ import annotations
 
 from typing import List, Tuple, Dict, Set, Union
 from dataclasses import dataclass
-from wpimath.geometry import Translation2d, Pose2d
+from wpimath import Translation2d, Pose2d
 import time
 
 from .path import PathConstraints, GoalEndState, PathPlannerPath, Waypoint
+from .util import translationAngle
 import math
 from threading import Thread, RLock
 import os
-from wpilib import getDeployDirectory
+from wpilib import get_deploy_directory
 import json
 
 
@@ -132,7 +133,7 @@ class LocalADStar(Pathfinder):
         self._dynamicObstacles.clear()
 
         try:
-            filePath = os.path.join(getDeployDirectory(), 'pathplanner', 'navgrid.json')
+            filePath = os.path.join(get_deploy_directory(), 'pathplanner', 'navgrid.json')
 
             with open(filePath, 'r') as f:
                 navgrid_json = json.loads(f.read())
@@ -395,23 +396,23 @@ class LocalADStar(Pathfinder):
         if len(fieldPosPath) < 2:
             return []
 
-        pathPoses = [Pose2d(fieldPosPath[0], (fieldPosPath[1] - fieldPosPath[0]).angle())]
+        pathPoses = [Pose2d(fieldPosPath[0], translationAngle(fieldPosPath[1] - fieldPosPath[0]))]
         for i in range(1, len(fieldPosPath) - 1):
             last = fieldPosPath[i - 1]
             current = fieldPosPath[i]
             next = fieldPosPath[i + 1]
 
             anchor1 = ((current - last) * LocalADStar._SMOOTHING_ANCHOR_PCT) + last
-            heading1 = (current - last).angle()
+            heading1 = translationAngle(current - last)
             anchor2 = ((current - next) * LocalADStar._SMOOTHING_ANCHOR_PCT) + next
-            heading2 = (next - anchor2).angle()
+            heading2 = translationAngle(next - anchor2)
 
             pathPoses.append(Pose2d(anchor1, heading1))
             pathPoses.append(Pose2d(anchor2, heading2))
 
         pathPoses.append(Pose2d(
             fieldPosPath[-1],
-            (fieldPosPath[-1] - fieldPosPath[-2]).angle()
+            translationAngle(fieldPosPath[-1] - fieldPosPath[-2])
         ))
 
         return PathPlannerPath.waypointsFromPoses(pathPoses)
@@ -604,8 +605,8 @@ class LocalADStar(Pathfinder):
             return -1 if a[0] < b[0] else 1
 
     def _getGridPos(self, pos: Translation2d) -> GridPosition:
-        x = math.floor(pos.X() / self._nodeSize)
-        y = math.floor(pos.Y() / self._nodeSize)
+        x = math.floor(pos.x / self._nodeSize)
+        y = math.floor(pos.y / self._nodeSize)
 
         return GridPosition(x, y)
 

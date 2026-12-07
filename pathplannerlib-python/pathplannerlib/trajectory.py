@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from wpimath.geometry import Translation2d, Rotation2d, Pose2d
-from wpimath.kinematics import ChassisSpeeds, SwerveModuleState
-from .util import floatLerp, rotationLerp, calculateRadius, FlippingUtil, DriveFeedforwards
+from wpimath import Translation2d, Rotation2d, Pose2d
+from wpimath import ChassisVelocities, SwerveModuleVelocity
+from .util import floatLerp, rotationLerp, calculateRadius, FlippingUtil, DriveFeedforwards, translationAngle
 from .config import RobotConfig
 from .events import *
 from typing import List, Union, TYPE_CHECKING
@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 
 @dataclass
-class SwerveModuleTrajectoryState(SwerveModuleState):
+class SwerveModuleTrajectoryState(SwerveModuleVelocity):
     fieldAngle: Rotation2d = field(default_factory=Rotation2d)
     fieldPos: Translation2d = field(default_factory=Translation2d)
 
@@ -27,7 +27,7 @@ class SwerveModuleTrajectoryState(SwerveModuleState):
 @dataclass
 class PathPlannerTrajectoryState:
     timeSeconds: float = 0.0
-    fieldSpeeds: ChassisSpeeds = field(default_factory=ChassisSpeeds)
+    fieldSpeeds: ChassisVelocities = field(default_factory=ChassisVelocities)
     pose: Pose2d = field(default_factory=Pose2d)
     linearVelocity: float = 0.0
     feedforwards: DriveFeedforwards = None
@@ -55,7 +55,7 @@ class PathPlannerTrajectoryState:
         if deltaT < 0:
             return end_val.interpolate(self, 1 - t)
 
-        lerpedState.fieldSpeeds = ChassisSpeeds(
+        lerpedState.fieldSpeeds = ChassisVelocities(
             floatLerp(self.fieldSpeeds.vx, end_val.fieldSpeeds.vx, t),
             floatLerp(self.fieldSpeeds.vy, end_val.fieldSpeeds.vy, t),
             floatLerp(self.fieldSpeeds.omega, end_val.fieldSpeeds.omega, t)
@@ -101,12 +101,12 @@ class PathPlannerTrajectoryState:
         reversedState = PathPlannerTrajectoryState()
 
         reversedState.timeSeconds = self.timeSeconds
-        reversedSpeeds = Translation2d(self.fieldSpeeds.vx, self.fieldSpeeds.vy).rotateBy(Rotation2d.fromDegrees(180))
-        reversedState.fieldSpeeds = ChassisSpeeds(reversedSpeeds.x, reversedSpeeds.y, self.fieldSpeeds.omega)
-        reversedState.pose = Pose2d(self.pose.translation(), self.pose.rotation() + Rotation2d.fromDegrees(180))
+        reversedSpeeds = Translation2d(self.fieldSpeeds.vx, self.fieldSpeeds.vy).rotate_by(Rotation2d.from_degrees(180))
+        reversedState.fieldSpeeds = ChassisVelocities(reversedSpeeds.x, reversedSpeeds.y, self.fieldSpeeds.omega)
+        reversedState.pose = Pose2d(self.pose.translation(), self.pose.rotation() + Rotation2d.from_degrees(180))
         reversedState.linearVelocity = -self.linearVelocity
         reversedState.feedforwards = self.feedforwards.reverse()
-        reversedState.heading = self.heading + Rotation2d.fromDegrees(180)
+        reversedState.heading = self.heading + Rotation2d.from_degrees(180)
 
         return reversedState
 
@@ -154,7 +154,7 @@ class PathPlannerTrajectory:
     _states: List[PathPlannerTrajectoryState]
     _events: List[Event]
 
-    def __init__(self, path: Union[PathPlannerPath, None], starting_speeds: Union[ChassisSpeeds, None],
+    def __init__(self, path: Union[PathPlannerPath, None], starting_speeds: Union[ChassisVelocities, None],
                  starting_rotation: Union[Rotation2d, None], config: Union[RobotConfig, None],
                  states: List[PathPlannerTrajectoryState] = None,
                  events: List[Event] = None):
@@ -188,8 +188,7 @@ class PathPlannerTrajectory:
                 _generateStates(self._states, path, starting_rotation, config)
 
                 # Set the initial module velocities
-                fieldStartingSpeeds = ChassisSpeeds.fromRobotRelativeSpeeds(starting_speeds,
-                                                                            self._states[0].pose.rotation())
+                fieldStartingSpeeds = starting_speeds.to_field_relative(self._states[0].pose.rotation())
                 initialStates = config.toSwerveModuleStates(starting_speeds)
                 for m in range(config.numModules):
                     self._states[0].moduleStates[m].speed = initialStates[m].speed
@@ -202,10 +201,8 @@ class PathPlannerTrajectory:
 
                 # Set the final module velocities
                 endSpeedTrans = Translation2d(distance=path.getGoalEndState().velocity, angle=self._states[-1].heading)
-                endFieldSpeeds = ChassisSpeeds(endSpeedTrans.x, endSpeedTrans.y, 0.0)
-                endStates = config.toSwerveModuleStates(ChassisSpeeds.fromFieldRelativeSpeeds(endFieldSpeeds,
-                                                                                              self._states[
-                                                                                                  -1].pose.rotation()))
+                endFieldSpeeds = ChassisVelocities(endSpeedTrans.x, endSpeedTrans.y, 0.0)
+                endStates = config.toSwerveModuleStates(endFieldSpeeds.to_robot_relative(self._states[-1].pose.rotation()))
                 for m in range(config.numModules):
                     self._states[-1].moduleStates[m].speed = endStates[m].speed
                 self._states[-1].fieldSpeeds = endFieldSpeeds
@@ -250,9 +247,8 @@ class PathPlannerTrajectory:
                         dt = (2 * state.deltaPos) / sumV
                         state.timeSeconds = prevState.timeSeconds + dt
 
-                        prevRobotSpeeds = ChassisSpeeds.fromFieldRelativeSpeeds(prevState.fieldSpeeds,
-                                                                                prevState.pose.rotation())
-                        robotSpeeds = ChassisSpeeds.fromFieldRelativeSpeeds(state.fieldSpeeds, state.pose.rotation())
+                        prevRobotSpeeds = prevState.fieldSpeeds.to_robot_relative(prevState.pose.rotation())
+                        robotSpeeds = state.fieldSpeeds.to_robot_relative(state.pose.rotation())
                         chassisAccelX = (robotSpeeds.vx - prevRobotSpeeds.vx) / dt
                         chassisAccelY = (robotSpeeds.vy - prevRobotSpeeds.vy) / dt
                         chassisForceX = chassisAccelX * config.massKG
@@ -260,7 +256,7 @@ class PathPlannerTrajectory:
 
                         angularAccel = (robotSpeeds.omega - prevRobotSpeeds.omega) / dt
                         angTorque = angularAccel * config.MOI
-                        chassisForces = ChassisSpeeds(chassisForceX, chassisForceY, angTorque)
+                        chassisForces = ChassisVelocities(chassisForceX, chassisForceY, angTorque)
 
                         wheelForces = config.chassisForcesToWheelForceVectors(chassisForces)
                         accelFF = []
@@ -271,9 +267,9 @@ class PathPlannerTrajectory:
                         for m in range(config.numModules):
                             wheelForceDist = wheelForces[m].norm()
                             appliedForce = 0.0 if wheelForceDist <= 1e-6 else wheelForceDist * (
-                                    wheelForces[m].angle() - state.moduleStates[m].angle).cos()
+                                    translationAngle(wheelForces[m]) - state.moduleStates[m].angle).cos()
                             wheelTorque = appliedForce * config.moduleConfig.wheelRadiusMeters
-                            torqueCurrent = wheelTorque / config.moduleConfig.driveMotor.Kt
+                            torqueCurrent = wheelTorque / config.moduleConfig.driveMotor.kt
 
                             accelFF.append((state.moduleStates[m].speed - prevState.moduleStates[m].speed) / dt)
                             linearForceFF.append(appliedForce)
@@ -413,7 +409,7 @@ def _cosineInterpolate(start: Rotation2d, end: Rotation2d, t: float) -> Rotation
     return rotationLerp(start, end, t2)
 
 
-def _desaturateWheelSpeeds(moduleStates: List[SwerveModuleState], desiredSpeeds: ChassisSpeeds,
+def _desaturateWheelSpeeds(moduleStates: List[SwerveModuleVelocity], desiredSpeeds: ChassisVelocities,
                            maxModuleSpeedMPS: float, maxTranslationSpeed: float, maxRotationSpeed: float):
     realMaxSpeed = 0.0
     for s in moduleStates:
@@ -476,7 +472,7 @@ def _generateStates(states: List[PathPlannerTrajectoryState], path: PathPlannerP
             if headingTranslation.norm() <= 1e-6:
                 state.heading = Rotation2d()
             else:
-                state.heading = headingTranslation.angle()
+                state.heading = translationAngle(headingTranslation)
         else:
             state.heading = states[i - 1].heading
 
@@ -489,7 +485,7 @@ def _generateStates(states: List[PathPlannerTrajectoryState], path: PathPlannerP
 
         for m in range(config.numModules):
             state.moduleStates.append(SwerveModuleTrajectoryState())
-            state.moduleStates[m].fieldPos = state.pose.translation() + config.moduleLocations[m].rotateBy(
+            state.moduleStates[m].fieldPos = state.pose.translation() + config.moduleLocations[m].rotate_by(
                 state.pose.rotation())
 
             if i != 0:
@@ -506,7 +502,7 @@ def _generateStates(states: List[PathPlannerTrajectoryState], path: PathPlannerP
                 if fieldTranslation.norm() <= 1e-6:
                     states[i].moduleStates[m].fieldAngle = Rotation2d()
                 else:
-                    states[i].moduleStates[m].fieldAngle = fieldTranslation.angle()
+                    states[i].moduleStates[m].fieldAngle = translationAngle(fieldTranslation)
                 states[i].moduleStates[m].angle = states[i].moduleStates[m].fieldAngle - states[i].pose.rotation()
             else:
                 states[i].moduleStates[m].fieldAngle = states[i - 1].moduleStates[m].fieldAngle
@@ -540,11 +536,11 @@ def _forwardAccelPass(states: List[PathPlannerTrajectoryState], config: RobotCon
             linearForceVec = linearForceVec + forceVec
 
             # Calculate the torque this module will apply to the robot
-            angleToModule = (state.moduleStates[m].fieldPos - state.pose.translation()).angle()
+            angleToModule = translationAngle(state.moduleStates[m].fieldPos - state.pose.translation())
             if forceVec.norm() <= 1e-6:
                 theta = Rotation2d() - angleToModule
             else:
-                theta = forceVec.angle() - angleToModule
+                theta = translationAngle(forceVec) - angleToModule
             totalTorque += forceAtCarpet * config.modulePivotDistance[m] * theta.sin()
 
         # Use the robot accelerations to calculate how each module should accelerate
@@ -559,8 +555,7 @@ def _forwardAccelPass(states: List[PathPlannerTrajectoryState], config: RobotCon
         if accel > maxAccel:
             accelVec = accelVec * (maxAccel / accel)
 
-        chassisAccel = ChassisSpeeds.fromFieldRelativeSpeeds(accelVec.x, accelVec.y, angularAccel,
-                                                             state.pose.rotation())
+        chassisAccel = ChassisVelocities(accelVec.x, accelVec.y, angularAccel).to_robot_relative(state.pose.rotation())
         accelStates = config.toSwerveModuleStates(chassisAccel)
         for m in range(config.numModules):
             moduleAcceleration = abs(accelStates[m].speed)
@@ -614,8 +609,7 @@ def _forwardAccelPass(states: List[PathPlannerTrajectoryState], config: RobotCon
         _desaturateWheelSpeeds(state.moduleStates, desiredSpeeds, config.moduleConfig.maxDriveVelocityMPS,
                                maxChassisVel, maxChassisAngVel)
 
-        state.fieldSpeeds = ChassisSpeeds.fromRobotRelativeSpeeds(config.toChassisSpeeds(state.moduleStates),
-                                                                  state.pose.rotation())
+        state.fieldSpeeds = config.toChassisSpeeds(state.moduleStates).to_field_relative(state.pose.rotation())
         state.linearVelocity = math.hypot(state.fieldSpeeds.vx, state.fieldSpeeds.vy)
 
 
@@ -639,17 +633,17 @@ def _reverseAccelPass(states: List[PathPlannerTrajectoryState], config: RobotCon
             availableTorque = min(availableTorque, config.maxTorqueFriction)
             forceAtCarpet = availableTorque / config.moduleConfig.wheelRadiusMeters
 
-            forceVec = Translation2d(forceAtCarpet, state.moduleStates[m].fieldAngle + Rotation2d.fromDegrees(180))
+            forceVec = Translation2d(forceAtCarpet, state.moduleStates[m].fieldAngle + Rotation2d.from_degrees(180))
 
             # Add the module force vector to the robot force vector
             linearForceVec = linearForceVec + forceVec
 
             # Calculate the torque this module will apply to the robot
-            angleToModule = (state.moduleStates[m].fieldPos - state.pose.translation()).angle()
+            angleToModule = translationAngle(state.moduleStates[m].fieldPos - state.pose.translation())
             if forceVec.norm() <= 1e-6:
                 theta = Rotation2d() - angleToModule
             else:
-                theta = forceVec.angle() - angleToModule
+                theta = translationAngle(forceVec) - angleToModule
             totalTorque += forceAtCarpet * config.modulePivotDistance[m] * theta.sin()
 
         # Use the robot accelerations to calculate how each module should accelerate
@@ -664,8 +658,7 @@ def _reverseAccelPass(states: List[PathPlannerTrajectoryState], config: RobotCon
         if accel > maxAccel:
             accelVec = accelVec * (maxAccel / accel)
 
-        chassisAccel = ChassisSpeeds.fromFieldRelativeSpeeds(accelVec.x, accelVec.y, angularAccel,
-                                                             state.pose.rotation())
+        chassisAccel = ChassisVelocities(accelVec.x, accelVec.y, angularAccel).to_robot_relative(state.pose.rotation())
         accelStates = config.toSwerveModuleStates(chassisAccel)
         for m in range(config.numModules):
             moduleAcceleration = abs(accelStates[m].speed)
@@ -715,6 +708,5 @@ def _reverseAccelPass(states: List[PathPlannerTrajectoryState], config: RobotCon
         _desaturateWheelSpeeds(state.moduleStates, desiredSpeeds, config.moduleConfig.maxDriveVelocityMPS,
                                maxChassisVel, maxChassisAngVel)
 
-        state.fieldSpeeds = ChassisSpeeds.fromRobotRelativeSpeeds(config.toChassisSpeeds(state.moduleStates),
-                                                                  state.pose.rotation())
+        state.fieldSpeeds = config.toChassisSpeeds(state.moduleStates).to_field_relative(state.pose.rotation())
         state.linearVelocity = math.hypot(state.fieldSpeeds.vx, state.fieldSpeeds.vy)
