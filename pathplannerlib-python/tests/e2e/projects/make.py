@@ -174,6 +174,7 @@ CHOREO = {
     'Version3': choreo(3, [], []),
     'TextVersion': choreo('2', [], []),
     'NoVersion': {k: v for k, v in choreo(0, [], []).items() if k != 'version'},
+    'NoEvents': {k: v for k, v in choreo(1, [], []).items() if k != 'events'},
 }
 
 

@@ -501,7 +501,7 @@ class SwerveSetpointGenerator:
         # Won't divide by zero because it is only possible for a to be zero if the
         # target velocity is exactly the same or the reverse of the current
         # velocity, which would be caught by the difference check.
-        if a != 0.0:
+        if a != 0.0:  # pragma: no branch - as the comment above says
             s_1 = (-b + root) / (2 * a)
             if is_valid_s(s_1):
                 return s_1
@@ -541,5 +541,5 @@ class SwerveSetpointGenerator:
             return 1.0
         elif x < 0.0:
             return -1.0
-        else:
+        else:  # pragma: no cover - called only for a turn larger than a step, never 0
             return 0.0

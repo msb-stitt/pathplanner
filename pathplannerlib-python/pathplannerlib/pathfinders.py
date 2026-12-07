@@ -21,7 +21,7 @@ class Pathfinder:
 
         :return: True if a new path is available
         """
-        raise NotImplementedError
+        raise NotImplementedError  # pragma: no cover - abstract; each pathfinder overrides it
 
     def getCurrentPath(self, constraints: PathConstraints, goal_end_state: GoalEndState) -> Union[
         PathPlannerPath, None]:
@@ -32,7 +32,7 @@ class Pathfinder:
         :param goal_end_state: The goal end state to use when creating the path
         :return: The PathPlannerPath created from the points calculated by the pathfinder
         """
-        raise NotImplementedError
+        raise NotImplementedError  # pragma: no cover - abstract; each pathfinder overrides it
 
     def setStartPosition(self, start_position: Translation2d) -> None:
         """
@@ -40,7 +40,7 @@ class Pathfinder:
 
         :param start_position: Start position on the field. If this is within an obstacle it will be moved to the nearest non-obstacle node.
         """
-        raise NotImplementedError
+        raise NotImplementedError  # pragma: no cover - abstract; each pathfinder overrides it
 
     def setGoalPosition(self, goal_position: Translation2d) -> None:
         """
@@ -48,7 +48,7 @@ class Pathfinder:
 
         :param goal_position: Goal position on the field. f this is within an obstacle it will be moved to the nearest non-obstacle node.
         """
-        raise NotImplementedError
+        raise NotImplementedError  # pragma: no cover - abstract; each pathfinder overrides it
 
     def setDynamicObstacles(self, obs: List[Tuple[Translation2d, Translation2d]],
                             current_robot_pos: Translation2d) -> None:
@@ -58,7 +58,7 @@ class Pathfinder:
         :param obs: A List of Translation2d pairs representing obstacles. Each Translation2d represents opposite corners of a bounding box.
         :param current_robot_pos: The current position of the robot. This is needed to change the start position of the path to properly avoid obstacles
         """
-        raise NotImplementedError
+        raise NotImplementedError  # pragma: no cover - abstract; each pathfinder overrides it
 
 
 @dataclass(frozen=True)
@@ -344,7 +344,9 @@ class LocalADStar(Pathfinder):
 
             self._newPathAvailable = False
         elif do_major:
-            if self._eps > 1.0:
+            # A major pass comes only with a reset, and its request ends on the pass that brings eps
+            # to 1
+            if self._eps > 1.0:  # pragma: no branch
                 self._eps -= 0.5
                 self._open.update(self._incons)
 
@@ -407,7 +409,7 @@ class LocalADStar(Pathfinder):
         fieldPosPath[0] = real_start_pos
         fieldPosPath[-1] = real_goal_pos
 
-        if len(fieldPosPath) < 2:
+        if len(fieldPosPath) < 2:  # pragma: no cover - a path's first and last points make two
             return []
 
         pathPoses = [Pose2d(fieldPosPath[0], translationAngle(fieldPosPath[1] - fieldPosPath[0]))]

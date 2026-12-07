@@ -26,13 +26,13 @@ class Event:
         self._timestamp = timestamp
 
     def handleEvent(self, eventScheduler: 'EventScheduler') -> None:
-        raise NotImplementedError
+        raise NotImplementedError  # pragma: no cover - abstract; each event overrides it
 
     def cancelEvent(self, eventScheduler: 'EventScheduler') -> None:
-        raise NotImplementedError
+        raise NotImplementedError  # pragma: no cover - abstract; each event overrides it
 
     def copyWithTime(self, timestamp: float) -> 'Event':
-        raise NotImplementedError
+        raise NotImplementedError  # pragma: no cover - abstract; each event overrides it
 
 
 class EventScheduler:

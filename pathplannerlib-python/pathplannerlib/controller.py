@@ -17,7 +17,7 @@ class PathFollowingController:
         :param target_state: The desired trajectory state
         :return: The next robot relative output of the path following controller
         """
-        raise NotImplementedError
+        raise NotImplementedError  # pragma: no cover - abstract; each controller overrides it
 
     def reset(self, current_pose: Pose2d, current_speeds: ChassisVelocities) -> None:
         """
@@ -26,7 +26,7 @@ class PathFollowingController:
         :param current_pose: Current robot pose
         :param current_speeds: Current robot relative chassis speeds
         """
-        raise NotImplementedError
+        raise NotImplementedError  # pragma: no cover - abstract; each controller overrides it
 
     def getPositionalError(self) -> float:
         """
@@ -34,7 +34,7 @@ class PathFollowingController:
 
         :return: Positional error, in meters
         """
-        raise NotImplementedError
+        raise NotImplementedError  # pragma: no cover - abstract; each controller overrides it
 
     def isHolonomic(self) -> bool:
         """
@@ -42,7 +42,7 @@ class PathFollowingController:
 
         :return: True if this controller is for a holonomic drive train
         """
-        raise NotImplementedError
+        raise NotImplementedError  # pragma: no cover - abstract; each controller overrides it
 
 
 class PPHolonomicDriveController(PathFollowingController):
