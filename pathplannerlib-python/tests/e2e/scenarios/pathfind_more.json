@@ -181,6 +181,54 @@
     {
       "op": "scheduled",
       "command": "short"
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "fromPathPoints",
+      "args": [
+        {
+          "list": []
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "none"
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "pathfindThenFollowPath",
+      "args": [
+        {
+          "ref": "none"
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        }
+      ],
+      "as": "toNone"
     }
   ]
 }
