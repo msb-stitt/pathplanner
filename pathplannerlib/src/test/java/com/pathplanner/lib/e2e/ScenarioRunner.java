@@ -400,6 +400,7 @@ public class ScenarioRunner {
           call(c);
         }
       }
+      case "override" -> override(step);
       case "logging" -> logging(step);
       case "telemetry" -> telemetry();
       case "new" -> construct(step);
@@ -411,6 +412,36 @@ public class ScenarioRunner {
       case "scheduled" ->
           record("scheduled", ((Command) objects.get(step.get("command"))).isScheduled());
       default -> throw new IllegalArgumentException("Unknown op " + op);
+    }
+  }
+
+  /**
+   * Hands one of PPHolonomicDriveController's override methods a supplier of the step's constant: a
+   * number, a pair of numbers for both axes, or a rotation's radians or null.
+   */
+  @SuppressWarnings("deprecation")
+  private static void override(JSONObject step) {
+    String method = (String) step.get("method");
+    Object v = step.get("value");
+    if (method.equals("setRotationTargetOverride")) {
+      Optional<Rotation2d> target =
+          v == null ? Optional.empty() : Optional.of(new Rotation2d(((Number) v).doubleValue()));
+      PPHolonomicDriveController.setRotationTargetOverride(() -> target);
+      return;
+    }
+    if (v instanceof JSONArray pair) {
+      double x = ((Number) pair.get(0)).doubleValue();
+      double y = ((Number) pair.get(1)).doubleValue();
+      PPHolonomicDriveController.overrideXYFeedback(() -> x, () -> y);
+      return;
+    }
+    double d = ((Number) v).doubleValue();
+    switch (method) {
+      case "overrideXFeedback" -> PPHolonomicDriveController.overrideXFeedback(() -> d);
+      case "overrideYFeedback" -> PPHolonomicDriveController.overrideYFeedback(() -> d);
+      case "overrideRotationFeedback" ->
+          PPHolonomicDriveController.overrideRotationFeedback(() -> d);
+      default -> throw new IllegalArgumentException("No override " + method);
     }
   }
 
@@ -935,6 +966,7 @@ public class ScenarioRunner {
     } else {
       controller = new PPLTVController(DT);
     }
+    objects.put("controller", controller);
     flip = Boolean.TRUE.equals(step.get("flip"));
     Subsystem drive = new Subsystem() {};
     objects.put("drive", drive);

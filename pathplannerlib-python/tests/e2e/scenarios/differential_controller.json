@@ -1,0 +1,42 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/differential",
+  "robot": {
+    "drive": "differential",
+    "start": [
+      2.0,
+      2.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "ltv"
+      },
+      "flip": false
+    },
+    {
+      "op": "call",
+      "target": "controller",
+      "method": "isHolonomic",
+      "args": []
+    },
+    {
+      "op": "path",
+      "name": "Features"
+    },
+    {
+      "op": "followPath",
+      "path": "Features"
+    },
+    {
+      "op": "run",
+      "seconds": 0.4,
+      "every": 5
+    }
+  ]
+}

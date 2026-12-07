@@ -408,6 +408,7 @@ class Runner:
                                                     PIDConstants(*spec['rotation']))
         else:
             controller = PPLTVController(DT)
+        self.objects['controller'] = controller
         self.flip = bool(step.get('flip', False))
         drive = commands2.Subsystem()
         self.objects['drive'] = drive
@@ -570,6 +571,21 @@ class Runner:
         self.record('telemetry', [s.get() for s in subscribers])
         for s in subscribers:
             s.close()
+
+    def op_override(self, step: dict) -> None:
+        """
+        Hands one of PPHolonomicDriveController's override methods a supplier of the step's
+        constant: a number, a pair of numbers for both axes, or a rotation's radians or null.
+        """
+        method = getattr(PPHolonomicDriveController, step['method'])
+        v = step['value']
+        if step['method'] == 'setRotationTargetOverride':
+            target = None if v is None else Rotation2d(v)
+            method(lambda: target)
+        elif isinstance(v, list):
+            method(lambda: v[0], lambda: v[1])
+        else:
+            method(lambda: v)
 
     def op_scheduled(self, step: dict) -> None:
         self.record('scheduled', self.objects[step['command']].is_scheduled())

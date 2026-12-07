@@ -1,0 +1,214 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      1.0,
+      6.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      },
+      "flip": false
+    },
+    {
+      "op": "call",
+      "target": "controller",
+      "method": "isHolonomic",
+      "args": []
+    },
+    {
+      "op": "path",
+      "name": "MovingStart"
+    },
+    {
+      "op": "followPath",
+      "path": "MovingStart"
+    },
+    {
+      "op": "run",
+      "seconds": 0.2,
+      "every": 5
+    },
+    {
+      "op": "override",
+      "method": "overrideXFeedback",
+      "value": 0.3
+    },
+    {
+      "op": "run",
+      "seconds": 0.2,
+      "every": 5
+    },
+    {
+      "op": "override",
+      "method": "overrideYFeedback",
+      "value": -0.2
+    },
+    {
+      "op": "run",
+      "seconds": 0.2,
+      "every": 5
+    },
+    {
+      "op": "override",
+      "method": "overrideRotationFeedback",
+      "value": 0.5
+    },
+    {
+      "op": "run",
+      "seconds": 0.2,
+      "every": 5
+    },
+    {
+      "op": "call",
+      "class": "PPHolonomicDriveController",
+      "method": "clearXFeedbackOverride",
+      "args": []
+    },
+    {
+      "op": "run",
+      "seconds": 0.1,
+      "every": 5
+    },
+    {
+      "op": "call",
+      "class": "PPHolonomicDriveController",
+      "method": "clearYFeedbackOverride",
+      "args": []
+    },
+    {
+      "op": "run",
+      "seconds": 0.1,
+      "every": 5
+    },
+    {
+      "op": "call",
+      "class": "PPHolonomicDriveController",
+      "method": "clearRotationFeedbackOverride",
+      "args": []
+    },
+    {
+      "op": "run",
+      "seconds": 0.1,
+      "every": 5
+    },
+    {
+      "op": "override",
+      "method": "overrideXYFeedback",
+      "value": [
+        0.1,
+        0.15
+      ]
+    },
+    {
+      "op": "run",
+      "seconds": 0.2,
+      "every": 5
+    },
+    {
+      "op": "call",
+      "class": "PPHolonomicDriveController",
+      "method": "clearXYFeedbackOverride",
+      "args": []
+    },
+    {
+      "op": "run",
+      "seconds": 0.1,
+      "every": 5
+    },
+    {
+      "op": "override",
+      "method": "setRotationTargetOverride",
+      "value": null
+    },
+    {
+      "op": "run",
+      "seconds": 0.1,
+      "every": 5
+    },
+    {
+      "op": "override",
+      "method": "setRotationTargetOverride",
+      "value": 1.0
+    },
+    {
+      "op": "run",
+      "seconds": 0.2,
+      "every": 5
+    },
+    {
+      "op": "call",
+      "class": "PPHolonomicDriveController",
+      "method": "setRotationTargetOverride",
+      "args": [
+        null
+      ]
+    },
+    {
+      "op": "run",
+      "seconds": 0.1,
+      "every": 5
+    },
+    {
+      "op": "override",
+      "method": "overrideRotationFeedback",
+      "value": 0.2
+    },
+    {
+      "op": "call",
+      "class": "PPHolonomicDriveController",
+      "method": "clearFeedbackOverrides",
+      "args": []
+    },
+    {
+      "op": "run",
+      "seconds": 0.1,
+      "every": 5
+    },
+    {
+      "op": "call",
+      "target": "controller",
+      "method": "setEnabled",
+      "args": [
+        false
+      ]
+    },
+    {
+      "op": "run",
+      "seconds": 0.2,
+      "every": 5
+    },
+    {
+      "op": "call",
+      "target": "controller",
+      "method": "setEnabled",
+      "args": [
+        true
+      ]
+    },
+    {
+      "op": "run",
+      "seconds": 0.2,
+      "every": 5
+    }
+  ]
+}
