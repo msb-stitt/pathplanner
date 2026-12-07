@@ -189,7 +189,7 @@ class PathPlannerTrajectory:
 
                 # Set the initial module velocities
                 fieldStartingSpeeds = starting_speeds.to_field_relative(self._states[0].pose.rotation())
-                initialStates = config.toSwerveModuleStates(starting_speeds)
+                initialStates = config.toSwerveModuleStates(fieldStartingSpeeds)
                 for m in range(config.numModules):
                     self._states[0].moduleStates[m].velocity = initialStates[m].velocity
                 self._states[0].timeSeconds = 0.0

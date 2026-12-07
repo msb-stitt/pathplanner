@@ -828,7 +828,7 @@ class PathPlannerPath:
                                        FlippingUtil.flipFieldRotation(self._goalEndState.rotation))
         path = PathPlannerPath([], self._globalConstraints, None, flippedEndState)
         path._allPoints = [p.flip() for p in self._allPoints]
-        path._bezierPoints = [w.flip() for w in self._waypoints]
+        path._waypoints = [w.flip() for w in self._waypoints]
         path._rotationTargets = [RotationTarget(t.waypointRelativePosition, FlippingUtil.flipFieldRotation(t.target))
                                  for t in self._rotationTargets]
         path._pointTowardsZones = [z.flip() for z in self._pointTowardsZones]
