@@ -197,6 +197,316 @@
       "name": "newPathAvailable",
       "py": "_newPathAvailable",
       "record": true
+    },
+    {
+      "op": "pathfinder"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            6.13,
+            0.43
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "currentPathFull",
+      "py": "_currentPathFull",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "currentWaypoints",
+      "py": "_currentWaypoints",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "newPathAvailable",
+      "py": "_newPathAvailable",
+      "record": true
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            7.73,
+            0.31
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "currentPathFull",
+      "py": "_currentPathFull",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "currentWaypoints",
+      "py": "_currentWaypoints",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "newPathAvailable",
+      "py": "_newPathAvailable",
+      "record": true
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setDynamicObstacles",
+      "args": [
+        {
+          "list": [
+            {
+              "pair": [
+                [
+                  5.28,
+                  0.97
+                ],
+                [
+                  5.44,
+                  1.06
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "translation": [
+            6.13,
+            0.43
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "currentPathFull",
+      "py": "_currentPathFull",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "currentWaypoints",
+      "py": "_currentWaypoints",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "newPathAvailable",
+      "py": "_newPathAvailable",
+      "record": true
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            8.06,
+            0.42
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "currentPathFull",
+      "py": "_currentPathFull",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "currentWaypoints",
+      "py": "_currentWaypoints",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "newPathAvailable",
+      "py": "_newPathAvailable",
+      "record": true
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setDynamicObstacles",
+      "args": [
+        {
+          "list": [
+            {
+              "pair": [
+                [
+                  5.54,
+                  0.73
+                ],
+                [
+                  5.5,
+                  0.73
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "translation": [
+            6.13,
+            0.43
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "currentPathFull",
+      "py": "_currentPathFull",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "currentWaypoints",
+      "py": "_currentWaypoints",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "newPathAvailable",
+      "py": "_newPathAvailable",
+      "record": true
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            6.29,
+            0.19
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "currentPathFull",
+      "py": "_currentPathFull",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "currentWaypoints",
+      "py": "_currentWaypoints",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "newPathAvailable",
+      "py": "_newPathAvailable",
+      "record": true
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setDynamicObstacles",
+      "args": [
+        {
+          "list": [
+            {
+              "pair": [
+                [
+                  6.03,
+                  -0.63
+                ],
+                [
+                  5.81,
+                  -1.03
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "translation": [
+            6.29,
+            0.19
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "currentPathFull",
+      "py": "_currentPathFull",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "currentWaypoints",
+      "py": "_currentWaypoints",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "newPathAvailable",
+      "py": "_newPathAvailable",
+      "record": true
     }
   ]
 }

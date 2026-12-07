@@ -280,7 +280,9 @@ public class SwerveSetpointGenerator {
       double reverseModuleTorque = config.moduleConfig.driveMotor.getTorque(reverseCurrentDraw);
 
       double prevSpeed = prevSetpoint.moduleStates()[m].velocity;
-      desiredModuleStates[m].optimize(prevSetpoint.moduleStates()[m].angle);
+      // WPILib 2027's optimize returns the optimized velocity and leaves its input as it is
+      desiredModuleStates[m] =
+          desiredModuleStates[m].optimize(prevSetpoint.moduleStates()[m].angle);
       double desiredSpeed = desiredModuleStates[m].velocity;
 
       int forceSign;

@@ -1,0 +1,116 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/differential",
+  "robot": {
+    "drive": "differential",
+    "start": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "path",
+      "name": "Features"
+    },
+    {
+      "op": "trajectory",
+      "path": "Features",
+      "as": "tFeatures",
+      "full": true
+    },
+    {
+      "op": "call",
+      "target": "tFeatures",
+      "method": "getStates",
+      "as": "sFeatures",
+      "record": false
+    },
+    {
+      "op": "item",
+      "list": "sFeatures",
+      "index": 0,
+      "as": "Features0"
+    },
+    {
+      "op": "call",
+      "target": "Features0",
+      "method": "reverse"
+    },
+    {
+      "op": "item",
+      "list": "sFeatures",
+      "index": 3,
+      "as": "Features3"
+    },
+    {
+      "op": "call",
+      "target": "Features3",
+      "method": "reverse"
+    },
+    {
+      "op": "item",
+      "list": "sFeatures",
+      "index": 10,
+      "as": "Features10"
+    },
+    {
+      "op": "call",
+      "target": "Features10",
+      "method": "reverse"
+    },
+    {
+      "op": "path",
+      "name": "Reversed"
+    },
+    {
+      "op": "trajectory",
+      "path": "Reversed",
+      "as": "tReversed",
+      "full": true
+    },
+    {
+      "op": "call",
+      "target": "tReversed",
+      "method": "getStates",
+      "as": "sReversed",
+      "record": false
+    },
+    {
+      "op": "item",
+      "list": "sReversed",
+      "index": 0,
+      "as": "Reversed0"
+    },
+    {
+      "op": "call",
+      "target": "Reversed0",
+      "method": "reverse"
+    },
+    {
+      "op": "item",
+      "list": "sReversed",
+      "index": 3,
+      "as": "Reversed3"
+    },
+    {
+      "op": "call",
+      "target": "Reversed3",
+      "method": "reverse"
+    },
+    {
+      "op": "item",
+      "list": "sReversed",
+      "index": 10,
+      "as": "Reversed10"
+    },
+    {
+      "op": "call",
+      "target": "Reversed10",
+      "method": "reverse"
+    }
+  ]
+}

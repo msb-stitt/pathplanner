@@ -4,14 +4,14 @@ features and differential, written by hand to the format the libraries read to r
 features and edge cases; differential's settings.json, for a differential robot; pathfind's
 navgrid.json, pathfind_coarse's in 1 m nodes, pathfind_edge's with obstacles at the field's
 edges, pathfind_ragged's with rows of different lengths, pathfind_diagonal's of walls of cells
-touching at their corners, pathfind_full's of obstacles alone, and navgrid_broken's, which does
-not parse as one;
+touching at their corners, pathfind_full's of obstacles alone, pathfind_narrow's one node wide,
+and navgrid_broken's, which does not parse as one;
 chooser's autos folder, with an auto that does not parse, a file that is not an auto, a folder
 named as one, an auto named with a dot, one with no resetOdom, and one named XXXX, the text mutmut
 puts in place of a string; a project holding only a settings.json for each drive motor type the GUI offers; and
 nofriction's, for wheels with no friction, and nomass's, for a robot of no mass, with pathfind's
-navigation grid; and slow's, for a robot of 0.8 m/s and a 0.5 A current limit. Run it from
-anywhere.
+navigation grid; slow's, for a robot of 0.8 m/s and a 0.5 A current limit; and cim_limit's, for
+CIMs held to 200 A, whose current at the brownout voltage is below it. Run it from anywhere.
 """
 import json
 import pathlib
@@ -120,6 +120,17 @@ PATHS = {
                        rotation_targets=[{'waypointRelativePos': 0.9866, 'rotationDegrees': 20.0}]),
     'NoIdeal': path([waypoint(2.0, 2.0, None, (3.0, 2.0)), waypoint(5.0, 3.0, (4.0, 3.0), None)],
                     ideal='none'),
+    # Markers whose first event lies past the path's middle, a zone that starts and ends at 0, and a
+    # zone that cancels its command
+    'LateMarker': path([waypoint(1.0, 1.0, None, (1.7, 1.0)), waypoint(3.0, 1.0, (2.3, 1.0), None)],
+                       markers=[{'name': 'late', 'waypointRelativePos': 0.9,
+                                 'endWaypointRelativePos': None, 'command': None}]),
+    'StartZone': path([waypoint(1.0, 1.0, None, (1.7, 1.0)), waypoint(3.0, 1.0, (2.3, 1.0), None)],
+                      markers=[{'name': 'start', 'waypointRelativePos': 0.0,
+                                'endWaypointRelativePos': 0.0, 'command': named('shoot')}]),
+    'ZonedCommand': path([waypoint(1.0, 1.0, None, (1.7, 1.0)), waypoint(3.0, 1.0, (2.3, 1.0), None)],
+                         markers=[{'name': 'zoned', 'waypointRelativePos': 0.2,
+                                   'endWaypointRelativePos': 0.6, 'command': named('shoot')}]),
     'DriveEvent': path(
         [waypoint(2.0, 2.0, None, (3.0, 2.0)), waypoint(5.0, 3.0, (4.0, 3.0), None)],
         markers=[{'name': 'drive', 'waypointRelativePos': 0.5, 'endWaypointRelativePos': None,
@@ -303,6 +314,10 @@ def main() -> None:
     write(deploy('pathfind_full') / 'pathplanner' / 'navgrid.json',
           {'field_size': {'x': 8.0, 'y': 4.0}, 'nodeSizeMeters': 1.0,
            'grid': [[True] * 8 for _ in range(4)]})
+    write(deploy('pathfind_narrow') / 'pathplanner' / 'settings.json', features_settings)
+    write(deploy('pathfind_narrow') / 'pathplanner' / 'navgrid.json',
+          {'field_size': {'x': 1.0, 'y': 4.0}, 'nodeSizeMeters': 1.0,
+           'grid': [[True], [False], [False], [False]]})
     write(deploy('navgrid_broken') / 'pathplanner' / 'settings.json', features_settings)
     write(deploy('navgrid_broken') / 'pathplanner' / 'navgrid.json', {'grid': 'not a grid'})
     autos = deploy('chooser') / 'pathplanner' / 'autos'
@@ -321,6 +336,8 @@ def main() -> None:
     write(deploy('nomass') / 'pathplanner' / 'navgrid.json', navgrid())
     write(deploy('slow') / 'pathplanner' / 'settings.json',
           dict(features_settings, maxDriveSpeed=0.8, driveCurrentLimit=0.5))
+    write(deploy('cim_limit') / 'pathplanner' / 'settings.json',
+          dict(features_settings, driveMotorType='CIM', driveCurrentLimit=200.0))
     write(deploy('motor_unknown') / 'pathplanner' / 'settings.json',
           dict(features_settings, driveMotorType='steam'))
 

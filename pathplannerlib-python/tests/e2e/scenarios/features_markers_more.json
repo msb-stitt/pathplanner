@@ -1,0 +1,109 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      1.0,
+      1.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "namedCommand",
+      "name": "shoot",
+      "seconds": 5.0
+    },
+    {
+      "op": "eventTrigger",
+      "name": "late"
+    },
+    {
+      "op": "eventTrigger",
+      "name": "start"
+    },
+    {
+      "op": "eventTrigger",
+      "name": "zoned"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "op": "path",
+      "name": "LateMarker"
+    },
+    {
+      "op": "trajectory",
+      "path": "LateMarker",
+      "as": "tLateMarker"
+    },
+    {
+      "op": "call",
+      "target": "tLateMarker",
+      "method": "getEvents"
+    },
+    {
+      "op": "path",
+      "name": "StartZone"
+    },
+    {
+      "op": "trajectory",
+      "path": "StartZone",
+      "as": "tStartZone"
+    },
+    {
+      "op": "call",
+      "target": "tStartZone",
+      "method": "getEvents"
+    },
+    {
+      "op": "path",
+      "name": "ZonedCommand"
+    },
+    {
+      "op": "trajectory",
+      "path": "ZonedCommand",
+      "as": "tZonedCommand"
+    },
+    {
+      "op": "call",
+      "target": "tZonedCommand",
+      "method": "getEvents"
+    },
+    {
+      "op": "followPath",
+      "path": "ZonedCommand"
+    },
+    {
+      "op": "run",
+      "seconds": 3.0,
+      "every": 10
+    },
+    {
+      "op": "followPath",
+      "path": "LateMarker"
+    },
+    {
+      "op": "run",
+      "seconds": 3.0,
+      "every": 10
+    }
+  ]
+}

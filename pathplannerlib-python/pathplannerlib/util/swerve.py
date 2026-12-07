@@ -256,7 +256,9 @@ class SwerveSetpointGenerator:
             reverse_module_torque = self._config.moduleConfig.driveMotor.torque(reverse_current_draw)
 
             prev_speed = prev_setpoint.module_states[m].velocity
-            desired_module_states[m].optimize(prev_setpoint.module_states[m].angle)
+            # WPILib 2027's optimize returns the optimized velocity and leaves its input as it is,
+            # as the Java library has it
+            desired_module_states[m] = desired_module_states[m].optimize(prev_setpoint.module_states[m].angle)
             desired_speed = desired_module_states[m].velocity
 
             force_sign = 1

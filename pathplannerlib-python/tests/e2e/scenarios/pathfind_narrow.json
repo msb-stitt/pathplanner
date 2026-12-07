@@ -1,0 +1,57 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/pathfind_narrow",
+  "robot": {
+    "drive": "swerve"
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "pathfinder"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            0.5,
+            3.5
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "currentPathFull",
+      "py": "_currentPathFull",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "currentWaypoints",
+      "py": "_currentWaypoints",
+      "record": true
+    }
+  ]
+}

@@ -394,6 +394,35 @@ def test_planner_reads_its_grid_by_name_on_a_thread_that_ends_with_the_program(m
     assert p._planningThread.daemon
 
 
+class _NoThread:
+    """A planning thread that never runs, so a planner holds what it holds before its first plan."""
+
+    def __init__(self, target, daemon):
+        self.daemon = daemon
+
+    def start(self) -> None:
+        pass
+
+
+def test_planner_before_its_thread_plans(monkeypatch):
+    """
+    As Java's planner before its thread plans: no new path, no path, and obstacles set on its empty
+    path; and a new start or goal takes back a new path's offer until the thread plans for it.
+    """
+    monkeypatch.setattr(pathplannerlib.pathfinders, 'get_deploy_directory', lambda: str(EDGE))
+    monkeypatch.setattr(pathplannerlib.pathfinders, 'Thread', _NoThread)
+    p = LocalADStar()
+    assert p.isNewPathAvailable() is False
+    p.setDynamicObstacles([(Translation2d(1.0, 1.0), Translation2d(1.2, 1.2))], Translation2d(3.0, 3.0))
+    assert p.getCurrentPath(CONSTRAINTS, GoalEndState(0.0, Rotation2d())) is None
+    p._newPathAvailable = True
+    p.setStartPosition(Translation2d(3.0, 3.0))
+    assert p.isNewPathAvailable() is False
+    p._newPathAvailable = True
+    p.setGoalPosition(Translation2d(5.0, 3.0))
+    assert p.isNewPathAvailable() is False
+
+
 def test_planner_step_into_an_obstacle_collides(planner):
     a, b = GridPosition(1, 1), GridPosition(2, 1)
     assert planner._isCollision(a, b, {a})

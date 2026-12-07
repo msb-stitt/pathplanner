@@ -156,8 +156,10 @@ def library_value(v):
         return ['GridPosition', float(v.x), float(v.y)]
     if isinstance(v, Waypoint):
         return ['Waypoint', value(v.prevControl), value(v.anchor), value(v.nextControl)]
-    if isinstance(v, (OneShotTriggerEvent, TriggerEvent)):
-        return [type(v).__name__, v.getTimestamp(), v.getEventName()]
+    if isinstance(v, OneShotTriggerEvent):
+        return ['OneShotTriggerEvent', v.getTimestamp(), v.getEventName()]
+    if isinstance(v, TriggerEvent):
+        return ['TriggerEvent', v.getTimestamp(), v.getEventName(), v.getValue()]
     if isinstance(v, Event):
         return [type(v).__name__, v.getTimestamp()]
     if isinstance(v, commands2.Command):
@@ -168,12 +170,13 @@ def library_value(v):
 def events(v) -> list:
     """
     A list of events: whether it is in time order, and its events in time order, those of equal
-    time by type. Java orders a trajectory's events of equal time by its PriorityQueue's heap,
-    Python by a stable sort; both handle them in the same cycle.
+    time by type and then by their record. Java orders a trajectory's events of equal time by its
+    PriorityQueue's heap, Python by a stable sort; both handle them in the same cycle.
     """
     times = [e.getTimestamp() for e in v]
     ordered = all(a <= b for a, b in zip(times, times[1:]))
-    recorded = sorted((value(e) for e in v), key=lambda r: (r[1], r[0]))
+    recorded = sorted((value(e) for e in v),
+                      key=lambda r: (r[1], r[0], json.dumps(r, separators=(',', ':'))))
     return ['events', ordered, recorded]
 
 

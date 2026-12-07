@@ -256,7 +256,7 @@ public class ScenarioRunner {
       return list("OneShotTriggerEvent", e.getTimestampSeconds(), e.getEventName());
     }
     if (v instanceof TriggerEvent e) {
-      return list("TriggerEvent", e.getTimestampSeconds(), e.getEventName());
+      return list("TriggerEvent", e.getTimestampSeconds(), e.getEventName(), e.getValue());
     }
     if (v instanceof Event e) {
       return list(e.getClass().getSimpleName(), e.getTimestampSeconds());
@@ -269,8 +269,8 @@ public class ScenarioRunner {
 
   /**
    * A list of events: whether it is in time order, and its events in time order, those of equal
-   * time by type. Java orders a trajectory's events of equal time by its PriorityQueue's heap,
-   * Python by a stable sort; both handle them in the same cycle.
+   * time by type and then by their record. Java orders a trajectory's events of equal time by its
+   * PriorityQueue's heap, Python by a stable sort; both handle them in the same cycle.
    */
   @SuppressWarnings("unchecked")
   static Object events(List<?> l) {
@@ -286,7 +286,8 @@ public class ScenarioRunner {
     }
     recorded.sort(
         Comparator.comparingDouble((JSONArray r) -> (Double) r.get(1))
-            .thenComparing(r -> (String) r.get(0)));
+            .thenComparing(r -> (String) r.get(0))
+            .thenComparing(r -> r.toJSONString()));
     JSONArray out = list("events", ordered);
     out.add(recorded.stream().collect(java.util.stream.Collectors.toCollection(JSONArray::new)));
     return out;
