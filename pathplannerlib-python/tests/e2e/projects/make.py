@@ -139,6 +139,7 @@ AUTOS = {
     'OldVersion': auto(group('sequential'), version='2024.0'),
     'ChoreoAuto': auto(group('sequential', follow('Simple'), named('shoot')), choreo=True),
     'ChoreoTooNew': auto(group('sequential', follow('TooNew')), choreo=True),
+    'OldPathAuto': auto(group('sequential', follow('OldVersion'))),
     'Waits': auto(group('sequential', wait(0.25), wait(0.5))),
     'FeaturesAuto': auto(group('sequential', follow('Features'), follow('Reversed'))),
 }

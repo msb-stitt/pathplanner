@@ -527,8 +527,9 @@ class Runner:
     def store_and_record(self, step: dict, label: str, call) -> None:
         try:
             result = call()
-        except Exception:
-            self.record(label, ['error'])
+        except Exception as e:
+            # The library's message too, where the step asks
+            self.record(label, ['error', str(e)] if step.get('message') is True else ['error'])
             return
         if 'as' in step:
             self.objects[step['as']] = result
@@ -679,8 +680,12 @@ class Runner:
             self.record('field ' + step['name'], v)
 
     def op_setField(self, step: dict) -> None:
-        """Sets one of the library's static fields, such as FlippingUtil's symmetry."""
-        setattr(CLASSES[step['class']], step['field'], self.arg(step['value']))
+        """
+        Sets one of the library's static fields, such as FlippingUtil's symmetry, or a field of a
+        stored object.
+        """
+        target = self.objects[step['target']] if 'target' in step else CLASSES[step['class']]
+        setattr(target, step['field'], self.arg(step['value']))
 
     def op_configureCustom(self, step: dict) -> None:
         """Configures AutoBuilder with a builder whose command records the path it was given."""

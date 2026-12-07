@@ -1,0 +1,415 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      1.0,
+      2.0,
+      0.0
+    ]
+  },
+  "reports": true,
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "namedCommand",
+      "name": "shoot"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "Everything"
+      ],
+      "message": true
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "OldPathAuto"
+      ]
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "Waits"
+      ],
+      "as": "auto"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "inFieldArea",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            2.0
+          ]
+        },
+        {
+          "translation": [
+            1.0,
+            4.0
+          ]
+        }
+      ],
+      "message": true
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "inFieldArea",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            2.0
+          ]
+        },
+        {
+          "translation": [
+            3.0,
+            2.0
+          ]
+        }
+      ],
+      "message": true
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "inFieldArea",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            2.0
+          ]
+        },
+        {
+          "translation": [
+            3.0,
+            4.0
+          ]
+        }
+      ],
+      "as": "inFieldArea 0",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "inFieldArea 0",
+      "label": "inFieldArea 0"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "inFieldArea",
+      "args": [
+        {
+          "translation": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "translation": [
+            1.0,
+            2.0
+          ]
+        }
+      ],
+      "as": "inFieldArea 1",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "inFieldArea 1",
+      "label": "inFieldArea 1"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "inFieldAreaAutoFlipped",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            2.0
+          ]
+        },
+        {
+          "translation": [
+            1.0,
+            4.0
+          ]
+        }
+      ],
+      "message": true
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "inFieldAreaAutoFlipped",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            2.0
+          ]
+        },
+        {
+          "translation": [
+            3.0,
+            2.0
+          ]
+        }
+      ],
+      "message": true
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "inFieldAreaAutoFlipped",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            2.0
+          ]
+        },
+        {
+          "translation": [
+            3.0,
+            4.0
+          ]
+        }
+      ],
+      "as": "inFieldAreaAutoFlipped 0",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "inFieldAreaAutoFlipped 0",
+      "label": "inFieldAreaAutoFlipped 0"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "inFieldAreaAutoFlipped",
+      "args": [
+        {
+          "translation": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "translation": [
+            1.0,
+            2.0
+          ]
+        }
+      ],
+      "as": "inFieldAreaAutoFlipped 1",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "inFieldAreaAutoFlipped 1",
+      "label": "inFieldAreaAutoFlipped 1"
+    },
+    {
+      "op": "schedule",
+      "command": "auto"
+    },
+    {
+      "op": "run",
+      "seconds": 0.04
+    },
+    {
+      "op": "command",
+      "speeds": [
+        -0.5,
+        -0.5,
+        0.0
+      ]
+    },
+    {
+      "op": "run",
+      "seconds": 0.2
+    },
+    {
+      "op": "command",
+      "speeds": [
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "op": "run",
+      "seconds": 0.4
+    },
+    {
+      "op": "path",
+      "name": "Features",
+      "as": "A"
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "clearCache",
+      "py": "clearPathCache"
+    },
+    {
+      "op": "path",
+      "name": "Features",
+      "as": "B"
+    },
+    {
+      "op": "call",
+      "target": "A",
+      "method": "getAllPathPoints",
+      "as": "Ap",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "B",
+      "method": "getAllPathPoints",
+      "as": "Bp",
+      "record": false
+    },
+    {
+      "op": "item",
+      "list": "Ap",
+      "index": 5,
+      "as": "a"
+    },
+    {
+      "op": "item",
+      "list": "Bp",
+      "index": 5,
+      "as": "b"
+    },
+    {
+      "op": "equals",
+      "a": "a",
+      "b": {
+        "ref": "b"
+      }
+    },
+    {
+      "op": "setField",
+      "target": "a",
+      "field": "distanceAlongPath",
+      "value": 0.0
+    },
+    {
+      "op": "setField",
+      "target": "b",
+      "field": "distanceAlongPath",
+      "value": 0.001
+    },
+    {
+      "op": "equals",
+      "a": "a",
+      "b": {
+        "ref": "b"
+      }
+    },
+    {
+      "op": "setField",
+      "target": "b",
+      "field": "distanceAlongPath",
+      "value": 0.5
+    },
+    {
+      "op": "equals",
+      "a": "a",
+      "b": {
+        "ref": "b"
+      }
+    },
+    {
+      "op": "setField",
+      "target": "b",
+      "field": "distanceAlongPath",
+      "value": 0.0
+    },
+    {
+      "op": "equals",
+      "a": "a",
+      "b": {
+        "ref": "b"
+      }
+    },
+    {
+      "op": "setField",
+      "target": "a",
+      "field": "maxV",
+      "value": 0.0
+    },
+    {
+      "op": "setField",
+      "target": "b",
+      "field": "maxV",
+      "value": 0.001
+    },
+    {
+      "op": "equals",
+      "a": "a",
+      "b": {
+        "ref": "b"
+      }
+    },
+    {
+      "op": "setField",
+      "target": "b",
+      "field": "maxV",
+      "value": 0.5
+    },
+    {
+      "op": "equals",
+      "a": "a",
+      "b": {
+        "ref": "b"
+      }
+    },
+    {
+      "op": "setField",
+      "target": "b",
+      "field": "maxV",
+      "value": 0.0
+    },
+    {
+      "op": "equals",
+      "a": "a",
+      "b": {
+        "ref": "b"
+      }
+    }
+  ]
+}

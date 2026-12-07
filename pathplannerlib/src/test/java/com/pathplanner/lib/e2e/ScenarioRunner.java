@@ -492,9 +492,11 @@ public class ScenarioRunner {
         }
       }
       case "setField" -> {
-        java.lang.reflect.Field f =
-            classFor((String) step.get("class")).getField((String) step.get("field"));
-        f.set(null, arg(step.get("value"), f.getType(), f.getGenericType()));
+        // A static field of a class, or a field of a stored object
+        Object target = step.containsKey("target") ? objects.get(step.get("target")) : null;
+        Class<?> c = target != null ? target.getClass() : classFor((String) step.get("class"));
+        java.lang.reflect.Field f = c.getField((String) step.get("field"));
+        f.set(target, arg(step.get("value"), f.getType(), f.getGenericType()));
       }
       case "followPathAlone" -> followPathAlone(step);
       case "logging" -> logging(step);
@@ -852,7 +854,12 @@ public class ScenarioRunner {
     try {
       result = call.call();
     } catch (InvocationTargetException e) {
-      record(label, list("error"));
+      // The library's message too, where the step asks
+      if (Boolean.TRUE.equals(step.get("message"))) {
+        record(label, list("error", e.getCause().getMessage()));
+      } else {
+        record(label, list("error"));
+      }
       return;
     }
     if (step.containsKey("as")) {
