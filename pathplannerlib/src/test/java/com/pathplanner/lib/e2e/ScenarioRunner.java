@@ -69,6 +69,7 @@ import org.wpilib.networktables.StructArraySubscriber;
 import org.wpilib.networktables.StructSubscriber;
 import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.simulation.SimHooks;
+import org.wpilib.tunable.Selectable;
 import org.wpilib.util.Pair;
 
 /**
@@ -401,6 +402,16 @@ public class ScenarioRunner {
         }
       }
       case "override" -> override(step);
+      case "configureCustom" -> {
+        flip = Boolean.TRUE.equals(step.get("flip"));
+        AutoBuilder.configureCustom(
+            path -> new InstantCommand(() -> record("custom", path.name)),
+            robot::pose,
+            this::resetPose,
+            () -> flip,
+            Boolean.TRUE.equals(step.get("holonomic")));
+      }
+      case "chooser" -> chooser(step);
       case "logging" -> logging(step);
       case "telemetry" -> telemetry();
       case "new" -> construct(step);
@@ -443,6 +454,34 @@ public class ScenarioRunner {
           PPHolonomicDriveController.overrideRotationFeedback(() -> d);
       default -> throw new IllegalArgumentException("No override " + method);
     }
+  }
+
+  /**
+   * Records the auto chooser's options, sorted since the files are listed in no set order, and the
+   * command it selects, with the project's auto names, also sorted.
+   */
+  @SuppressWarnings("unchecked")
+  private void chooser(JSONObject step) throws ReflectiveOperationException {
+    String defaultName = (String) step.getOrDefault("default", "");
+    JSONArray keep = (JSONArray) step.get("keep");
+    Selectable<Command> chooser;
+    try {
+      chooser =
+          keep == null
+              ? AutoBuilder.buildAutoChooser(defaultName)
+              : AutoBuilder.buildAutoChooserWithOptionsModifier(
+                  defaultName, autos -> autos.filter(a -> keep.contains(a.getName())));
+    } catch (RuntimeException e) {
+      record("chooser", list("error"));
+      return;
+    }
+    java.lang.reflect.Field map = Selectable.class.getDeclaredField("m_map");
+    map.setAccessible(true);
+    List<String> options = new ArrayList<>(((Map<String, Command>) map.get(chooser)).keySet());
+    options.sort(null);
+    List<String> names = new ArrayList<>(AutoBuilder.getAllAutoNames());
+    names.sort(null);
+    record("chooser", list(names, options, chooser.getSelected()));
   }
 
   /** Records what PathPlannerLogging logs, for the callbacks the step names; the rest off. */

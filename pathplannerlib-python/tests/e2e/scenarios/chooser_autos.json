@@ -1,0 +1,87 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/chooser",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      1.0,
+      1.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "chooser"
+    },
+    {
+      "op": "config"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      },
+      "flip": false
+    },
+    {
+      "op": "chooser"
+    },
+    {
+      "op": "chooser",
+      "default": "Alpha"
+    },
+    {
+      "op": "chooser",
+      "default": "Missing"
+    },
+    {
+      "op": "chooser",
+      "default": "Alpha",
+      "keep": [
+        "Beta"
+      ]
+    },
+    {
+      "op": "chooser",
+      "keep": []
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      },
+      "flip": true
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "isConfigured",
+      "args": []
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "shouldFlip",
+      "args": []
+    }
+  ]
+}

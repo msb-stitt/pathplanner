@@ -2,7 +2,7 @@ from commands2.functionalcommand import FunctionalCommand
 import commands2.cmd as cmd
 from wpilib import EventLoop
 from .path import PathPlannerPath, PathConstraints, FileVersionException
-from typing import Callable, Dict, List, Union
+from typing import Callable, Dict, Iterable, List, Union
 from wpimath import Pose2d, Translation2d
 from wpimath import ChassisVelocities
 from .commands import FollowPathCommand, PathfindingCommand, PathfindThenFollowPath
@@ -664,6 +664,7 @@ class AutoBuilder:
 
     @staticmethod
     def configureCustom(path_following_command_builder: Callable[[PathPlannerPath], Command],
+                        pose_supplier: Callable[[], Pose2d],
                         reset_pose: Callable[[Pose2d], None],
                         isHolonomic: bool,
                         should_flip_pose: Callable[[], bool] = lambda: False) -> None:
@@ -671,6 +672,7 @@ class AutoBuilder:
         Configures the AutoBuilder with custom path following command builder. Building pathfinding commands is not supported if using a custom command builder.
 
         :param path_following_command_builder: a function that builds a command to follow a given path
+        :param pose_supplier: a supplier for the robot's current pose
         :param reset_pose: a consumer for resetting the robot's pose
         :param isHolonomic Does the robot have a holonomic drivetrain
         :param should_flip_pose: Supplier that determines if the starting pose should be flipped to the other side of the field. This will maintain a global blue alliance origin. NOTE: paths will not be flipped when configured with a custom path following command. Flipping the paths must be handled in your command.
@@ -679,6 +681,7 @@ class AutoBuilder:
             report_error('AutoBuilder has already been configured. This is likely in error.', True)
 
         AutoBuilder._pathFollowingCommandBuilder = path_following_command_builder
+        AutoBuilder._getPose = pose_supplier
         AutoBuilder._resetPose = reset_pose
         AutoBuilder._configured = True
         AutoBuilder._shouldFlipPath = should_flip_pose
@@ -821,23 +824,54 @@ class AutoBuilder:
         :param default_auto_name: the name of the default auto to be selected in the chooser
         :return: a selectable chooser populated with all of PathPlannerAutos in the project
         """
+        return AutoBuilder.buildAutoChooserWithOptionsModifier(lambda autos: autos, default_auto_name)
+
+    @staticmethod
+    def buildAutoChooserWithOptionsModifier(
+            options_modifier: Callable[[Iterable[PathPlannerAuto]], Iterable[PathPlannerAuto]],
+            default_auto_name: str = "") -> Selectable:
+        """
+        Create and populate a selectable chooser with all PathPlannerAutos in the project, the
+        options passed through a modifier, and the default auto name selected.
+
+        :param options_modifier: a function that takes the autos and returns those to offer, such
+            as a filter by name
+        :param default_auto_name: the name of the default auto to be selected in the chooser
+        :return: a selectable chooser populated with the PathPlannerAutos the modifier returns
+        """
         if not AutoBuilder.isConfigured():
             raise RuntimeError('AutoBuilder was not configured before attempting to build an auto chooser')
-        auto_folder_path = os.path.join(get_deploy_directory(), 'pathplanner', 'autos')
-        auto_list = os.listdir(auto_folder_path)
 
         chooser = Selectable()
-        default_auto_added = False
+        defaultOption = None
+        options = []
 
-        for auto in auto_list:
-            auto = auto.removesuffix(".auto")
-            if auto == default_auto_name:
-                default_auto_added = True
-                chooser.add_default(auto, AutoBuilder.buildAuto(auto))
+        for autoName in AutoBuilder.getAllAutoNames():
+            auto = PathPlannerAuto(autoName)
+            if default_auto_name != '' and default_auto_name == autoName:
+                defaultOption = auto
             else:
-                chooser.add(auto, AutoBuilder.buildAuto(auto))
-        if not default_auto_added:
-            chooser.add_default("None", cmd.none())
+                options.append(auto)
+
+        if defaultOption is None:
+            chooser.add_default('None', cmd.none())
         else:
-            chooser.add("None", cmd.none())
+            chooser.add_default(defaultOption.get_name(), defaultOption)
+            chooser.add('None', cmd.none())
+
+        for auto in options_modifier(options):
+            chooser.add(auto.get_name(), auto)
         return chooser
+
+    @staticmethod
+    def getAllAutoNames() -> List[str]:
+        """
+        Get a list of all auto names in the project
+
+        :return: list of all auto names
+        """
+        autoFolder = os.path.join(get_deploy_directory(), 'pathplanner', 'autos')
+        if not os.path.isdir(autoFolder):
+            return []
+        return [name[:name.rindex('.')] for name in os.listdir(autoFolder)
+                if not os.path.isdir(os.path.join(autoFolder, name)) and name.endswith('.auto')]

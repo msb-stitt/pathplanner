@@ -64,6 +64,9 @@ dependencies {
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.13.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testRuntimeOnly "us.hebi.quickbuf:quickbuf-runtime:1.4"
+    // WPILib's tunables read JSON through avaje, which GradleRIO 2027.0.0-alpha-7 adds to a robot
+    // project at 3.14; the auto chooser's Selectable needs it
+    testRuntimeOnly "io.avaje:avaje-jsonb:3.14"
 }
 
 // Set up exports properly

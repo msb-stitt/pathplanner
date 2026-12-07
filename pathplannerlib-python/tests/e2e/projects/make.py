@@ -2,8 +2,9 @@
 Writes the end-to-end tests' projects beside itself: the paths, autos and Choreo trajectories of
 features and differential, written by hand to the format the libraries read to reach their
 features and edge cases; differential's settings.json, for a differential robot; pathfind's
-navgrid.json, and navgrid_broken's, which does not parse as one; and a project holding only a
-settings.json for each drive motor type the GUI offers. Run it from anywhere.
+navgrid.json, and navgrid_broken's, which does not parse as one; chooser's autos folder, with an
+auto that does not parse, a file that is not an auto and a folder named as one; and a project
+holding only a settings.json for each drive motor type the GUI offers. Run it from anywhere.
 """
 import json
 import pathlib
@@ -186,6 +187,13 @@ def main() -> None:
     write(deploy('pathfind') / 'pathplanner' / 'navgrid.json', navgrid())
     write(deploy('navgrid_broken') / 'pathplanner' / 'settings.json', features_settings)
     write(deploy('navgrid_broken') / 'pathplanner' / 'navgrid.json', {'grid': 'not a grid'})
+    autos = deploy('chooser') / 'pathplanner' / 'autos'
+    write(deploy('chooser') / 'pathplanner' / 'settings.json', features_settings)
+    write(autos / 'Alpha.auto', AUTOS['Waits'])
+    write(autos / 'Beta.auto', AUTOS['Empty'])
+    (autos / 'Broken.auto').write_text('{"version": \n')
+    (autos / 'notes.txt').write_text('Not an auto.\n')
+    write(autos / 'Folder.auto' / 'Inside.auto', AUTOS['Empty'])
     write(deploy('motor_unknown') / 'pathplanner' / 'settings.json',
           dict(features_settings, driveMotorType='steam'))
 

@@ -1,0 +1,167 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "differential",
+    "start": [
+      1.0,
+      1.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "path",
+      "name": "Short"
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "isConfigured",
+      "args": []
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "followPath",
+      "args": [
+        {
+          "ref": "Short"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "buildAuto",
+      "args": [
+        "Everything"
+      ]
+    },
+    {
+      "op": "configureCustom",
+      "holonomic": false,
+      "flip": true
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "isConfigured",
+      "args": []
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "isHolonomic",
+      "args": []
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "isPathfindingConfigured",
+      "args": []
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "shouldFlip",
+      "args": []
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "getCurrentPose",
+      "args": []
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "pathfindToPose",
+      "args": [
+        {
+          "pose": [
+            2.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "pathfindToPoseFlipped",
+      "args": [
+        {
+          "pose": [
+            2.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "pathfindThenFollowPath",
+      "args": [
+        {
+          "ref": "Short"
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "followPath",
+      "args": [
+        {
+          "ref": "Short"
+        }
+      ],
+      "as": "custom"
+    },
+    {
+      "op": "schedule",
+      "command": "custom"
+    },
+    {
+      "op": "run",
+      "seconds": 0.04,
+      "every": 1
+    }
+  ]
+}

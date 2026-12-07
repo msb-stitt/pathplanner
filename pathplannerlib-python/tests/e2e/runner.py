@@ -587,6 +587,33 @@ class Runner:
         else:
             method(lambda: v)
 
+    def op_configureCustom(self, step: dict) -> None:
+        """Configures AutoBuilder with a builder whose command records the path it was given."""
+        def build(path):
+            return commands2.InstantCommand(lambda: self.record('custom', path.name))
+        self.flip = bool(step.get('flip', False))
+        AutoBuilder.configureCustom(build, self.robot.pose, self.reset_pose,
+                                    bool(step['holonomic']), lambda: self.flip)
+
+    def op_chooser(self, step: dict) -> None:
+        """
+        Records the auto chooser's options, sorted since the files are listed in no set order,
+        and the command it selects, with the project's auto names, also sorted.
+        """
+        default = step.get('default', '')
+        keep = step.get('keep')
+        try:
+            if keep is None:
+                chooser = AutoBuilder.buildAutoChooser(default)
+            else:
+                chooser = AutoBuilder.buildAutoChooserWithOptionsModifier(
+                    lambda autos: [a for a in autos if a.get_name() in keep], default)
+        except RuntimeError:
+            self.record('chooser', ['error'])
+            return
+        self.record('chooser', [sorted(AutoBuilder.getAllAutoNames()), sorted(chooser._values),
+                                chooser.get_selected()])
+
     def op_scheduled(self, step: dict) -> None:
         self.record('scheduled', self.objects[step['command']].is_scheduled())
 
