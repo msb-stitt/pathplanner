@@ -491,7 +491,9 @@ class SwerveSetpointGenerator:
         a = l_0 + l_1 - 2 * p
         b = 2 * (p - l_0)
         c = l_0 - target * target
-        root = math.sqrt(b * b - 4 * a * c)
+        # As Java's Math.sqrt: not a number for a negative, from which no s is valid
+        discriminant = b * b - 4 * a * c
+        root = math.sqrt(discriminant) if discriminant >= 0 else math.nan
 
         def is_valid_s(s):
             return math.isfinite(s) and s >= 0 and s <= 1

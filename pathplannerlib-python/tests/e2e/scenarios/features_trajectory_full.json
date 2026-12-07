@@ -1,0 +1,301 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "path",
+      "name": "Features"
+    },
+    {
+      "op": "trajectory",
+      "path": "Features",
+      "as": "tf",
+      "full": true
+    },
+    {
+      "op": "path",
+      "name": "Markers"
+    },
+    {
+      "op": "trajectory",
+      "path": "Markers",
+      "full": true
+    },
+    {
+      "op": "path",
+      "name": "Reversed"
+    },
+    {
+      "op": "trajectory",
+      "path": "Reversed",
+      "full": true
+    },
+    {
+      "op": "path",
+      "name": "MovingStart"
+    },
+    {
+      "op": "trajectory",
+      "path": "MovingStart",
+      "start": [
+        0.5,
+        -0.25,
+        0.3
+      ],
+      "rotation": 0.2,
+      "full": true
+    },
+    {
+      "op": "path",
+      "name": "Simple",
+      "choreo": true
+    },
+    {
+      "op": "trajectory",
+      "path": "Simple",
+      "full": true
+    },
+    {
+      "op": "path",
+      "name": "Simple",
+      "choreo": true,
+      "split": 1,
+      "as": "Simple1"
+    },
+    {
+      "op": "trajectory",
+      "path": "Simple1",
+      "full": true
+    },
+    {
+      "op": "call",
+      "target": "tf",
+      "method": "getStates",
+      "as": "states",
+      "record": false
+    },
+    {
+      "op": "item",
+      "list": "states",
+      "index": 3,
+      "as": "s3"
+    },
+    {
+      "op": "item",
+      "list": "states",
+      "index": 5,
+      "as": "s5"
+    },
+    {
+      "op": "call",
+      "target": "s3",
+      "method": "interpolate",
+      "args": [
+        {
+          "ref": "s5"
+        },
+        0.0
+      ]
+    },
+    {
+      "op": "call",
+      "target": "s3",
+      "method": "interpolate",
+      "args": [
+        {
+          "ref": "s5"
+        },
+        1.0
+      ]
+    },
+    {
+      "op": "call",
+      "target": "s5",
+      "method": "interpolate",
+      "args": [
+        {
+          "ref": "s3"
+        },
+        0.5
+      ]
+    },
+    {
+      "op": "call",
+      "target": "s3",
+      "method": "reverse"
+    },
+    {
+      "op": "call",
+      "target": "s5",
+      "method": "reverse"
+    },
+    {
+      "op": "call",
+      "target": "tf",
+      "method": "sample",
+      "args": [
+        0.0
+      ]
+    },
+    {
+      "op": "call",
+      "target": "tf",
+      "method": "sample",
+      "args": [
+        -1.0
+      ]
+    },
+    {
+      "op": "call",
+      "target": "tf",
+      "method": "getTotalTimeSeconds",
+      "as": "total"
+    },
+    {
+      "op": "call",
+      "target": "tf",
+      "method": "sample",
+      "args": [
+        {
+          "ref": "total"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "tf",
+      "method": "sample",
+      "args": [
+        0.75
+      ]
+    },
+    {
+      "op": "item",
+      "list": "states",
+      "index": 0,
+      "as": "s0"
+    },
+    {
+      "op": "call",
+      "target": "s3",
+      "method": "copyWithTime",
+      "args": [
+        0.001
+      ],
+      "as": "c1"
+    },
+    {
+      "op": "call",
+      "target": "s5",
+      "method": "copyWithTime",
+      "args": [
+        1.0
+      ],
+      "as": "c2"
+    },
+    {
+      "op": "call",
+      "target": "s5",
+      "method": "copyWithTime",
+      "args": [
+        1.0005
+      ],
+      "as": "c3"
+    },
+    {
+      "op": "call",
+      "target": "s5",
+      "method": "copyWithTime",
+      "args": [
+        2.0
+      ],
+      "as": "c4"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerTrajectory",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "s0"
+            },
+            {
+              "ref": "c1"
+            },
+            {
+              "ref": "c2"
+            },
+            {
+              "ref": "c3"
+            },
+            {
+              "ref": "c4"
+            }
+          ]
+        }
+      ],
+      "pyArgs": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "list": [
+            {
+              "ref": "s0"
+            },
+            {
+              "ref": "c1"
+            },
+            {
+              "ref": "c2"
+            },
+            {
+              "ref": "c3"
+            },
+            {
+              "ref": "c4"
+            }
+          ]
+        }
+      ],
+      "as": "made",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "made",
+      "method": "sample",
+      "args": [
+        0.0005
+      ]
+    },
+    {
+      "op": "call",
+      "target": "made",
+      "method": "sample",
+      "args": [
+        1.0002
+      ]
+    },
+    {
+      "op": "call",
+      "target": "made",
+      "method": "sample",
+      "args": [
+        1.5
+      ]
+    }
+  ]
+}

@@ -70,7 +70,8 @@ class PathPlannerTrajectoryState:
         lerpedYPos = self.pose.y
         intTime = self.timeSeconds + 0.01
         while True:
-            intT = (intTime - self.timeSeconds) / (lerpedState.timeSeconds - self.timeSeconds)
+            # As Java's division: an infinite factor where no time passes, so the pose is not a number
+            intT = (intTime - self.timeSeconds) / deltaT if deltaT != 0 else math.inf
             intLinearVel = floatLerp(self.linearVelocity, lerpedState.linearVelocity, intT)
             intVX = intLinearVel * lerpedState.heading.cos()
             intVY = intLinearVel * lerpedState.heading.sin()

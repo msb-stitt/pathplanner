@@ -1,8 +1,11 @@
 """
 Fails unless mutmut's last run killed each mutant of the Python library but those listed in
-tools/equivalent_mutants.txt, each of which behaves as the original does. Reads the result files
-mutmut writes beside its mutants, in mutants/, and fails too on a listed mutant that no longer
-exists or that the tests now kill, so the list stays true. Run it from pathplannerlib-python.
+tools/equivalent_mutants.txt, each of which behaves as the original does. A mutant that timed out
+counts as killed, as mutmut's own score counts it: mutmut stops a mutant at twice the estimated
+time of the tests that reach it, as it stops one that loops for ever; each is printed. Reads the
+result files mutmut writes beside its mutants, in mutants/, and fails too on a listed mutant that
+no longer exists or that the tests now kill, so the list stays true. Run it from
+pathplannerlib-python.
 """
 import collections
 import json
@@ -43,14 +46,16 @@ def main() -> int:
           f', of {len(found)} mutants; {len(listed)} listed as equivalent')
     failed = False
     for name, status in sorted(found.items()):
-        if status != 'killed' and name not in listed:
+        if status == 'timeout' and name not in listed:
+            print(f'timeout, counted as killed: {name}')
+        elif status != 'killed' and name not in listed:
             print(f'{status}: {name}')
             failed = True
     for name in sorted(listed):
         if name not in found:
             print(f'listed but not made: {name}')
             failed = True
-        elif found[name] == 'killed':
+        elif found[name] in ('killed', 'timeout'):
             print(f'listed but killed: {name}')
             failed = True
     return 1 if failed else 0

@@ -10,7 +10,8 @@ chooser's autos folder, with an auto that does not parse, a file that is not an 
 named as one, an auto named with a dot, one with no resetOdom, and one named XXXX, the text mutmut
 puts in place of a string; a project holding only a settings.json for each drive motor type the GUI offers; and
 nofriction's, for wheels with no friction, and nomass's, for a robot of no mass, with pathfind's
-navigation grid. Run it from anywhere.
+navigation grid; and slow's, for a robot of 0.8 m/s and a 0.5 A current limit. Run it from
+anywhere.
 """
 import json
 import pathlib
@@ -318,6 +319,8 @@ def main() -> None:
           dict(features_settings, wheelCOF=0.0))
     write(deploy('nomass') / 'pathplanner' / 'settings.json', dict(features_settings, robotMass=0.0))
     write(deploy('nomass') / 'pathplanner' / 'navgrid.json', navgrid())
+    write(deploy('slow') / 'pathplanner' / 'settings.json',
+          dict(features_settings, maxDriveSpeed=0.8, driveCurrentLimit=0.5))
     write(deploy('motor_unknown') / 'pathplanner' / 'settings.json',
           dict(features_settings, driveMotorType='steam'))
 

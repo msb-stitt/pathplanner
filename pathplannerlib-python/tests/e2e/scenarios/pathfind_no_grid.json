@@ -11,6 +11,41 @@
       "op": "pathfinder"
     },
     {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "nodesX",
+      "py": "_nodesX",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "nodesY",
+      "py": "_nodesY",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "nodeSize",
+      "py": "_nodeSize",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "fieldLength",
+      "py": "_fieldLength",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "pathfinder",
+      "name": "fieldWidth",
+      "py": "_fieldWidth",
+      "record": true
+    },
+    {
       "op": "call",
       "target": "pathfinder",
       "method": "setStartPosition",

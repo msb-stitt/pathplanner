@@ -178,7 +178,7 @@ public class ScenarioRunner {
   static Object libraryValue(Object v) {
     if (v instanceof PathPlannerTrajectoryState s) {
       JSONArray a = list("PathPlannerTrajectoryState");
-      a.addAll((JSONArray) trajectoryState(s));
+      a.addAll((JSONArray) trajectoryState(s, true));
       return a;
     }
     if (v instanceof SwerveModuleTrajectoryState s) {
@@ -246,6 +246,9 @@ public class ScenarioRunner {
     if (v instanceof EventMarker m) {
       return list("EventMarker", m.triggerName(), m.position(), m.endPosition(), m.command());
     }
+    if (v instanceof LocalADStar.GridPosition g) {
+      return list("GridPosition", g.x(), g.y());
+    }
     if (v instanceof Waypoint w) {
       return list("Waypoint", w.prevControl(), w.anchor(), w.nextControl());
     }
@@ -311,14 +314,30 @@ public class ScenarioRunner {
         ff.robotRelativeForcesYNewtons());
   }
 
-  static Object trajectoryState(PathPlannerTrajectoryState s) {
-    return list(
-        s.timeSeconds,
-        s.pose,
-        s.fieldSpeeds,
-        s.linearVelocity,
-        s.heading,
-        feedforwards(s.feedforwards));
+  /**
+   * A state's public fields, and with full its protected ones too: its module states, none where it
+   * has none, as Java's null and Python's empty list.
+   */
+  static Object trajectoryState(PathPlannerTrajectoryState s, boolean full) {
+    JSONArray state =
+        list(
+            s.timeSeconds,
+            s.pose,
+            s.fieldSpeeds,
+            s.linearVelocity,
+            s.heading,
+            feedforwards(s.feedforwards));
+    if (full) {
+      SwerveModuleTrajectoryState[] modules = TrajectoryAccess.moduleStates(s);
+      state.addAll(
+          list(
+              TrajectoryAccess.deltaPos(s),
+              TrajectoryAccess.deltaRot(s),
+              modules == null || modules.length == 0 ? null : modules,
+              TrajectoryAccess.constraints(s),
+              TrajectoryAccess.waypointRelativePos(s)));
+    }
+    return state;
   }
 
   /** Puts the library's and the scheduler's static state back as it was at class load. */
@@ -504,7 +523,7 @@ public class ScenarioRunner {
                   .get(((Number) step.get("index")).intValue()));
       case "field" -> {
         Object target = objects.get(step.get("target"));
-        Object v = target.getClass().getField((String) step.get("name")).get(target);
+        Object v = fieldOf(target, (String) step.get("name"));
         if (step.containsKey("as")) {
           objects.put((String) step.get("as"), v);
         }
@@ -1017,9 +1036,10 @@ public class ScenarioRunner {
             : new Rotation2d(((Number) r).doubleValue());
     PathPlannerTrajectory t = path.generateTrajectory(speeds, rotation, config);
     objects.put((String) step.getOrDefault("as", "trajectory"), t);
+    boolean full = Boolean.TRUE.equals(step.get("full"));
     JSONArray states = new JSONArray();
     for (PathPlannerTrajectoryState s : t.getStates()) {
-      states.add(trajectoryState(s));
+      states.add(trajectoryState(s, full));
     }
     record("trajectory.states", states);
   }
@@ -1126,6 +1146,17 @@ public class ScenarioRunner {
       state.append(' ').append(name).append(' ').append(f.get(pathfinder));
     }
     throw new IllegalStateException(state.toString());
+  }
+
+  /** A field of an object by its name, public or not, as the Python runner's getattr reads one. */
+  private static Object fieldOf(Object target, String name) throws ReflectiveOperationException {
+    try {
+      return target.getClass().getField(name).get(target);
+    } catch (NoSuchFieldException e) {
+      java.lang.reflect.Field f = target.getClass().getDeclaredField(name);
+      f.setAccessible(true);
+      return f.get(target);
+    }
   }
 
   /** Pathfinding's pathfinder, or null. */

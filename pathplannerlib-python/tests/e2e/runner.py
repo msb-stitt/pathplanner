@@ -40,7 +40,7 @@ from pathplannerlib.path import (ConstraintsZone, EventMarker, GoalEndState, Ide
 from pathplannerlib.trajectory import (PathPlannerTrajectory, PathPlannerTrajectoryState,
                                        SwerveModuleTrajectoryState)
 from pathplannerlib.util import DriveFeedforwards, FieldSymmetry, FlippingUtil
-from pathplannerlib.pathfinders import LocalADStar
+from pathplannerlib.pathfinders import GridPosition, LocalADStar
 from pathplannerlib.pathfinding import Pathfinding
 from pathplannerlib.commands import FollowPathCommand
 from pathplannerlib.telemetry import PPLibTelemetry
@@ -100,13 +100,13 @@ def value(v):
             return 'Infinity' if v > 0 else '-Infinity'
         return v
     if isinstance(v, Pose2d):
-        return [v.x, v.y, radians(v.rotation())]
+        return value([v.x, v.y, radians(v.rotation())])
     if isinstance(v, Translation2d):
-        return [v.x, v.y]
+        return value([v.x, v.y])
     if isinstance(v, Rotation2d):
         return radians(v)
     if isinstance(v, ChassisVelocities):
-        return [v.vx, v.vy, v.omega]
+        return value([v.vx, v.vy, v.omega])
     if isinstance(v, (list, tuple)) and v and all(isinstance(x, Event) for x in v):
         return events(v)
     if isinstance(v, (list, tuple)):
@@ -119,7 +119,7 @@ def value(v):
 def library_value(v):
     """The value recorded for one of the library's own types, the same as the Java runner's."""
     if isinstance(v, PathPlannerTrajectoryState):
-        return ['PathPlannerTrajectoryState'] + trajectory_state(v)
+        return ['PathPlannerTrajectoryState'] + trajectory_state(v, full=True)
     if isinstance(v, SwerveModuleTrajectoryState):
         return ['SwerveModuleTrajectoryState', v.velocity, value(v.angle), value(v.fieldAngle),
                 value(v.fieldPos), v.deltaPos]
@@ -152,6 +152,8 @@ def library_value(v):
     if isinstance(v, EventMarker):
         return ['EventMarker', v.triggerName, v.waypointRelativePos, v.endWaypointRelativePos,
                 value(v.command)]
+    if isinstance(v, GridPosition):
+        return ['GridPosition', float(v.x), float(v.y)]
     if isinstance(v, Waypoint):
         return ['Waypoint', value(v.prevControl), value(v.anchor), value(v.nextControl)]
     if isinstance(v, (OneShotTriggerEvent, TriggerEvent)):
@@ -182,9 +184,17 @@ def feedforwards(ff) -> list:
             list(ff.robotRelativeForcesXNewtons), list(ff.robotRelativeForcesYNewtons)]
 
 
-def trajectory_state(s) -> list:
-    return [s.timeSeconds, value(s.pose), value(s.fieldSpeeds), s.linearVelocity,
-            value(s.heading), feedforwards(s.feedforwards)]
+def trajectory_state(s, full: bool = False) -> list:
+    """
+    A state's public fields, and with full its protected ones in Java too: its module states, none
+    where it has none, as Java's null and Python's empty list.
+    """
+    state = [s.timeSeconds, value(s.pose), value(s.fieldSpeeds), s.linearVelocity,
+             value(s.heading), feedforwards(s.feedforwards)]
+    if full:
+        state += [s.deltaPos, value(s.deltaRot), value(s.moduleStates or None),
+                  value(s.constraints), s.waypointRelativePos]
+    return state
 
 
 def holonomic_controller(spec: dict) -> PPHolonomicDriveController:
@@ -474,7 +484,8 @@ class Runner:
             rotation = Rotation2d(rotation)
         t = path.generateTrajectory(speeds, rotation, self.config)
         self.objects[step.get('as', 'trajectory')] = t
-        self.record('trajectory.states', [trajectory_state(s) for s in t.getStates()])
+        full = bool(step.get('full', False))
+        self.record('trajectory.states', [trajectory_state(s, full) for s in t.getStates()])
 
     def op_autoBuilder(self, step: dict) -> None:
         spec = step['controller']
@@ -701,8 +712,11 @@ class Runner:
         self.objects[step['as']] = self.objects[step['list']][step['index']]
 
     def op_field(self, step: dict) -> None:
-        """Stores a field of a stored object, and records it if the step asks."""
-        v = getattr(self.objects[step['target']], step['name'])
+        """
+        Stores a field of a stored object, and records it if the step asks; py names Python's
+        field, where its name is not Java's.
+        """
+        v = getattr(self.objects[step['target']], step.get('py', step['name']))
         if 'as' in step:
             self.objects[step['as']] = v
         if step.get('record') is True:
