@@ -38,6 +38,9 @@ source_paths = ["pathplannerlib/"]
 pytest_add_cli_args_test_selection = ["tests/"]
 # The end-to-end tests start planning threads in the process mutmut would fork its workers from
 process_isolation = "forkserver"
+# The scenarios, traces and projects are the tests' data, which mutmut does not track: a change to one
+# starts every mutant and the map of tests to functions again
+on_dependency_change = "rerun"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

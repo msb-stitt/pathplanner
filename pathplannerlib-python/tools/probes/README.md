@@ -13,9 +13,10 @@ inputs came from. Each runs from `pathplannerlib-python`, and the mutant probes 
   `features_path_random`.
 - `trajectory_probe.py` runs trajectory mutants on random paths and robots;
   `trajectory_case_steps.py` writes its cases as the `_trajectory_random` scenarios. Of what it
-  wrote, a `cim_limit` case whose forces parted from Java's by 1.1e-9 on values near 2e5 N was
-  removed by hand, and a `features` case for `PathPlannerTrajectory.__init__`'s mutant 67 was
-  added.
+  wrote, a `cim_limit` case whose forces parted from Java's by 1.1e-9 on values near 2e5 N, and a
+  `differential` case whose force of 0.145 N, where the acceleration changes sign, parted from
+  Java's by 1.3e-9 on Linux, were removed by hand, and a `features` case for
+  `PathPlannerTrajectory.__init__`'s mutant 67 was added.
 - `equivalent_reasons.py` gives a surviving mutant its line for `../equivalent_mutants.txt`, by
   the mutant's diff.
 - `kill_check.sh`, with `mutant_check.py`, reports the first scenario each mutant fails;
