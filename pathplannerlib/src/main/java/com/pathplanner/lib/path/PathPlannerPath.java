@@ -412,7 +412,10 @@ public class PathPlannerPath {
       }
 
       List<Event> fullEvents = new ArrayList<>();
-      for (var m : (JSONArray) json.get("events")) {
+      // A trajectory with no events list has none, as one with an empty list
+      JSONArray eventsJson =
+          json.containsKey("events") ? (JSONArray) json.get("events") : new JSONArray();
+      for (var m : eventsJson) {
         JSONObject markerJson = (JSONObject) m;
         String name = (String) markerJson.get("name");
 

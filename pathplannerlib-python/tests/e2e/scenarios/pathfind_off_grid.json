@@ -1,0 +1,200 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/pathfind",
+  "robot": {
+    "drive": "swerve"
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "pathfinder"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            -0.5,
+            -0.5
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            7.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "p0"
+    },
+    {
+      "op": "pathInfo",
+      "path": "p0"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            9.0,
+            5.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "p1"
+    },
+    {
+      "op": "pathInfo",
+      "path": "p1"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            3.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "p2"
+    },
+    {
+      "op": "pathInfo",
+      "path": "p2"
+    }
+  ]
+}

@@ -140,14 +140,6 @@ def test_ltv_controller_positional_error_is_the_last_distance_to_the_target():
     assert controller.getPositionalError() == 0.0
 
 
-def test_choreo_trajectory_with_no_events_has_none(monkeypatch):
-    monkeypatch.setattr(pathplannerlib.path, 'get_deploy_directory', lambda: str(FEATURES))
-    PathPlannerPath.clearPathCache()
-    path = PathPlannerPath.fromChoreoTrajectory('NoEvents')
-    assert path.getIdealTrajectory(swerve_config()).getEvents() == []
-    PathPlannerPath.clearPathCache()
-
-
 def test_pose_lerp_is_halfway_at_half():
     pose = poseLerp(Pose2d(0.0, 0.0, Rotation2d()), Pose2d(2.0, 4.0, Rotation2d(1.0)), 0.5)
     assert (pose.x, pose.y, pose.rotation().radians()) == pytest.approx((1.0, 2.0, 0.5))
@@ -182,18 +174,20 @@ def planner(monkeypatch) -> LocalADStar:
 
 def test_planner_resets_alone_after_its_work_fails(planner):
     """
-    A start off the grid fails the planning thread's work, which asks for a reset. With no major
-    pass left, the reset is the next pass's only work.
+    A planning thread whose work fails asks for a reset, and with no major pass left, the reset is
+    the next pass's only work. No input here makes the work fail, so its first pass fails.
     """
     calls = []
     work = planner._doWork
 
     def record(reset, minor, major, *args):
         calls.append((reset, minor, major))
+        if len(calls) == 1:
+            raise RuntimeError('the work failed')
         work(reset, minor, major, *args)
 
     planner._doWork = record
-    planner.setStartPosition(Translation2d(-5.0, -5.0))
+    planner.setStartPosition(Translation2d(5.0, 5.0))
     wait_until(lambda: (True, False, False) in calls)
     assert calls[0] == (False, True, False)
 

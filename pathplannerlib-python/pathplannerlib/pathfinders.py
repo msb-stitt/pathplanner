@@ -218,7 +218,7 @@ class LocalADStar(Pathfinder):
 
         :param start_position: Start position on the field. If this is within an obstacle it will be moved to the nearest non-obstacle node.
         """
-        gridPos = self._findClosestNonObstacle(self._getGridPos(start_position), self._requestObstacles)
+        gridPos = self._findClosestNonObstacle(self._getClampedGridPos(start_position), self._requestObstacles)
 
         if gridPos is not None and gridPos != self._requestStart:
             self._requestLock.acquire()
@@ -235,7 +235,7 @@ class LocalADStar(Pathfinder):
 
         :param goal_position: Goal position on the field. f this is within an obstacle it will be moved to the nearest non-obstacle node.
         """
-        gridPos = self._findClosestNonObstacle(self._getGridPos(goal_position), self._requestObstacles)
+        gridPos = self._findClosestNonObstacle(self._getClampedGridPos(goal_position), self._requestObstacles)
 
         if gridPos is not None:
             self._requestLock.acquire()
@@ -625,6 +625,11 @@ class LocalADStar(Pathfinder):
         y = math.floor(pos.y / self._nodeSize)
 
         return GridPosition(x, y)
+
+    def _getClampedGridPos(self, pos: Translation2d) -> GridPosition:
+        """The grid cell holding a position, or for a position off the grid the cell nearest it."""
+        p = self._getGridPos(pos)
+        return GridPosition(max(0, min(p.x, self._nodesX - 1)), max(0, min(p.y, self._nodesY - 1)))
 
     def _gridPosToTranslation2d(self, pos: GridPosition) -> Translation2d:
         return Translation2d((pos.x * self._nodeSize) + (self._nodeSize / 2.0),

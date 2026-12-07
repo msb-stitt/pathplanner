@@ -531,21 +531,27 @@ public class PathPlannerAuto extends Command {
       throw new IllegalArgumentException(
           "Minimum bounding box position must have X and Y coordinates less than the maximum bounding box position");
     }
-    Translation2d redBoundingBoxMin = FlippingUtil.flipFieldPosition(blueBoundingBoxMin);
-    Translation2d redBoundingBoxMax = FlippingUtil.flipFieldPosition(blueBoundingBoxMax);
+    // The red box is the blue one's corners flipped, its minimum and maximum taken again, since
+    // flipping turns the box round
+    Translation2d a = FlippingUtil.flipFieldPosition(blueBoundingBoxMin);
+    Translation2d b = FlippingUtil.flipFieldPosition(blueBoundingBoxMax);
+    Translation2d redBoundingBoxMin =
+        new Translation2d(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()));
+    Translation2d redBoundingBoxMax =
+        new Translation2d(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()));
     return condition(
         () -> {
           Pose2d currentPose = AutoBuilder.getCurrentPose();
           if (AutoBuilder.shouldFlip()) {
-            return currentPose.getX() >= blueBoundingBoxMin.getX()
-                && currentPose.getY() >= blueBoundingBoxMin.getY()
-                && currentPose.getX() <= blueBoundingBoxMax.getX()
-                && currentPose.getY() <= blueBoundingBoxMax.getY();
-          } else {
             return currentPose.getX() >= redBoundingBoxMin.getX()
                 && currentPose.getY() >= redBoundingBoxMin.getY()
                 && currentPose.getX() <= redBoundingBoxMax.getX()
                 && currentPose.getY() <= redBoundingBoxMax.getY();
+          } else {
+            return currentPose.getX() >= blueBoundingBoxMin.getX()
+                && currentPose.getY() >= blueBoundingBoxMin.getY()
+                && currentPose.getX() <= blueBoundingBoxMax.getX()
+                && currentPose.getY() <= blueBoundingBoxMax.getY();
           }
         });
   }

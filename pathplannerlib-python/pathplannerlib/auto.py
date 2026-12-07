@@ -563,19 +563,21 @@ class PathPlannerAuto(Command):
             raise ValueError(
                 'Minimum bounding box position must have X and Y coordinates less than the maximum bounding box position')
 
-        redBoundingBoxMin = FlippingUtil.flipFieldPosition(blueBoundingBoxMin)
-        redBoundingBoxMax = FlippingUtil.flipFieldPosition(blueBoundingBoxMax)
+        # The red box is the blue one's corners flipped, its minimum and maximum taken again, since
+        # flipping turns the box round
+        a = FlippingUtil.flipFieldPosition(blueBoundingBoxMin)
+        b = FlippingUtil.flipFieldPosition(blueBoundingBoxMax)
+        redBoundingBoxMin = Translation2d(min(a.x, b.x), min(a.y, b.y))
+        redBoundingBoxMax = Translation2d(max(a.x, b.x), max(a.y, b.y))
 
         def inFieldAreaFlippedCondition() -> bool:
             currentPose = AutoBuilder.getCurrentPose()
-            # As the Java library: the blue box when flipping and the red one when not, and the red
-            # box's corners flipped, so its minimum is past its maximum.
             if AutoBuilder.shouldFlip():
-                return (currentPose.x >= blueBoundingBoxMin.x and currentPose.y >= blueBoundingBoxMin.y
-                        and currentPose.x <= blueBoundingBoxMax.x and currentPose.y <= blueBoundingBoxMax.y)
-            else:
                 return (currentPose.x >= redBoundingBoxMin.x and currentPose.y >= redBoundingBoxMin.y
                         and currentPose.x <= redBoundingBoxMax.x and currentPose.y <= redBoundingBoxMax.y)
+            else:
+                return (currentPose.x >= blueBoundingBoxMin.x and currentPose.y >= blueBoundingBoxMin.y
+                        and currentPose.x <= blueBoundingBoxMax.x and currentPose.y <= blueBoundingBoxMax.y)
 
         return self.condition(inFieldAreaFlippedCondition)
 

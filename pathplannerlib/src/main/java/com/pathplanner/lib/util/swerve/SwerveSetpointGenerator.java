@@ -112,8 +112,10 @@ public class SwerveSetpointGenerator {
 
     SwerveModuleVelocity[] desiredModuleStates =
         config.toSwerveModuleStates(desiredStateRobotRelative);
-    // Make sure desiredState respects velocity limits.
-    SwerveDriveKinematics.desaturateWheelVelocities(desiredModuleStates, maxSpeed);
+    // Make sure desiredState respects velocity limits. WPILib 2027's desaturation returns new
+    // velocities and leaves its input as it is.
+    desiredModuleStates =
+        SwerveDriveKinematics.desaturateWheelVelocities(desiredModuleStates, maxSpeed);
     desiredStateRobotRelative = config.toChassisSpeeds(desiredModuleStates);
 
     // Special case: desiredState is a complete stop. In this case, module angle is arbitrary, so

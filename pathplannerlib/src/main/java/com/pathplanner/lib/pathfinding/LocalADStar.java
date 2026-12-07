@@ -174,7 +174,8 @@ public class LocalADStar implements Pathfinder {
    */
   @Override
   public void setStartPosition(Translation2d startPosition) {
-    GridPosition startPos = findClosestNonObstacle(getGridPos(startPosition), requestObstacles);
+    GridPosition startPos =
+        findClosestNonObstacle(getClampedGridPos(startPosition), requestObstacles);
     if (startPos != null && !startPos.equals(requestStart)) {
       requestLock.writeLock().lock();
       requestStart = startPos;
@@ -193,7 +194,8 @@ public class LocalADStar implements Pathfinder {
    */
   @Override
   public void setGoalPosition(Translation2d goalPosition) {
-    GridPosition gridPos = findClosestNonObstacle(getGridPos(goalPosition), requestObstacles);
+    GridPosition gridPos =
+        findClosestNonObstacle(getClampedGridPos(goalPosition), requestObstacles);
     if (gridPos != null) {
       requestLock.writeLock().lock();
       requestGoal = gridPos;
@@ -631,6 +633,13 @@ public class LocalADStar implements Pathfinder {
     int x = (int) Math.floor(pos.getX() / nodeSize);
     int y = (int) Math.floor(pos.getY() / nodeSize);
     return new GridPosition(x, y);
+  }
+
+  /** The grid cell holding a position, or for a position off the grid the cell nearest it. */
+  private GridPosition getClampedGridPos(Translation2d pos) {
+    GridPosition p = getGridPos(pos);
+    return new GridPosition(
+        Math.max(0, Math.min(p.x(), nodesX - 1)), Math.max(0, Math.min(p.y(), nodesY - 1)));
   }
 
   private Translation2d gridPosToTranslation2d(GridPosition pos) {

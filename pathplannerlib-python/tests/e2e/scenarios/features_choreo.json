@@ -1,37 +1,212 @@
 {
   "project": "pathplannerlib-python/tests/e2e/projects/features",
-  "robot": {"drive": "swerve"},
+  "robot": {
+    "drive": "swerve"
+  },
   "steps": [
-    {"op": "config"},
-    {"op": "namedCommand", "name": "shoot"},
-    {"op": "path", "name": "Simple", "choreo": true},
-    {"op": "pathInfo", "path": "Simple"},
-    {"op": "call", "target": "Simple", "method": "getIdealTrajectory", "args": [{"ref": "config"}], "as": "ts"},
-    {"op": "call", "target": "ts", "method": "getStates"},
-    {"op": "call", "target": "ts", "method": "getEvents"},
-    {"op": "call", "target": "ts", "method": "sample", "args": [0.33]},
-    {"op": "trajectory", "path": "Simple"},
-    {"op": "path", "name": "Simple", "choreo": true, "split": 0, "as": "Simple 0"},
-    {"op": "pathInfo", "path": "Simple 0"},
-    {"op": "call", "target": "Simple 0", "method": "getIdealTrajectory", "args": [{"ref": "config"}], "as": "t0"},
-    {"op": "call", "target": "t0", "method": "getEvents"},
-    {"op": "path", "name": "Simple", "choreo": true, "split": 1, "as": "Simple 1"},
-    {"op": "pathInfo", "path": "Simple 1"},
-    {"op": "call", "target": "Simple 1", "method": "getIdealTrajectory", "args": [{"ref": "config"}], "as": "t1"},
-    {"op": "call", "target": "t1", "method": "getEvents"},
-    {"op": "path", "name": "Simple.1", "choreo": true, "as": "Simple dot 1"},
-    {"op": "pathInfo", "path": "Simple dot 1"},
-    {"op": "call", "target": "Simple", "method": "flipPath", "as": "Simple flipped"},
-    {"op": "pathInfo", "path": "Simple flipped"},
-    {"op": "call", "target": "Simple flipped", "method": "getIdealTrajectory", "args": [{"ref": "config"}]},
-    {"op": "call", "target": "Simple", "method": "mirrorPath", "as": "Simple mirrored"},
-    {"op": "pathInfo", "path": "Simple mirrored"},
-    {"op": "call", "target": "Simple mirrored", "method": "getIdealTrajectory", "args": [{"ref": "config"}]},
-    {"op": "path", "name": "NoSplits", "choreo": true},
-    {"op": "pathInfo", "path": "NoSplits"},
-    {"op": "path", "name": "NoSplits", "choreo": true, "split": 0, "as": "NoSplits 0"},
-    {"op": "pathInfo", "path": "NoSplits 0"},
-    {"op": "path", "name": "TooNew", "choreo": true},
-    {"op": "path", "name": "Missing", "choreo": true}
+    {
+      "op": "config"
+    },
+    {
+      "op": "namedCommand",
+      "name": "shoot"
+    },
+    {
+      "op": "path",
+      "name": "Simple",
+      "choreo": true
+    },
+    {
+      "op": "pathInfo",
+      "path": "Simple"
+    },
+    {
+      "op": "call",
+      "target": "Simple",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ],
+      "as": "ts"
+    },
+    {
+      "op": "call",
+      "target": "ts",
+      "method": "getStates"
+    },
+    {
+      "op": "call",
+      "target": "ts",
+      "method": "getEvents"
+    },
+    {
+      "op": "call",
+      "target": "ts",
+      "method": "sample",
+      "args": [
+        0.33
+      ]
+    },
+    {
+      "op": "trajectory",
+      "path": "Simple"
+    },
+    {
+      "op": "path",
+      "name": "Simple",
+      "choreo": true,
+      "split": 0,
+      "as": "Simple 0"
+    },
+    {
+      "op": "pathInfo",
+      "path": "Simple 0"
+    },
+    {
+      "op": "call",
+      "target": "Simple 0",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ],
+      "as": "t0"
+    },
+    {
+      "op": "call",
+      "target": "t0",
+      "method": "getEvents"
+    },
+    {
+      "op": "path",
+      "name": "Simple",
+      "choreo": true,
+      "split": 1,
+      "as": "Simple 1"
+    },
+    {
+      "op": "pathInfo",
+      "path": "Simple 1"
+    },
+    {
+      "op": "call",
+      "target": "Simple 1",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ],
+      "as": "t1"
+    },
+    {
+      "op": "call",
+      "target": "t1",
+      "method": "getEvents"
+    },
+    {
+      "op": "path",
+      "name": "Simple.1",
+      "choreo": true,
+      "as": "Simple dot 1"
+    },
+    {
+      "op": "pathInfo",
+      "path": "Simple dot 1"
+    },
+    {
+      "op": "call",
+      "target": "Simple",
+      "method": "flipPath",
+      "as": "Simple flipped"
+    },
+    {
+      "op": "pathInfo",
+      "path": "Simple flipped"
+    },
+    {
+      "op": "call",
+      "target": "Simple flipped",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "Simple",
+      "method": "mirrorPath",
+      "as": "Simple mirrored"
+    },
+    {
+      "op": "pathInfo",
+      "path": "Simple mirrored"
+    },
+    {
+      "op": "call",
+      "target": "Simple mirrored",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ]
+    },
+    {
+      "op": "path",
+      "name": "NoSplits",
+      "choreo": true
+    },
+    {
+      "op": "pathInfo",
+      "path": "NoSplits"
+    },
+    {
+      "op": "path",
+      "name": "NoSplits",
+      "choreo": true,
+      "split": 0,
+      "as": "NoSplits 0"
+    },
+    {
+      "op": "pathInfo",
+      "path": "NoSplits 0"
+    },
+    {
+      "op": "path",
+      "name": "TooNew",
+      "choreo": true
+    },
+    {
+      "op": "path",
+      "name": "Missing",
+      "choreo": true
+    },
+    {
+      "op": "path",
+      "name": "NoEvents",
+      "choreo": true
+    },
+    {
+      "op": "call",
+      "target": "NoEvents",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ],
+      "as": "tn"
+    },
+    {
+      "op": "call",
+      "target": "tn",
+      "method": "getEvents"
+    }
   ]
 }

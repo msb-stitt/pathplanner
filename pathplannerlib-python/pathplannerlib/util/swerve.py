@@ -101,10 +101,9 @@ class SwerveSetpointGenerator:
                                                                            -constraints.maxAngularVelocityRps))
 
         desired_module_states = self._config.toSwerveModuleStates(desired_state_robot_relative)
-        # Make sure desired_state respects velocity limits.
-        # As the Java library: WPILib 2027's desaturation returns new velocities, for any number of
-        # modules, and leaves these as they are
-        _desaturateWheelVelocities(desired_module_states, maxSpeed)
+        # Make sure desired_state respects velocity limits, by WPILib 2027's desaturation, as the
+        # Java library has it: for any number of modules, returning new velocities
+        desired_module_states = _desaturateWheelVelocities(desired_module_states, maxSpeed)
         desired_state_robot_relative = self._config.toChassisSpeeds(desired_module_states)
 
         # Special case: desired_state is a complete stop. In this case, module angle is arbitrary, so
