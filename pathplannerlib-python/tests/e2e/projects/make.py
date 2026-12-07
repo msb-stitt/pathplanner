@@ -3,7 +3,7 @@ Writes the end-to-end tests' projects beside itself: the paths, autos and Choreo
 features and differential, written by hand to the format the libraries read to reach their
 features and edge cases; differential's settings.json, for a differential robot; pathfind's
 navgrid.json, pathfind_coarse's in 1 m nodes, pathfind_edge's with obstacles at the field's
-edges, pathfind_full's of obstacles alone, and
+edges, pathfind_ragged's with rows of different lengths, pathfind_full's of obstacles alone, and
 navgrid_broken's, which does not parse as one;
 chooser's autos folder, with an auto that does not parse, a file that is not an auto and a folder
 named as one; a project holding only a settings.json for each drive motor type the GUI offers; and
@@ -232,6 +232,17 @@ def navgrid_edge() -> dict:
     return {'field_size': {'x': 8.0, 'y': 4.0}, 'nodeSizeMeters': 0.25, 'grid': grid}
 
 
+def navgrid_ragged() -> dict:
+    """
+    pathfind_edge's grid with its first row 4 nodes longer than the others and its second 4 nodes
+    shorter, as no GUI writes it: the libraries take the grid's width from its first row.
+    """
+    grid = navgrid_edge()
+    grid['grid'][0] = grid['grid'][0] + [False] * 4
+    grid['grid'][1] = grid['grid'][1][:-4]
+    return grid
+
+
 def navgrid() -> dict:
     """An 8 m by 4 m field in 0.25 m nodes, with a wall open at its top and a block."""
     nodes_x, nodes_y = 32, 16
@@ -266,6 +277,8 @@ def main() -> None:
            'grid': [[False] * 8 for _ in range(4)]})
     write(deploy('pathfind_edge') / 'pathplanner' / 'settings.json', features_settings)
     write(deploy('pathfind_edge') / 'pathplanner' / 'navgrid.json', navgrid_edge())
+    write(deploy('pathfind_ragged') / 'pathplanner' / 'settings.json', features_settings)
+    write(deploy('pathfind_ragged') / 'pathplanner' / 'navgrid.json', navgrid_ragged())
     write(deploy('pathfind_full') / 'pathplanner' / 'settings.json', features_settings)
     write(deploy('pathfind_full') / 'pathplanner' / 'navgrid.json',
           {'field_size': {'x': 8.0, 'y': 4.0}, 'nodeSizeMeters': 1.0,

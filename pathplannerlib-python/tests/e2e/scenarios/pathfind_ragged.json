@@ -1,0 +1,149 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/pathfind_ragged",
+  "robot": {
+    "drive": "swerve"
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "pathfinder"
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "first"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            8.9,
+            0.1
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "wide"
+    },
+    {
+      "op": "call",
+      "target": "wide",
+      "method": "getWaypoints"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            8.9,
+            0.4
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "short row"
+    },
+    {
+      "op": "call",
+      "target": "short row",
+      "method": "getWaypoints"
+    }
+  ]
+}

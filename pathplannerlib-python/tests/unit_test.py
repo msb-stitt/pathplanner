@@ -235,6 +235,19 @@ def test_planner_finds_the_free_cell_nearest_an_obstacle_in_its_search_order(mon
     assert p._findClosestNonObstacle(GridPosition(*cell), p._requestObstacles) == GridPosition(*free)
 
 
+def test_planner_reads_its_grid_by_name_on_a_thread_that_ends_with_the_program(monkeypatch):
+    """
+    The grid file's name letter for letter, as the other loaders' are checked, and the planning
+    thread a daemon, so that a program ends while it plans.
+    """
+    files = opened(monkeypatch, pathplannerlib.pathfinders)
+    monkeypatch.setattr(pathplannerlib.pathfinders, 'get_deploy_directory', lambda: str(EDGE))
+    p = LocalADStar()
+    idle(p)
+    assert files == [str(EDGE / 'pathplanner' / 'navgrid.json')]
+    assert p._planningThread.daemon
+
+
 def test_planner_step_into_an_obstacle_collides(planner):
     a, b = GridPosition(1, 1), GridPosition(2, 1)
     assert planner._isCollision(a, b, {a})
