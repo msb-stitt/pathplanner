@@ -519,15 +519,20 @@ class Runner:
 
     def op_setpoint(self, step: dict) -> None:
         """
-        Runs the swerve setpoint generator from rest through the commanded robot-relative speeds,
-        each [vx, vy, omega, seconds], recording each setpoint.
+        Runs the swerve setpoint generator from rest, or from startModules, through the commanded
+        robot-relative speeds, each [vx, vy, omega, seconds], recording each setpoint.
         """
         if step.get('rotations'):
             generator = SwerveSetpointGenerator.from_rots_per_sec(self.config, step['maxSteer'])
         else:
             generator = SwerveSetpointGenerator(self.config, step['maxSteer'])
         n = self.config.numModules
-        setpoint = SwerveSetpoint(ChassisVelocities(), [SwerveModuleVelocity() for _ in range(n)],
+        # From rest, or from the given module velocities, each [velocity, angle]
+        if 'startModules' in step:
+            modules = [SwerveModuleVelocity(v, Rotation2d(a)) for v, a in step['startModules']]
+        else:
+            modules = [SwerveModuleVelocity() for _ in range(n)]
+        setpoint = SwerveSetpoint(self.config.toChassisSpeeds(modules), modules,
                                   DriveFeedforwards.zeros(n))
         voltage = step.get('voltage')
         if voltage == 'NaN':

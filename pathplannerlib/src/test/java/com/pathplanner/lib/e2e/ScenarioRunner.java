@@ -927,11 +927,18 @@ public class ScenarioRunner {
             : new SwerveSetpointGenerator(config, maxSteer);
     int n = config.numModules;
     SwerveModuleVelocity[] modules = new SwerveModuleVelocity[n];
+    // From rest, or from the given module velocities, each [velocity, angle]
+    JSONArray start = (JSONArray) step.get("startModules");
     for (int m = 0; m < n; m++) {
-      modules[m] = new SwerveModuleVelocity();
+      if (start == null) {
+        modules[m] = new SwerveModuleVelocity();
+      } else {
+        double[] v = numbers(start.get(m));
+        modules[m] = new SwerveModuleVelocity(v[0], new Rotation2d(v[1]));
+      }
     }
     SwerveSetpoint setpoint =
-        new SwerveSetpoint(new ChassisVelocities(), modules, DriveFeedforwards.zeros(n));
+        new SwerveSetpoint(config.toChassisSpeeds(modules), modules, DriveFeedforwards.zeros(n));
     Object voltage = step.get("voltage");
     PathConstraints constraints = null;
     if (step.containsKey("constraints")) {

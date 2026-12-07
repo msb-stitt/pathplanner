@@ -1,0 +1,35 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/nofriction",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "setpoint",
+      "maxSteer": 10.0,
+      "commands": [
+        [
+          3.0,
+          0.0,
+          0.0,
+          0.3
+        ],
+        [
+          -3.0,
+          0.0,
+          0.0,
+          0.3
+        ]
+      ],
+      "every": 3
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from wpimath import Translation2d, Rotation2d
-from wpimath import ChassisVelocities, SwerveDrive4Kinematics, SwerveModuleVelocity
+from wpimath import ChassisVelocities, SwerveModuleVelocity
 from wpimath.units import rotations_to_radians
 from wpilib import RobotController
 from pathplannerlib.config import RobotConfig
@@ -9,6 +9,17 @@ from pathplannerlib.util import DriveFeedforwards, translationAngle
 from pathplannerlib.path import PathConstraints
 import math
 from typing import Callable
+
+
+def _desaturateWheelVelocities(moduleVelocities: list, attainableMaxVelocity: float) -> list:
+    """WPILib 2027 Java's SwerveDriveKinematics.desaturateWheelVelocities, for any number of modules."""
+    realMaxVelocity = 0.0
+    for m in moduleVelocities:
+        realMaxVelocity = max(realMaxVelocity, abs(m.velocity))
+    if realMaxVelocity > attainableMaxVelocity:
+        return [SwerveModuleVelocity(m.velocity / realMaxVelocity * attainableMaxVelocity, m.angle)
+                for m in moduleVelocities]
+    return [SwerveModuleVelocity(m.velocity, m.angle) for m in moduleVelocities]
 
 
 @dataclass
@@ -91,7 +102,9 @@ class SwerveSetpointGenerator:
 
         desired_module_states = self._config.toSwerveModuleStates(desired_state_robot_relative)
         # Make sure desired_state respects velocity limits.
-        SwerveDrive4Kinematics.desaturate_wheel_velocities(desired_module_states, maxSpeed)
+        # As the Java library: WPILib 2027's desaturation returns new velocities, for any number of
+        # modules, and leaves these as they are
+        _desaturateWheelVelocities(desired_module_states, maxSpeed)
         desired_state_robot_relative = self._config.toChassisSpeeds(desired_module_states)
 
         # Special case: desired_state is a complete stop. In this case, module angle is arbitrary, so

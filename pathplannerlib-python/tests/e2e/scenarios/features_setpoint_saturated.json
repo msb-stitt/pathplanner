@@ -1,0 +1,59 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "setpoint",
+      "maxSteer": 100.0,
+      "commands": [
+        [
+          0.0,
+          -5.0,
+          10.0,
+          2.0
+        ]
+      ],
+      "every": 10
+    },
+    {
+      "op": "setpoint",
+      "maxSteer": 10.0,
+      "startModules": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ]
+      ],
+      "commands": [
+        [
+          2.0,
+          3.0,
+          0.0,
+          0.1
+        ]
+      ]
+    }
+  ]
+}
