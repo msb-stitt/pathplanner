@@ -426,6 +426,12 @@ public class ScenarioRunner {
               (String) step.get("as"),
               ((List<?>) objects.get(step.get("list")))
                   .get(((Number) step.get("index")).intValue()));
+      case "field" -> {
+        Object target = objects.get(step.get("target"));
+        objects.put(
+            (String) step.get("as"),
+            target.getClass().getField((String) step.get("name")).get(target));
+      }
       case "setField" -> {
         java.lang.reflect.Field f =
             classFor((String) step.get("class")).getField((String) step.get("field"));

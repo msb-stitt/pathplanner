@@ -104,6 +104,8 @@ class RobotConfig:
             self._diffKinematics = DifferentialDriveKinematics(trackwidthMeters)
             self.isHolonomic = False
         elif moduleOffsets is not None:
+            if len(moduleOffsets) != 4:
+                raise ValueError('PathPlannerLib currently only supports using 4 swerve modules')
             self.moduleLocations = moduleOffsets
             self._swerveKinematics = SwerveDrive4Kinematics(
                 self.moduleLocations[0],

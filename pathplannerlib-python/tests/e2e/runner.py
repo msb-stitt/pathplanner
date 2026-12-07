@@ -628,6 +628,10 @@ class Runner:
         """Stores an element of a stored list."""
         self.objects[step['as']] = self.objects[step['list']][step['index']]
 
+    def op_field(self, step: dict) -> None:
+        """Stores a field of a stored object."""
+        self.objects[step['as']] = getattr(self.objects[step['target']], step['name'])
+
     def op_setField(self, step: dict) -> None:
         """Sets one of the library's static fields, such as FlippingUtil's symmetry."""
         setattr(CLASSES[step['class']], step['field'], self.arg(step['value']))

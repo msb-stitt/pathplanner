@@ -1,0 +1,220 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "field",
+      "target": "config",
+      "name": "moduleConfig",
+      "as": "mc"
+    },
+    {
+      "op": "new",
+      "class": "RobotConfig",
+      "args": [
+        74.088,
+        6.883,
+        {
+          "ref": "mc"
+        },
+        [
+          {
+            "translation": [
+              0.3,
+              0.3
+            ]
+          },
+          {
+            "translation": [
+              0.3,
+              -0.3
+            ]
+          },
+          {
+            "translation": [
+              -0.3,
+              0.3
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "op": "new",
+      "class": "RobotConfig",
+      "args": [
+        74.088,
+        6.883,
+        {
+          "ref": "mc"
+        },
+        [
+          {
+            "translation": [
+              0.3,
+              0.3
+            ]
+          },
+          {
+            "translation": [
+              0.3,
+              -0.3
+            ]
+          },
+          {
+            "translation": [
+              -0.3,
+              0.3
+            ]
+          },
+          {
+            "translation": [
+              -0.3,
+              -0.3
+            ]
+          },
+          {
+            "translation": [
+              0.5,
+              0.0
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "op": "new",
+      "class": "RobotConfig",
+      "args": [
+        74.088,
+        6.883,
+        {
+          "ref": "mc"
+        },
+        [
+          {
+            "translation": [
+              0.3,
+              0.3
+            ]
+          },
+          {
+            "translation": [
+              0.3,
+              -0.3
+            ]
+          },
+          {
+            "translation": [
+              -0.3,
+              0.3
+            ]
+          },
+          {
+            "translation": [
+              -0.3,
+              -0.3
+            ]
+          }
+        ]
+      ],
+      "as": "made",
+      "record": false
+    },
+    {
+      "op": "field",
+      "target": "made",
+      "name": "numModules",
+      "as": "n"
+    },
+    {
+      "op": "call",
+      "class": "DriveFeedforwards",
+      "method": "zeros",
+      "args": [
+        {
+          "int": 4
+        }
+      ],
+      "as": "ff4"
+    },
+    {
+      "op": "call",
+      "target": "ff4",
+      "method": "reverse"
+    },
+    {
+      "op": "call",
+      "class": "DriveFeedforwards",
+      "method": "zeros",
+      "args": [
+        {
+          "int": 2
+        }
+      ],
+      "as": "ff2"
+    },
+    {
+      "op": "call",
+      "target": "ff2",
+      "method": "reverse"
+    },
+    {
+      "op": "setField",
+      "class": "FlippingUtil",
+      "field": "symmetryType",
+      "value": {
+        "enum": [
+          "FieldSymmetry",
+          "kMirrored"
+        ]
+      }
+    },
+    {
+      "op": "call",
+      "class": "FlippingUtil",
+      "method": "flipFeedforwards",
+      "args": [
+        [
+          1.0,
+          2.0,
+          3.0
+        ]
+      ]
+    },
+    {
+      "op": "call",
+      "class": "FlippingUtil",
+      "method": "flipFeedforwards",
+      "args": [
+        [
+          1.0,
+          2.0
+        ]
+      ]
+    },
+    {
+      "op": "call",
+      "class": "FlippingUtil",
+      "method": "flipFeedforwards",
+      "args": [
+        [
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ]
+      ]
+    }
+  ]
+}

@@ -145,6 +145,32 @@
       ]
     },
     {
+      "op": "call",
+      "target": "auto",
+      "method": "inFieldAreaAutoFlipped",
+      "args": [
+        {
+          "translation": [
+            14.0,
+            5.5
+          ]
+        },
+        {
+          "translation": [
+            15.0,
+            6.5
+          ]
+        }
+      ],
+      "as": "area",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "area",
+      "label": "area"
+    },
+    {
       "op": "schedule",
       "command": "auto"
     },
