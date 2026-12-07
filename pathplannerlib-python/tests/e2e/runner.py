@@ -19,6 +19,7 @@ import pathlib
 import commands2
 from pathplannerlib.util.swerve import SwerveSetpoint, SwerveSetpointGenerator
 import hal
+import wpilib
 import wpilib.simulation as sim
 import numpy as np
 from wpimath import ChassisVelocities, DCMotor, Pose2d, Rotation2d, SwerveModuleVelocity, Translation2d
@@ -613,6 +614,15 @@ class Runner:
 
     def op_schedule(self, step: dict) -> None:
         self.objects[step['command']].schedule()
+
+    def op_enabled(self, step: dict) -> None:
+        """Enables or disables the robot, as the driver station does."""
+        sim.DriverStationSim.set_enabled(bool(step['value']))
+        sim.DriverStationSim.notify_new_data()
+
+    def op_eventLoop(self, step: dict) -> None:
+        """Makes an event loop, polled only by a call to its poll."""
+        self.objects[step['as']] = wpilib.EventLoop()
 
     def op_watch(self, step: dict) -> None:
         """Records when a stored Trigger turns on and off, under the step's label."""

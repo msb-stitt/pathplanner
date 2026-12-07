@@ -1,3 +1,6 @@
 # The mutants of the Python library that behave as the original does, so no test can kill them.
 # tools/check_mutants.py reads it. Each line is a mutant's name, as mutmut gives it, a colon, and
 # the reason it is equivalent.
+pathplannerlib.events.xǁEventSchedulerǁcancelCommand__mutmut_6: None for False in the scheduler's own map of running commands, which it reads only as true or false
+pathplannerlib.events.xǁEventSchedulerǁexecute__mutmut_13: None for False in the scheduler's own map of running commands, which it reads only as true or false
+pathplannerlib.events.xǁEventSchedulerǁend__mutmut_3: None for the scheduler handed to each event's cancelEvent, which no event reads

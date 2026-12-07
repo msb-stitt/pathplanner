@@ -66,6 +66,7 @@ import org.wpilib.command2.InstantCommand;
 import org.wpilib.command2.Subsystem;
 import org.wpilib.command2.button.Trigger;
 import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.event.EventLoop;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.math.geometry.Pose2d;
@@ -455,6 +456,11 @@ public class ScenarioRunner {
       case "autoBuilder" -> autoBuilder(step);
       case "followPath" -> followPath(step);
       case "run" -> run(step);
+      case "enabled" -> {
+        DriverStationSim.setEnabled(Boolean.TRUE.equals(step.get("value")));
+        DriverStationSim.notifyNewData();
+      }
+      case "eventLoop" -> objects.put((String) step.get("as"), new EventLoop());
       case "namedCommand" -> namedCommand(step);
       case "eventTrigger" -> eventTrigger(step);
       case "setpoint" -> setpoint(step);
@@ -906,7 +912,11 @@ public class ScenarioRunner {
     Class<?> c = target != null ? target.getClass() : classFor((String) step.get("class"));
     String name = (String) step.getOrDefault("java", step.get("method"));
     JSONArray json = (JSONArray) step.getOrDefault("args", new JSONArray());
-    for (Method m : c.getMethods()) {
+    // The public methods, then the class's own, so that a protected one the Python library has as
+    // public, such as EventScheduler's scheduleCommand, can be called too
+    List<Method> methods = new ArrayList<>(List.of(c.getMethods()));
+    methods.addAll(List.of(c.getDeclaredMethods()));
+    for (Method m : methods) {
       if (!m.getName().equals(name) || (target == null && !Modifier.isStatic(m.getModifiers()))) {
         continue;
       }

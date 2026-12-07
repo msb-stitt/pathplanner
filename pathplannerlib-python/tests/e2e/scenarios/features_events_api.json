@@ -1,0 +1,628 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve"
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "namedCommand",
+      "name": "shoot"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "op": "namedCommand",
+      "name": "quick",
+      "seconds": 0.0,
+      "requires": [
+        "wheel"
+      ]
+    },
+    {
+      "op": "namedCommand",
+      "name": "long",
+      "seconds": 5.0,
+      "requires": [
+        "arm"
+      ]
+    },
+    {
+      "op": "namedCommand",
+      "name": "other",
+      "seconds": 1.0,
+      "requires": [
+        "arm"
+      ]
+    },
+    {
+      "op": "namedCommand",
+      "name": "never",
+      "seconds": 1.0
+    },
+    {
+      "op": "call",
+      "class": "NamedCommands",
+      "method": "getCommand",
+      "args": [
+        "quick"
+      ],
+      "as": "quickCmd",
+      "record": false
+    },
+    {
+      "op": "call",
+      "class": "NamedCommands",
+      "method": "getCommand",
+      "args": [
+        "long"
+      ],
+      "as": "longCmd",
+      "record": false
+    },
+    {
+      "op": "call",
+      "class": "NamedCommands",
+      "method": "getCommand",
+      "args": [
+        "other"
+      ],
+      "as": "otherCmd",
+      "record": false
+    },
+    {
+      "op": "call",
+      "class": "NamedCommands",
+      "method": "getCommand",
+      "args": [
+        "never"
+      ],
+      "as": "neverCmd",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "EventScheduler",
+      "args": [],
+      "as": "es",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "es",
+      "method": "scheduleCommand",
+      "args": [
+        {
+          "ref": "quickCmd"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "es",
+      "method": "execute",
+      "args": [
+        0.0
+      ]
+    },
+    {
+      "op": "call",
+      "target": "es",
+      "method": "scheduleCommand",
+      "args": [
+        {
+          "ref": "longCmd"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "es",
+      "method": "scheduleCommand",
+      "args": [
+        {
+          "ref": "otherCmd"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "es",
+      "method": "cancelCommand",
+      "args": [
+        {
+          "ref": "neverCmd"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "es",
+      "method": "end",
+      "args": []
+    },
+    {
+      "op": "new",
+      "class": "ScheduleCommandEvent",
+      "args": [
+        1.0,
+        {
+          "ref": "longCmd"
+        }
+      ],
+      "as": "se",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "se",
+      "method": "copyWithTime",
+      "args": [
+        2.0
+      ],
+      "java": "copyWithTimestamp",
+      "as": "se2",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "se2",
+      "method": "getTimestamp",
+      "args": [],
+      "java": "getTimestampSeconds"
+    },
+    {
+      "op": "call",
+      "target": "se2",
+      "method": "handleEvent",
+      "args": [
+        {
+          "ref": "es"
+        }
+      ]
+    },
+    {
+      "op": "new",
+      "class": "CancelCommandEvent",
+      "args": [
+        1.0,
+        {
+          "ref": "longCmd"
+        }
+      ],
+      "as": "ce",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "ce",
+      "method": "copyWithTime",
+      "args": [
+        2.0
+      ],
+      "java": "copyWithTimestamp",
+      "as": "ce2",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "ce2",
+      "method": "handleEvent",
+      "args": [
+        {
+          "ref": "es"
+        }
+      ]
+    },
+    {
+      "op": "new",
+      "class": "EventTrigger",
+      "args": [
+        "copied"
+      ],
+      "as": "tc",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "TriggerEvent",
+      "args": [
+        1.0,
+        "copied",
+        true
+      ],
+      "as": "te",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "te",
+      "method": "copyWithTime",
+      "args": [
+        2.0
+      ],
+      "java": "copyWithTimestamp",
+      "as": "te2",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "te2",
+      "method": "handleEvent",
+      "args": [
+        {
+          "ref": "es"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "tc",
+      "method": "getAsBoolean",
+      "args": [],
+      "py": "get_as_boolean"
+    },
+    {
+      "op": "new",
+      "class": "PointTowardsZoneTrigger",
+      "args": [
+        "zcopied"
+      ],
+      "as": "zc",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PointTowardsZoneEvent",
+      "args": [
+        1.0,
+        "zcopied",
+        true
+      ],
+      "as": "ze",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "ze",
+      "method": "copyWithTime",
+      "args": [
+        2.0
+      ],
+      "java": "copyWithTimestamp",
+      "as": "ze2",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "ze2",
+      "method": "handleEvent",
+      "args": [
+        {
+          "ref": "es"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "zc",
+      "method": "getAsBoolean",
+      "args": [],
+      "py": "get_as_boolean"
+    },
+    {
+      "op": "new",
+      "class": "TriggerEvent",
+      "args": [
+        1.0,
+        "copied",
+        false
+      ],
+      "as": "tf",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "tf",
+      "method": "cancelEvent",
+      "args": [
+        {
+          "ref": "es"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "tc",
+      "method": "getAsBoolean",
+      "args": [],
+      "py": "get_as_boolean"
+    },
+    {
+      "op": "new",
+      "class": "PointTowardsZoneEvent",
+      "args": [
+        1.0,
+        "zcopied",
+        false
+      ],
+      "as": "zf",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "zf",
+      "method": "cancelEvent",
+      "args": [
+        {
+          "ref": "es"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "zc",
+      "method": "getAsBoolean",
+      "args": [],
+      "py": "get_as_boolean"
+    },
+    {
+      "op": "new",
+      "class": "EventTrigger",
+      "args": [
+        "fresh"
+      ],
+      "as": "tfresh",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "tfresh",
+      "method": "getAsBoolean",
+      "args": [],
+      "py": "get_as_boolean"
+    },
+    {
+      "op": "new",
+      "class": "PointTowardsZoneTrigger",
+      "args": [
+        "zfresh"
+      ],
+      "as": "zfresh",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "zfresh",
+      "method": "getAsBoolean",
+      "args": [],
+      "py": "get_as_boolean"
+    },
+    {
+      "op": "new",
+      "class": "EventTrigger",
+      "args": [
+        "shot"
+      ],
+      "as": "ts",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "OneShotTriggerEvent",
+      "args": [
+        1.0,
+        "shot"
+      ],
+      "as": "os",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "os",
+      "method": "handleEvent",
+      "args": [
+        {
+          "ref": "es"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "ts",
+      "method": "getAsBoolean",
+      "args": [],
+      "py": "get_as_boolean"
+    },
+    {
+      "op": "run",
+      "seconds": 0.06
+    },
+    {
+      "op": "call",
+      "target": "ts",
+      "method": "getAsBoolean",
+      "args": [],
+      "py": "get_as_boolean"
+    },
+    {
+      "op": "call",
+      "target": "os",
+      "method": "handleEvent",
+      "args": [
+        {
+          "ref": "es"
+        }
+      ]
+    },
+    {
+      "op": "enabled",
+      "value": false
+    },
+    {
+      "op": "run",
+      "seconds": 0.06
+    },
+    {
+      "op": "call",
+      "target": "ts",
+      "method": "getAsBoolean",
+      "args": [],
+      "py": "get_as_boolean"
+    },
+    {
+      "op": "enabled",
+      "value": true
+    },
+    {
+      "op": "eventLoop",
+      "as": "loop"
+    },
+    {
+      "op": "new",
+      "class": "EventTrigger",
+      "args": [
+        {
+          "ref": "loop"
+        },
+        "looped"
+      ],
+      "as": "tl",
+      "record": false,
+      "pyArgs": [
+        "looped",
+        {
+          "ref": "loop"
+        }
+      ]
+    },
+    {
+      "op": "watch",
+      "trigger": "tl",
+      "label": "looped"
+    },
+    {
+      "op": "new",
+      "class": "TriggerEvent",
+      "args": [
+        0.0,
+        "looped",
+        true
+      ],
+      "as": "tle",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "tle",
+      "method": "handleEvent",
+      "args": [
+        {
+          "ref": "es"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "es",
+      "method": "execute",
+      "args": [
+        0.0
+      ]
+    },
+    {
+      "op": "run",
+      "seconds": 0.04
+    },
+    {
+      "op": "call",
+      "target": "loop",
+      "method": "poll",
+      "args": []
+    },
+    {
+      "op": "run",
+      "seconds": 0.04
+    },
+    {
+      "op": "path",
+      "name": "Edges",
+      "choreo": true
+    },
+    {
+      "op": "call",
+      "target": "Edges",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ],
+      "as": "te0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "EventTrigger",
+      "args": [
+        "edge"
+      ],
+      "as": "tedge",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "EventScheduler",
+      "args": [],
+      "as": "es2",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "es2",
+      "method": "initialize",
+      "args": [
+        {
+          "ref": "te0"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "es2",
+      "method": "execute",
+      "args": [
+        0.2
+      ]
+    },
+    {
+      "op": "call",
+      "target": "tedge",
+      "method": "getAsBoolean",
+      "args": [],
+      "py": "get_as_boolean"
+    },
+    {
+      "op": "call",
+      "target": "es2",
+      "method": "end",
+      "args": []
+    }
+  ]
+}
