@@ -1,0 +1,40 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/differential",
+  "robot": {
+    "drive": "differential",
+    "start": [
+      6.0,
+      2.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "path",
+      "name": "Reversed"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "ltv"
+      }
+    },
+    {
+      "op": "followPath",
+      "path": "Reversed",
+      "as": "follow"
+    },
+    {
+      "op": "run",
+      "seconds": 5.0,
+      "every": 5
+    },
+    {
+      "op": "scheduled",
+      "command": "follow"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      14.5,
+      6.1,
+      -2.6
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "namedCommand",
+      "name": "shoot",
+      "seconds": 0.1
+    },
+    {
+      "op": "namedCommand",
+      "name": "intake",
+      "seconds": 0.4
+    },
+    {
+      "op": "eventTrigger",
+      "name": "start shooter"
+    },
+    {
+      "op": "eventTrigger",
+      "name": "intake zone"
+    },
+    {
+      "op": "eventTrigger",
+      "name": "flag"
+    },
+    {
+      "op": "eventTrigger",
+      "name": "groups"
+    },
+    {
+      "op": "eventTrigger",
+      "name": "speaker",
+      "zone": true
+    },
+    {
+      "op": "path",
+      "name": "Features"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      },
+      "flip": true
+    },
+    {
+      "op": "followPath",
+      "path": "Features",
+      "as": "follow"
+    },
+    {
+      "op": "run",
+      "seconds": 7.0,
+      "every": 5
+    },
+    {
+      "op": "scheduled",
+      "command": "follow"
+    }
+  ]
+}

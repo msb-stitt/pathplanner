@@ -306,6 +306,16 @@ class Runner:
                                               lambda: self.cycle - started[0] >= cycles)
         NamedCommands.registerCommand(name, command)
 
+    def op_eventTrigger(self, step: dict) -> None:
+        """Records when an EventTrigger, or a PointTowardsZoneTrigger if zone, turns on and off."""
+        name = step['name']
+        kind = 'zone' if step.get('zone') else 'trigger'
+        trigger = PointTowardsZoneTrigger(name) if step.get('zone') else EventTrigger(name)
+        trigger.on_true(commands2.InstantCommand(
+            lambda: self.record(kind + ' ' + name, [float(self.cycle), True])))
+        trigger.on_false(commands2.InstantCommand(
+            lambda: self.record(kind + ' ' + name, [float(self.cycle), False])))
+
     def op_trajectory(self, step: dict) -> None:
         path = self.objects[step['path']]
         speeds = ChassisVelocities(*step.get('start', [0.0, 0.0, 0.0]))
@@ -324,7 +334,7 @@ class Runner:
             controller = PPHolonomicDriveController(PIDConstants(*spec['translation']),
                                                     PIDConstants(*spec['rotation']))
         else:
-            controller = PPLTVController(DT, spec.get('maxVelocity', 9.0))
+            controller = PPLTVController(DT)
         self.flip = bool(step.get('flip', False))
         drive = commands2.Subsystem()
         self.objects['drive'] = drive

@@ -8,6 +8,8 @@ import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.controllers.PPLTVController;
 import com.pathplanner.lib.controllers.PathFollowingController;
 import com.pathplanner.lib.events.Event;
+import com.pathplanner.lib.events.EventTrigger;
+import com.pathplanner.lib.events.PointTowardsZoneTrigger;
 import com.pathplanner.lib.path.ConstraintsZone;
 import com.pathplanner.lib.path.EventMarker;
 import com.pathplanner.lib.path.GoalEndState;
@@ -43,7 +45,9 @@ import org.json.simple.JSONObject;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
 import org.wpilib.command2.FunctionalCommand;
+import org.wpilib.command2.InstantCommand;
 import org.wpilib.command2.Subsystem;
+import org.wpilib.command2.button.Trigger;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.math.geometry.Pose2d;
@@ -342,6 +346,7 @@ public class ScenarioRunner {
       case "followPath" -> followPath(step);
       case "run" -> run(step);
       case "namedCommand" -> namedCommand(step);
+      case "eventTrigger" -> eventTrigger(step);
       case "pathInfo" -> {
         for (String method : PATH_GETTERS) {
           JSONObject c = new JSONObject();
@@ -691,6 +696,16 @@ public class ScenarioRunner {
       states.add(trajectoryState(s));
     }
     record("trajectory.states", states);
+  }
+
+  /** Records when an EventTrigger, or a PointTowardsZoneTrigger if zone, turns on and off. */
+  private void eventTrigger(JSONObject step) {
+    String name = (String) step.get("name");
+    boolean zone = Boolean.TRUE.equals(step.get("zone"));
+    String label = (zone ? "zone " : "trigger ") + name;
+    Trigger trigger = zone ? new PointTowardsZoneTrigger(name) : new EventTrigger(name);
+    trigger.onTrue(new InstantCommand(() -> record(label, list((double) cycle, true))));
+    trigger.onFalse(new InstantCommand(() -> record(label, list((double) cycle, false))));
   }
 
   /** Registers a named command that records when it starts and ends, and runs for seconds. */
