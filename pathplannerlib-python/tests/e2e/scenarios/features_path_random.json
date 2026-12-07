@@ -1,0 +1,1125 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve"
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        null,
+        {
+          "translation": [
+            5.73,
+            2.99
+          ]
+        },
+        {
+          "translation": [
+            4.755,
+            1.995
+          ]
+        }
+      ],
+      "as": "w0.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        {
+          "translation": [
+            4.195,
+            3.105
+          ]
+        },
+        {
+          "translation": [
+            4.19,
+            3.11
+          ]
+        },
+        null
+      ],
+      "as": "w0.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.1,
+        {
+          "rotation": 0.1
+        }
+      ],
+      "as": "r0.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.844,
+        {
+          "rotation": 0.844
+        }
+      ],
+      "as": "r0.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w0.0"
+            },
+            {
+              "ref": "w0.1"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r0.0"
+            },
+            {
+              "ref": "r0.1"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        },
+        false
+      ],
+      "pyArgs": [
+        {
+          "list": [
+            {
+              "ref": "w0.0"
+            },
+            {
+              "ref": "w0.1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r0.0"
+            },
+            {
+              "ref": "r0.1"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        false
+      ],
+      "as": "p0",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "p0",
+      "method": "getAllPathPoints"
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        null,
+        {
+          "translation": [
+            5.07,
+            3.26
+          ]
+        },
+        {
+          "translation": [
+            4.831,
+            2.156
+          ]
+        }
+      ],
+      "as": "w1.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        {
+          "translation": [
+            3.065,
+            0.892
+          ]
+        },
+        {
+          "translation": [
+            3.04,
+            0.94
+          ]
+        },
+        null
+      ],
+      "as": "w1.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.1,
+        {
+          "rotation": 0.1
+        }
+      ],
+      "as": "r1.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.35,
+        {
+          "rotation": 0.35
+        }
+      ],
+      "as": "r1.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w1.0"
+            },
+            {
+              "ref": "w1.1"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r1.0"
+            },
+            {
+              "ref": "r1.1"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        },
+        false
+      ],
+      "pyArgs": [
+        {
+          "list": [
+            {
+              "ref": "w1.0"
+            },
+            {
+              "ref": "w1.1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r1.0"
+            },
+            {
+              "ref": "r1.1"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        false
+      ],
+      "as": "p1",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "p1",
+      "method": "getAllPathPoints"
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        null,
+        {
+          "translation": [
+            3.79,
+            1.19
+          ]
+        },
+        {
+          "translation": [
+            2.078,
+            -2.56
+          ]
+        }
+      ],
+      "as": "w2.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        {
+          "translation": [
+            5.246,
+            1.585
+          ]
+        },
+        {
+          "translation": [
+            5.22,
+            1.55
+          ]
+        },
+        null
+      ],
+      "as": "w2.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.843,
+        {
+          "rotation": 0.843
+        }
+      ],
+      "as": "r2.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.975,
+        {
+          "rotation": 0.975
+        }
+      ],
+      "as": "r2.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "ConstraintsZone",
+      "args": [
+        0.0,
+        0.9,
+        {
+          "constraints": [
+            1.0,
+            1.5,
+            3.0,
+            5.0,
+            12.0,
+            false
+          ]
+        }
+      ],
+      "as": "z2",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w2.0"
+            },
+            {
+              "ref": "w2.1"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r2.0"
+            },
+            {
+              "ref": "r2.1"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "z2"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        },
+        false
+      ],
+      "pyArgs": [
+        {
+          "list": [
+            {
+              "ref": "w2.0"
+            },
+            {
+              "ref": "w2.1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r2.0"
+            },
+            {
+              "ref": "r2.1"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "z2"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        false
+      ],
+      "as": "p2",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "p2",
+      "method": "getAllPathPoints"
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        null,
+        {
+          "translation": [
+            4.27,
+            0.26
+          ]
+        },
+        {
+          "translation": [
+            4.203,
+            0.016
+          ]
+        }
+      ],
+      "as": "w3.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        {
+          "translation": [
+            4.899,
+            1.016
+          ]
+        },
+        {
+          "translation": [
+            4.55,
+            1.09
+          ]
+        },
+        null
+      ],
+      "as": "w3.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.65,
+        {
+          "rotation": 0.65
+        }
+      ],
+      "as": "r3.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.975,
+        {
+          "rotation": 0.975
+        }
+      ],
+      "as": "r3.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w3.0"
+            },
+            {
+              "ref": "w3.1"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r3.0"
+            },
+            {
+              "ref": "r3.1"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        },
+        false
+      ],
+      "pyArgs": [
+        {
+          "list": [
+            {
+              "ref": "w3.0"
+            },
+            {
+              "ref": "w3.1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r3.0"
+            },
+            {
+              "ref": "r3.1"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        false
+      ],
+      "as": "p3",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "p3",
+      "method": "getAllPathPoints"
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        null,
+        {
+          "translation": [
+            3.63,
+            3.05
+          ]
+        },
+        {
+          "translation": [
+            -0.481,
+            3.559
+          ]
+        }
+      ],
+      "as": "w4.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        {
+          "translation": [
+            0.119,
+            1.851
+          ]
+        },
+        {
+          "translation": [
+            2.27,
+            2.35
+          ]
+        },
+        null
+      ],
+      "as": "w4.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "ConstraintsZone",
+      "args": [
+        0.3,
+        0.6,
+        {
+          "constraints": [
+            1.0,
+            1.5,
+            3.0,
+            5.0,
+            12.0,
+            false
+          ]
+        }
+      ],
+      "as": "z4",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w4.0"
+            },
+            {
+              "ref": "w4.1"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "z4"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        },
+        false
+      ],
+      "pyArgs": [
+        {
+          "list": [
+            {
+              "ref": "w4.0"
+            },
+            {
+              "ref": "w4.1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "z4"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        false
+      ],
+      "as": "p4",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "p4",
+      "method": "getAllPathPoints"
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        null,
+        {
+          "translation": [
+            0.55,
+            3.2
+          ]
+        },
+        {
+          "translation": [
+            0.704,
+            3.153
+          ]
+        }
+      ],
+      "as": "w5.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        {
+          "translation": [
+            0.787,
+            0.929
+          ]
+        },
+        {
+          "translation": [
+            0.71,
+            1.06
+          ]
+        },
+        null
+      ],
+      "as": "w5.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.1,
+        {
+          "rotation": 0.1
+        }
+      ],
+      "as": "r5.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.1,
+        {
+          "rotation": 0.1
+        }
+      ],
+      "as": "r5.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.391,
+        {
+          "rotation": 0.391
+        }
+      ],
+      "as": "r5.2",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "ConstraintsZone",
+      "args": [
+        0.7,
+        0.887,
+        {
+          "constraints": [
+            1.0,
+            1.5,
+            3.0,
+            5.0,
+            12.0,
+            false
+          ]
+        }
+      ],
+      "as": "z5",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w5.0"
+            },
+            {
+              "ref": "w5.1"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r5.0"
+            },
+            {
+              "ref": "r5.1"
+            },
+            {
+              "ref": "r5.2"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "z5"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        },
+        false
+      ],
+      "pyArgs": [
+        {
+          "list": [
+            {
+              "ref": "w5.0"
+            },
+            {
+              "ref": "w5.1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r5.0"
+            },
+            {
+              "ref": "r5.1"
+            },
+            {
+              "ref": "r5.2"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "z5"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        false
+      ],
+      "as": "p5",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "p5",
+      "method": "getAllPathPoints"
+    }
+  ]
+}

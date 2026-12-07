@@ -398,13 +398,25 @@
       "as": "markerCommand"
     },
     {
+      "op": "field",
+      "target": "markerCommand",
+      "name": "path",
+      "py": "_path",
+      "as": "markerPath"
+    },
+    {
+      "op": "call",
+      "target": "markerPath",
+      "method": "getPathPoses"
+    },
+    {
       "op": "schedule",
       "command": "markerCommand"
     },
     {
       "op": "run",
-      "seconds": 1.5,
-      "every": 5
+      "seconds": 0.3,
+      "every": 1
     }
   ]
 }

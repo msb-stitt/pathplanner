@@ -1,0 +1,1748 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/differential",
+  "robot": {
+    "drive": "differential"
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        null,
+        {
+          "translation": [
+            5.69,
+            1.58
+          ]
+        },
+        {
+          "translation": [
+            5.682,
+            1.577
+          ]
+        }
+      ],
+      "as": "w0.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        {
+          "translation": [
+            -1.548,
+            2.185
+          ]
+        },
+        {
+          "translation": [
+            0.29,
+            3.29
+          ]
+        },
+        null
+      ],
+      "as": "w0.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.059,
+        {
+          "rotation": 0.059
+        }
+      ],
+      "as": "r0.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.1,
+        {
+          "rotation": 0.1
+        }
+      ],
+      "as": "r0.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.631,
+        {
+          "rotation": 0.631
+        }
+      ],
+      "as": "r0.2",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PointTowardsZone",
+      "args": [
+        "pz",
+        {
+          "translation": [
+            3.0,
+            5.0
+          ]
+        },
+        {
+          "rotation": 0.5235987755982988
+        },
+        0.29,
+        0.976
+      ],
+      "pyArgs": [
+        "pz",
+        {
+          "translation": [
+            3.0,
+            5.0
+          ]
+        },
+        0.29,
+        0.976,
+        {
+          "rotation": 0.5235987755982988
+        }
+      ],
+      "as": "pz0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "EventMarker",
+      "args": [
+        "m0",
+        0.816,
+        -1.0
+      ],
+      "as": "m0.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "EventMarker",
+      "args": [
+        "m1",
+        0.5,
+        0.45
+      ],
+      "as": "m0.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w0.0"
+            },
+            {
+              "ref": "w0.1"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r0.0"
+            },
+            {
+              "ref": "r0.1"
+            },
+            {
+              "ref": "r0.2"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "pz0"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "m0.0"
+            },
+            {
+              "ref": "m0.1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            1.38
+          ]
+        },
+        false
+      ],
+      "pyArgs": [
+        {
+          "list": [
+            {
+              "ref": "w0.0"
+            },
+            {
+              "ref": "w0.1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            1.38
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r0.0"
+            },
+            {
+              "ref": "r0.1"
+            },
+            {
+              "ref": "r0.2"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "pz0"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "m0.0"
+            },
+            {
+              "ref": "m0.1"
+            }
+          ]
+        },
+        false
+      ],
+      "as": "p0",
+      "record": false
+    },
+    {
+      "op": "trajectory",
+      "path": "p0",
+      "start": [
+        0.0,
+        0.0,
+        -1.67
+      ],
+      "rotation": 0.69,
+      "full": true,
+      "as": "t0"
+    },
+    {
+      "op": "call",
+      "target": "t0",
+      "method": "getEvents"
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        null,
+        {
+          "translation": [
+            0.71,
+            1.67
+          ]
+        },
+        {
+          "translation": [
+            -0.185,
+            1.889
+          ]
+        }
+      ],
+      "as": "w1.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        {
+          "translation": [
+            4.551,
+            0.616
+          ]
+        },
+        {
+          "translation": [
+            4.54,
+            0.61
+          ]
+        },
+        null
+      ],
+      "as": "w1.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.35,
+        {
+          "rotation": 0.35
+        }
+      ],
+      "as": "r1.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.58,
+        {
+          "rotation": 0.58
+        }
+      ],
+      "as": "r1.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "EventMarker",
+      "args": [
+        "m0",
+        0.75,
+        1.0
+      ],
+      "as": "m1.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "EventMarker",
+      "args": [
+        "m1",
+        0.9,
+        -1.0
+      ],
+      "as": "m1.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w1.0"
+            },
+            {
+              "ref": "w1.1"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r1.0"
+            },
+            {
+              "ref": "r1.1"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "m1.0"
+            },
+            {
+              "ref": "m1.1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            -2.52
+          ]
+        },
+        false
+      ],
+      "pyArgs": [
+        {
+          "list": [
+            {
+              "ref": "w1.0"
+            },
+            {
+              "ref": "w1.1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            -2.52
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r1.0"
+            },
+            {
+              "ref": "r1.1"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "m1.0"
+            },
+            {
+              "ref": "m1.1"
+            }
+          ]
+        },
+        false
+      ],
+      "as": "p1",
+      "record": false
+    },
+    {
+      "op": "trajectory",
+      "path": "p1",
+      "start": [
+        0.0,
+        0.0,
+        0.95
+      ],
+      "rotation": -1.26,
+      "full": true,
+      "as": "t1"
+    },
+    {
+      "op": "call",
+      "target": "t1",
+      "method": "getEvents"
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        null,
+        {
+          "translation": [
+            5.16,
+            0.12
+          ]
+        },
+        {
+          "translation": [
+            5.396,
+            0.415
+          ]
+        }
+      ],
+      "as": "w2.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        {
+          "translation": [
+            0.534,
+            2.836
+          ]
+        },
+        {
+          "translation": [
+            0.12,
+            2.84
+          ]
+        },
+        {
+          "translation": [
+            3.953,
+            2.292
+          ]
+        }
+      ],
+      "as": "w2.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        {
+          "translation": [
+            1.165,
+            1.09
+          ]
+        },
+        {
+          "translation": [
+            1.45,
+            1.42
+          ]
+        },
+        null
+      ],
+      "as": "w2.2",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.5,
+        {
+          "rotation": 0.5
+        }
+      ],
+      "as": "r2.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.65,
+        {
+          "rotation": 0.65
+        }
+      ],
+      "as": "r2.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "EventMarker",
+      "args": [
+        "m0",
+        0.424,
+        1.703
+      ],
+      "as": "m2.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w2.0"
+            },
+            {
+              "ref": "w2.1"
+            },
+            {
+              "ref": "w2.2"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r2.0"
+            },
+            {
+              "ref": "r2.1"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "m2.0"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            -2.2
+          ]
+        },
+        true
+      ],
+      "pyArgs": [
+        {
+          "list": [
+            {
+              "ref": "w2.0"
+            },
+            {
+              "ref": "w2.1"
+            },
+            {
+              "ref": "w2.2"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            -2.2
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r2.0"
+            },
+            {
+              "ref": "r2.1"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "m2.0"
+            }
+          ]
+        },
+        true
+      ],
+      "as": "p2",
+      "record": false
+    },
+    {
+      "op": "trajectory",
+      "path": "p2",
+      "start": [
+        0.0,
+        1.98,
+        0.0
+      ],
+      "rotation": -1.1,
+      "full": true,
+      "as": "t2"
+    },
+    {
+      "op": "call",
+      "target": "t2",
+      "method": "getEvents"
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        null,
+        {
+          "translation": [
+            4.12,
+            3.93
+          ]
+        },
+        {
+          "translation": [
+            4.266,
+            4.142
+          ]
+        }
+      ],
+      "as": "w3.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        {
+          "translation": [
+            4.335,
+            1.802
+          ]
+        },
+        {
+          "translation": [
+            4.07,
+            1.93
+          ]
+        },
+        null
+      ],
+      "as": "w3.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PointTowardsZone",
+      "args": [
+        "pz",
+        {
+          "translation": [
+            3.0,
+            5.0
+          ]
+        },
+        {
+          "rotation": 0.0
+        },
+        0.55,
+        0.929
+      ],
+      "pyArgs": [
+        "pz",
+        {
+          "translation": [
+            3.0,
+            5.0
+          ]
+        },
+        0.55,
+        0.929,
+        {
+          "rotation": 0.0
+        }
+      ],
+      "as": "pz3",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "EventMarker",
+      "args": [
+        "m0",
+        0.831,
+        0.657
+      ],
+      "as": "m3.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "EventMarker",
+      "args": [
+        "m1",
+        0.25,
+        0.2
+      ],
+      "as": "m3.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w3.0"
+            },
+            {
+              "ref": "w3.1"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "pz3"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "m3.0"
+            },
+            {
+              "ref": "m3.1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            1.34,
+            1.73
+          ]
+        },
+        true
+      ],
+      "pyArgs": [
+        {
+          "list": [
+            {
+              "ref": "w3.0"
+            },
+            {
+              "ref": "w3.1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            1.34,
+            1.73
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "pz3"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "m3.0"
+            },
+            {
+              "ref": "m3.1"
+            }
+          ]
+        },
+        true
+      ],
+      "as": "p3",
+      "record": false
+    },
+    {
+      "op": "trajectory",
+      "path": "p3",
+      "start": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": 0.865,
+      "full": true,
+      "as": "t3"
+    },
+    {
+      "op": "call",
+      "target": "t3",
+      "method": "getEvents"
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        null,
+        {
+          "translation": [
+            2.25,
+            1.93
+          ]
+        },
+        {
+          "translation": [
+            3.22,
+            1.941
+          ]
+        }
+      ],
+      "as": "w4.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        {
+          "translation": [
+            0.171,
+            3.565
+          ]
+        },
+        {
+          "translation": [
+            0.18,
+            3.52
+          ]
+        },
+        {
+          "translation": [
+            1.658,
+            3.095
+          ]
+        }
+      ],
+      "as": "w4.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        {
+          "translation": [
+            5.424,
+            0.639
+          ]
+        },
+        {
+          "translation": [
+            5.98,
+            1.53
+          ]
+        },
+        null
+      ],
+      "as": "w4.2",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.029,
+        {
+          "rotation": 0.029
+        }
+      ],
+      "as": "r4.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.85,
+        {
+          "rotation": 0.85
+        }
+      ],
+      "as": "r4.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.85,
+        {
+          "rotation": 0.85
+        }
+      ],
+      "as": "r4.2",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "ConstraintsZone",
+      "args": [
+        1.026,
+        1.249,
+        {
+          "constraints": [
+            1.0,
+            1.5,
+            3.0,
+            5.0,
+            12.0,
+            false
+          ]
+        }
+      ],
+      "as": "z4",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "EventMarker",
+      "args": [
+        "m0",
+        1.314,
+        -1.0
+      ],
+      "as": "m4.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "EventMarker",
+      "args": [
+        "m1",
+        0.55,
+        -1.0
+      ],
+      "as": "m4.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w4.0"
+            },
+            {
+              "ref": "w4.1"
+            },
+            {
+              "ref": "w4.2"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r4.0"
+            },
+            {
+              "ref": "r4.1"
+            },
+            {
+              "ref": "r4.2"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "z4"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "m4.0"
+            },
+            {
+              "ref": "m4.1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            1.66,
+            -2.17
+          ]
+        },
+        false
+      ],
+      "pyArgs": [
+        {
+          "list": [
+            {
+              "ref": "w4.0"
+            },
+            {
+              "ref": "w4.1"
+            },
+            {
+              "ref": "w4.2"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            1.66,
+            -2.17
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r4.0"
+            },
+            {
+              "ref": "r4.1"
+            },
+            {
+              "ref": "r4.2"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "z4"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "m4.0"
+            },
+            {
+              "ref": "m4.1"
+            }
+          ]
+        },
+        false
+      ],
+      "as": "p4",
+      "record": false
+    },
+    {
+      "op": "trajectory",
+      "path": "p4",
+      "start": [
+        0.0,
+        0.0,
+        -0.64
+      ],
+      "rotation": -1.085,
+      "full": true,
+      "as": "t4"
+    },
+    {
+      "op": "call",
+      "target": "t4",
+      "method": "getEvents"
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        null,
+        {
+          "translation": [
+            0.44,
+            2.68
+          ]
+        },
+        {
+          "translation": [
+            0.485,
+            2.736
+          ]
+        }
+      ],
+      "as": "w5.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        {
+          "translation": [
+            4.557,
+            3.72
+          ]
+        },
+        {
+          "translation": [
+            4.7,
+            3.59
+          ]
+        },
+        null
+      ],
+      "as": "w5.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.45,
+        {
+          "rotation": 0.45
+        }
+      ],
+      "as": "r5.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.885,
+        {
+          "rotation": 0.885
+        }
+      ],
+      "as": "r5.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.95,
+        {
+          "rotation": 0.95
+        }
+      ],
+      "as": "r5.2",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "ConstraintsZone",
+      "args": [
+        0.3,
+        0.55,
+        {
+          "constraints": [
+            1.0,
+            1.5,
+            3.0,
+            5.0,
+            12.0,
+            false
+          ]
+        }
+      ],
+      "as": "z5",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "EventMarker",
+      "args": [
+        "m0",
+        0.331,
+        -1.0
+      ],
+      "as": "m5.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w5.0"
+            },
+            {
+              "ref": "w5.1"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r5.0"
+            },
+            {
+              "ref": "r5.1"
+            },
+            {
+              "ref": "r5.2"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "z5"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "m5.0"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            1.64,
+            1.91
+          ]
+        },
+        false
+      ],
+      "pyArgs": [
+        {
+          "list": [
+            {
+              "ref": "w5.0"
+            },
+            {
+              "ref": "w5.1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            1.64,
+            1.91
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r5.0"
+            },
+            {
+              "ref": "r5.1"
+            },
+            {
+              "ref": "r5.2"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "z5"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "m5.0"
+            }
+          ]
+        },
+        false
+      ],
+      "as": "p5",
+      "record": false
+    },
+    {
+      "op": "trajectory",
+      "path": "p5",
+      "start": [
+        -1.66,
+        0.0,
+        0.0
+      ],
+      "rotation": 0.955,
+      "full": true,
+      "as": "t5"
+    },
+    {
+      "op": "call",
+      "target": "t5",
+      "method": "getEvents"
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        null,
+        {
+          "translation": [
+            1.51,
+            2.14
+          ]
+        },
+        {
+          "translation": [
+            1.281,
+            2.154
+          ]
+        }
+      ],
+      "as": "w6.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        {
+          "translation": [
+            6.084,
+            1.257
+          ]
+        },
+        {
+          "translation": [
+            5.14,
+            2.95
+          ]
+        },
+        null
+      ],
+      "as": "w6.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "ConstraintsZone",
+      "args": [
+        0.177,
+        0.5,
+        {
+          "constraints": [
+            1.0,
+            1.5,
+            3.0,
+            5.0,
+            12.0,
+            false
+          ]
+        }
+      ],
+      "as": "z6",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "EventMarker",
+      "args": [
+        "m0",
+        0.928,
+        0.2
+      ],
+      "as": "m6.0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "EventMarker",
+      "args": [
+        "m1",
+        0.418,
+        -1.0
+      ],
+      "as": "m6.1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w6.0"
+            },
+            {
+              "ref": "w6.1"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "z6"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "m6.0"
+            },
+            {
+              "ref": "m6.1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            1.17,
+            -2.2
+          ]
+        },
+        false
+      ],
+      "pyArgs": [
+        {
+          "list": [
+            {
+              "ref": "w6.0"
+            },
+            {
+              "ref": "w6.1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            1.17,
+            -2.2
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": [
+            {
+              "ref": "z6"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "m6.0"
+            },
+            {
+              "ref": "m6.1"
+            }
+          ]
+        },
+        false
+      ],
+      "as": "p6",
+      "record": false
+    },
+    {
+      "op": "trajectory",
+      "path": "p6",
+      "start": [
+        -1.78,
+        -0.79,
+        0.14
+      ],
+      "rotation": -1.1,
+      "full": true,
+      "as": "t6"
+    },
+    {
+      "op": "call",
+      "target": "t6",
+      "method": "getEvents"
+    }
+  ]
+}

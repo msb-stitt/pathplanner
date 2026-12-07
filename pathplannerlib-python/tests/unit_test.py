@@ -48,7 +48,8 @@ def command_arguments() -> tuple:
 
 
 def test_robot_config_needs_module_offsets_or_a_trackwidth():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r'^Either moduleOffsets\(for swerve robots\) or trackwidthMeters\(for '
+                                          r'diff drive robots\) must be given$'):
         robot_config()
 
 
