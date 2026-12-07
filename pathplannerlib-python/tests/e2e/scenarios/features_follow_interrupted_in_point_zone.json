@@ -1,0 +1,114 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      2.05,
+      1.95,
+      0.5
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "namedCommand",
+      "name": "shoot",
+      "seconds": 1.2,
+      "requires": [
+        "arm"
+      ]
+    },
+    {
+      "op": "namedCommand",
+      "name": "intake",
+      "seconds": 0.4,
+      "requires": [
+        "arm"
+      ]
+    },
+    {
+      "op": "eventTrigger",
+      "name": "start shooter"
+    },
+    {
+      "op": "eventTrigger",
+      "name": "intake zone"
+    },
+    {
+      "op": "eventTrigger",
+      "name": "flag"
+    },
+    {
+      "op": "eventTrigger",
+      "name": "flag"
+    },
+    {
+      "op": "eventTrigger",
+      "name": "speaker",
+      "zone": true
+    },
+    {
+      "op": "eventTrigger",
+      "name": "groups"
+    },
+    {
+      "op": "eventTrigger",
+      "name": "speaker",
+      "zone": true
+    },
+    {
+      "op": "path",
+      "name": "Features"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "op": "followPath",
+      "path": "Features",
+      "as": "follow"
+    },
+    {
+      "op": "run",
+      "seconds": 4.2,
+      "every": 5
+    },
+    {
+      "op": "path",
+      "name": "Short"
+    },
+    {
+      "op": "followPath",
+      "path": "Short",
+      "as": "second"
+    },
+    {
+      "op": "run",
+      "seconds": 0.4,
+      "every": 5
+    },
+    {
+      "op": "scheduled",
+      "command": "follow"
+    },
+    {
+      "op": "scheduled",
+      "command": "second"
+    }
+  ]
+}

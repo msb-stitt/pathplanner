@@ -374,9 +374,17 @@ class Runner:
         def end(interrupted):
             self.record('end ' + name, [float(self.cycle), interrupted])
 
+        requirements = [self.subsystem(n) for n in step.get('requires', [])]
         command = commands2.FunctionalCommand(initialize, lambda: None, end,
-                                              lambda: self.cycle - started[0] >= cycles)
+                                              lambda: self.cycle - started[0] >= cycles,
+                                              *requirements)
         NamedCommands.registerCommand(name, command)
+
+    def subsystem(self, name: str) -> commands2.Subsystem:
+        """The scenario's subsystem of that name, made the first time it is named."""
+        if name not in self.objects:
+            self.objects[name] = commands2.Subsystem()
+        return self.objects[name]
 
     def reset_pose(self, pose) -> None:
         """Records a pose reset, and resets the robot unless the pose is None."""

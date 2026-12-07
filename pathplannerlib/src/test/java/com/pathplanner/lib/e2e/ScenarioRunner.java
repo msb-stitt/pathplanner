@@ -1014,6 +1014,11 @@ public class ScenarioRunner {
     String name = (String) step.get("name");
     int cycles = (int) Math.round(number(step, "seconds", 0.0) / DT);
     int[] started = {0};
+    JSONArray requires = (JSONArray) step.getOrDefault("requires", new JSONArray());
+    Subsystem[] requirements = new Subsystem[requires.size()];
+    for (int i = 0; i < requirements.length; i++) {
+      requirements[i] = subsystem((String) requires.get(i));
+    }
     Command command =
         new FunctionalCommand(
             () -> {
@@ -1022,8 +1027,14 @@ public class ScenarioRunner {
             },
             () -> {},
             interrupted -> record("end " + name, list((double) cycle, interrupted)),
-            () -> cycle - started[0] >= cycles);
+            () -> cycle - started[0] >= cycles,
+            requirements);
     NamedCommands.registerCommand(name, command);
+  }
+
+  /** The scenario's subsystem of that name, made the first time it is named. */
+  private Subsystem subsystem(String name) {
+    return (Subsystem) objects.computeIfAbsent(name, n -> new Subsystem() {});
   }
 
   private void autoBuilder(JSONObject step) {
