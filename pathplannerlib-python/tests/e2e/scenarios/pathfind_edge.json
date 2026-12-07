@@ -415,6 +415,354 @@
       "op": "call",
       "target": "p6",
       "method": "getWaypoints"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            0.375,
+            3.625
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            4.875,
+            0.375
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "corner0"
+    },
+    {
+      "op": "call",
+      "target": "corner0",
+      "method": "getWaypoints"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            1.875,
+            1.375
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            3.375,
+            2.375
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "corner1"
+    },
+    {
+      "op": "call",
+      "target": "corner1",
+      "method": "getWaypoints"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            3.375,
+            1.375
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            1.875,
+            2.375
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "corner2"
+    },
+    {
+      "op": "call",
+      "target": "corner2",
+      "method": "getWaypoints"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            1.875,
+            3.625
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            3.375,
+            0.375
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "corner3"
+    },
+    {
+      "op": "call",
+      "target": "corner3",
+      "method": "getWaypoints"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            3.375,
+            0.375
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            1.875,
+            3.625
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "corner4"
+    },
+    {
+      "op": "call",
+      "target": "corner4",
+      "method": "getWaypoints"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            3.375,
+            1.375
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            0.375,
+            3.625
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "corner5"
+    },
+    {
+      "op": "call",
+      "target": "corner5",
+      "method": "getWaypoints"
     }
   ]
 }

@@ -360,6 +360,21 @@ public class ScenarioRunner {
     trace.add(r);
   }
 
+  /**
+   * Sorts the reports recorded since mark by kind and then message, since a chooser builds its
+   * autos in the order the files are listed, which is no set order.
+   */
+  @SuppressWarnings("unchecked")
+  private void sortReports(int mark) {
+    List<Object> reports = new ArrayList<>(trace.subList(mark, trace.size()));
+    reports.sort(
+        java.util.Comparator.comparing((Object r) -> (String) ((List<Object>) r).get(0))
+            .thenComparing(r -> String.valueOf(((List<Object>) ((List<Object>) r).get(1)).get(0))));
+    for (int i = 0; i < reports.size(); i++) {
+      trace.set(mark + i, reports.get(i));
+    }
+  }
+
   private static double number(JSONObject step, String key, double fallback) {
     Object v = step.get(key);
     return v == null ? fallback : ((Number) v).doubleValue();
@@ -552,6 +567,7 @@ public class ScenarioRunner {
     String defaultName = (String) step.getOrDefault("default", "");
     JSONArray keep = (JSONArray) step.get("keep");
     Selectable<Command> chooser;
+    int mark = trace.size();
     try {
       chooser =
           keep == null
@@ -559,9 +575,11 @@ public class ScenarioRunner {
               : AutoBuilder.buildAutoChooserWithOptionsModifier(
                   defaultName, autos -> autos.filter(a -> keep.contains(a.getName())));
     } catch (RuntimeException e) {
+      sortReports(mark);
       record("chooser", list("error"));
       return;
     }
+    sortReports(mark);
     java.lang.reflect.Field map = Selectable.class.getDeclaredField("m_map");
     map.setAccessible(true);
     List<String> options = new ArrayList<>(((Map<String, Command>) map.get(chooser)).keySet());

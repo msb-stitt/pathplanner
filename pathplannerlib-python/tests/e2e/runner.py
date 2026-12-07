@@ -326,6 +326,10 @@ class Runner:
     def record(self, label: str, v) -> None:
         self.trace.append([label, value(v)])
 
+    def sort_reports(self, mark: int) -> None:
+        """Sorts the reports recorded since mark by kind and then message, as the Java runner does."""
+        self.trace[mark:] = sorted(self.trace[mark:], key=lambda r: (r[0], str(r[1][0])))
+
     def run(self, monkeypatch) -> list:
         for module in _DEPLOY_READERS:
             monkeypatch.setattr(module, 'get_deploy_directory', lambda: str(self.deploy))
@@ -707,10 +711,12 @@ class Runner:
     def op_chooser(self, step: dict) -> None:
         """
         Records the auto chooser's options, sorted since the files are listed in no set order,
-        and the command it selects, with the project's auto names, also sorted.
+        and the command it selects, with the project's auto names, also sorted. The reports made
+        while it builds its autos are sorted by kind and message, for the same reason.
         """
         default = step.get('default', '')
         keep = step.get('keep')
+        mark = len(self.trace)
         try:
             if keep is None:
                 chooser = AutoBuilder.buildAutoChooser(default)
@@ -718,8 +724,10 @@ class Runner:
                 chooser = AutoBuilder.buildAutoChooserWithOptionsModifier(
                     lambda autos: [a for a in autos if a.get_name() in keep], default)
         except RuntimeError:
+            self.sort_reports(mark)
             self.record('chooser', ['error'])
             return
+        self.sort_reports(mark)
         self.record('chooser', [sorted(AutoBuilder.getAllAutoNames()), sorted(chooser._values),
                                 chooser.get_selected()])
 

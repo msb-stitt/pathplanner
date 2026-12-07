@@ -42,6 +42,9 @@
       ]
     },
     {
+      "op": "settle"
+    },
+    {
       "op": "call",
       "target": "pathfinder",
       "method": "isNewPathAvailable",
