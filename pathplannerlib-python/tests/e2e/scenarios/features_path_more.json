@@ -368,6 +368,11 @@
     },
     {
       "op": "path",
+      "name": "Simple.1",
+      "choreo": true
+    },
+    {
+      "op": "path",
       "name": "Features",
       "as": "Again"
     },
@@ -485,11 +490,6 @@
     {
       "op": "path",
       "name": "Simple",
-      "choreo": true
-    },
-    {
-      "op": "path",
-      "name": "Simple.1",
       "choreo": true
     },
     {

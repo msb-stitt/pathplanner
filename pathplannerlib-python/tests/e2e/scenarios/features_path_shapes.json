@@ -1,0 +1,208 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "path",
+      "name": "Odd"
+    },
+    {
+      "op": "pathInfo",
+      "path": "Odd"
+    },
+    {
+      "op": "path",
+      "name": "Tiny"
+    },
+    {
+      "op": "pathInfo",
+      "path": "Tiny"
+    },
+    {
+      "op": "new",
+      "class": "PathPoint",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "as": "p1"
+    },
+    {
+      "op": "new",
+      "class": "PathPoint",
+      "args": [
+        {
+          "translation": [
+            1.5,
+            1.2
+          ]
+        }
+      ],
+      "as": "p2"
+    },
+    {
+      "op": "new",
+      "class": "PathPoint",
+      "args": [
+        {
+          "translation": [
+            2.0,
+            1.0
+          ]
+        }
+      ],
+      "as": "p3"
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "fromPathPoints",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "p1"
+            },
+            {
+              "ref": "p2"
+            },
+            {
+              "ref": "p3"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "fromBare"
+    },
+    {
+      "op": "call",
+      "target": "fromBare",
+      "method": "getAllPathPoints"
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "fromPathPoints",
+      "args": [
+        {
+          "list": []
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "fromNone"
+    },
+    {
+      "op": "call",
+      "target": "fromNone",
+      "method": "numPoints"
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "waypointsFromPoses",
+      "args": [
+        {
+          "list": [
+            {
+              "pose": [
+                2.0,
+                2.0,
+                0.0
+              ]
+            },
+            {
+              "pose": [
+                5.0,
+                3.0,
+                0.0
+              ]
+            }
+          ]
+        }
+      ],
+      "as": "w",
+      "record": false
+    },
+    {
+      "op": "item",
+      "list": "w",
+      "index": 0,
+      "as": "w0"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w0"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  ]
+}

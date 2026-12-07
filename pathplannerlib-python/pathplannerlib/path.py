@@ -430,7 +430,9 @@ class PathPlannerPath:
         self._idealStartingState = ideal_starting_state
         self._goalEndState = goal_end_state
         self._reversed = is_reversed
-        if len(waypoints) >= 2:
+        # An empty list stands in for Java's private constructor, which fromPathPoints and the flips
+        # fill in; one waypoint raises, as in Java
+        if len(waypoints) > 0:
             self._allPoints = self._createPath()
             self._precalcValues()
 

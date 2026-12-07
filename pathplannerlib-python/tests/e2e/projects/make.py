@@ -96,6 +96,12 @@ PATHS = {
     'OldVersion': path([waypoint(1.0, 1.0, None, (2.0, 1.0)), waypoint(3.0, 1.0, (2.0, 1.0), None)],
                        version='2024.0'),
     'Short': path([waypoint(3.0, 3.0, None, (3.05, 3.0)), waypoint(3.1, 3.0, (3.05, 3.0), None)]),
+    'Odd': path(
+        [waypoint(1.0, 1.0, None, (6.0, 1.0)), waypoint(2.0, 1.0, (-3.0, 1.0), (2.0, 4.0)),
+         waypoint(3.0, 2.0, (3.0, 2.01), None)],
+        rotation_targets=[{'waypointRelativePos': 0.37, 'rotationDegrees': 30.0},
+                          {'waypointRelativePos': 1.93, 'rotationDegrees': -60.0}]),
+    'Tiny': path([waypoint(1.0, 1.0, None, (1.002, 1.0)), waypoint(1.005, 1.0, (1.003, 1.0), None)]),
     'NoIdeal': path([waypoint(2.0, 2.0, None, (3.0, 2.0)), waypoint(5.0, 3.0, (4.0, 3.0), None)],
                     ideal='none'),
     'DriveEvent': path(
