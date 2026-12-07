@@ -2,7 +2,8 @@
 Writes the end-to-end tests' projects beside itself: the paths, autos and Choreo trajectories of
 features and differential, written by hand to the format the libraries read to reach their
 features and edge cases; differential's settings.json, for a differential robot; pathfind's
-navgrid.json, pathfind_coarse's in 1 m nodes, pathfind_full's of obstacles alone, and
+navgrid.json, pathfind_coarse's in 1 m nodes, pathfind_edge's with obstacles at the field's
+edges, pathfind_full's of obstacles alone, and
 navgrid_broken's, which does not parse as one;
 chooser's autos folder, with an auto that does not parse, a file that is not an auto and a folder
 named as one; a project holding only a settings.json for each drive motor type the GUI offers; and
@@ -208,6 +209,23 @@ def write(path: pathlib.Path, content) -> None:
     path.write_text(json.dumps(content, indent=2) + '\n')
 
 
+def navgrid_edge() -> dict:
+    """
+    An 8 m by 4 m field in 0.25 m nodes with obstacles at its left and bottom edges, and a block
+    whose middle cells have only obstacles around them.
+    """
+    nodes_x, nodes_y = 32, 16
+    grid = [[False] * nodes_x for _ in range(nodes_y)]
+    for row in range(6, 10):
+        grid[row][0] = grid[row][1] = True
+    for row in range(0, 4):
+        grid[row][20] = grid[row][21] = True
+    for row in range(4, 8):
+        for col in range(10, 14):
+            grid[row][col] = True
+    return {'field_size': {'x': 8.0, 'y': 4.0}, 'nodeSizeMeters': 0.25, 'grid': grid}
+
+
 def navgrid() -> dict:
     """An 8 m by 4 m field in 0.25 m nodes, with a wall open at its top and a block."""
     nodes_x, nodes_y = 32, 16
@@ -240,6 +258,8 @@ def main() -> None:
     write(deploy('pathfind_coarse') / 'pathplanner' / 'navgrid.json',
           {'field_size': {'x': 8.0, 'y': 4.0}, 'nodeSizeMeters': 1.0,
            'grid': [[False] * 8 for _ in range(4)]})
+    write(deploy('pathfind_edge') / 'pathplanner' / 'settings.json', features_settings)
+    write(deploy('pathfind_edge') / 'pathplanner' / 'navgrid.json', navgrid_edge())
     write(deploy('pathfind_full') / 'pathplanner' / 'settings.json', features_settings)
     write(deploy('pathfind_full') / 'pathplanner' / 'navgrid.json',
           {'field_size': {'x': 8.0, 'y': 4.0}, 'nodeSizeMeters': 1.0,

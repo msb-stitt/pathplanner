@@ -218,6 +218,23 @@ def test_planner_raises_an_underconsistent_state_to_its_cost(planner):
     assert planner._g[s] == planner._rhs[s] == 1.0
 
 
+EDGE = pathlib.Path(__file__).parent / 'e2e' / 'projects' / 'pathfind_edge' / 'src' / 'main' / 'deploy'
+
+
+@pytest.mark.parametrize('cell, free', [((0, 7), (0, 5)), ((1, 9), (0, 10)), ((20, 0), (19, 0)),
+                                        ((21, 3), (20, 4)), ((11, 5), (9, 3)), ((12, 6), (10, 8))])
+def test_planner_finds_the_free_cell_nearest_an_obstacle_in_its_search_order(monkeypatch, cell, free):
+    """
+    The free cell the planner takes for a start or goal in an obstacle, on pathfind_edge's grid:
+    the first free cell met, searching each cell's neighbours by x and then y from -1 to 1, the
+    cell itself among them. A path does not show it, since its end is the real goal.
+    """
+    monkeypatch.setattr(pathplannerlib.pathfinders, 'get_deploy_directory', lambda: str(EDGE))
+    p = LocalADStar()
+    idle(p)
+    assert p._findClosestNonObstacle(GridPosition(*cell), p._requestObstacles) == GridPosition(*free)
+
+
 def test_planner_step_into_an_obstacle_collides(planner):
     a, b = GridPosition(1, 1), GridPosition(2, 1)
     assert planner._isCollision(a, b, {a})
