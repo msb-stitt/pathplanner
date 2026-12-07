@@ -2,9 +2,10 @@
 Writes the end-to-end tests' projects beside itself: the paths, autos and Choreo trajectories of
 features and differential, written by hand to the format the libraries read to reach their
 features and edge cases; differential's settings.json, for a differential robot; pathfind's
-navgrid.json, and navgrid_broken's, which does not parse as one; chooser's autos folder, with an
-auto that does not parse, a file that is not an auto and a folder named as one; and a project
-holding only a settings.json for each drive motor type the GUI offers. Run it from anywhere.
+navgrid.json, pathfind_coarse's in 1 m nodes, and navgrid_broken's, which does not parse as one;
+chooser's autos folder, with an auto that does not parse, a file that is not an auto and a folder
+named as one; and a project holding only a settings.json for each drive motor type the GUI offers.
+Run it from anywhere.
 """
 import json
 import pathlib
@@ -36,7 +37,8 @@ def path(waypoints, rotation_targets=(), zones=(), point_towards=(), markers=(),
         'eventMarkers': list(markers),
         'globalConstraints': global_constraints or constraints(3.0, 3.0, 540.0, 720.0),
         'goalEndState': goal or {'velocity': 0, 'rotation': 0.0}, 'reversed': reversed_,
-        'folder': None, 'idealStartingState': ideal or {'velocity': 0, 'rotation': 0.0},
+        'folder': None,
+        'idealStartingState': None if ideal == 'none' else ideal or {'velocity': 0, 'rotation': 0.0},
         'useDefaultConstraints': False,
     }
 
@@ -94,6 +96,12 @@ PATHS = {
     'OldVersion': path([waypoint(1.0, 1.0, None, (2.0, 1.0)), waypoint(3.0, 1.0, (2.0, 1.0), None)],
                        version='2024.0'),
     'Short': path([waypoint(3.0, 3.0, None, (3.05, 3.0)), waypoint(3.1, 3.0, (3.05, 3.0), None)]),
+    'NoIdeal': path([waypoint(2.0, 2.0, None, (3.0, 2.0)), waypoint(5.0, 3.0, (4.0, 3.0), None)],
+                    ideal='none'),
+    'DriveEvent': path(
+        [waypoint(2.0, 2.0, None, (3.0, 2.0)), waypoint(5.0, 3.0, (4.0, 3.0), None)],
+        markers=[{'name': 'drive', 'waypointRelativePos': 0.5, 'endWaypointRelativePos': None,
+                  'command': named('driving')}]),
 }
 
 
@@ -185,6 +193,10 @@ def main() -> None:
               dict(features_settings, driveMotorType=motor))
     write(deploy('pathfind') / 'pathplanner' / 'settings.json', features_settings)
     write(deploy('pathfind') / 'pathplanner' / 'navgrid.json', navgrid())
+    write(deploy('pathfind_coarse') / 'pathplanner' / 'settings.json', features_settings)
+    write(deploy('pathfind_coarse') / 'pathplanner' / 'navgrid.json',
+          {'field_size': {'x': 8.0, 'y': 4.0}, 'nodeSizeMeters': 1.0,
+           'grid': [[False] * 8 for _ in range(4)]})
     write(deploy('navgrid_broken') / 'pathplanner' / 'settings.json', features_settings)
     write(deploy('navgrid_broken') / 'pathplanner' / 'navgrid.json', {'grid': 'not a grid'})
     autos = deploy('chooser') / 'pathplanner' / 'autos'

@@ -1,0 +1,126 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      2.0,
+      2.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      },
+      "flip": false
+    },
+    {
+      "op": "namedCommand",
+      "name": "driving",
+      "seconds": 0.1,
+      "requires": [
+        "drive"
+      ]
+    },
+    {
+      "op": "path",
+      "name": "DriveEvent"
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "followPath",
+      "args": [
+        {
+          "ref": "DriveEvent"
+        }
+      ]
+    },
+    {
+      "op": "path",
+      "name": "NoIdeal"
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "waypointsFromPoses",
+      "args": [
+        {
+          "list": [
+            {
+              "pose": [
+                2.0,
+                2.0,
+                0.0
+              ]
+            },
+            {
+              "pose": [
+                5.0,
+                3.0,
+                0.0
+              ]
+            }
+          ]
+        }
+      ],
+      "as": "w",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "ref": "w"
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "Made"
+    },
+    {
+      "op": "followPath",
+      "path": "Made"
+    },
+    {
+      "op": "run",
+      "seconds": 2.5,
+      "every": 10
+    },
+    {
+      "op": "scheduled",
+      "command": "command"
+    }
+  ]
+}

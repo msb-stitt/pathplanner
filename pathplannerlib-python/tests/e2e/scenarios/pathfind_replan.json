@@ -1,0 +1,146 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/pathfind",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      1.0,
+      1.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      },
+      "flip": false
+    },
+    {
+      "op": "pathfinder"
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "pathfindToPose",
+      "args": [
+        {
+          "pose": [
+            7.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        0.0
+      ],
+      "as": "toPose"
+    },
+    {
+      "op": "schedule",
+      "command": "toPose"
+    },
+    {
+      "op": "run",
+      "seconds": 2.0,
+      "every": 10,
+      "settle": true
+    },
+    {
+      "op": "call",
+      "class": "Pathfinding",
+      "method": "setDynamicObstacles",
+      "args": [
+        {
+          "list": [
+            {
+              "pair": [
+                [
+                  0.0,
+                  3.5
+                ],
+                [
+                  0.4,
+                  3.9
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "translation": [
+            3.9,
+            2.85
+          ]
+        }
+      ]
+    },
+    {
+      "op": "run",
+      "seconds": 0.2,
+      "every": 5,
+      "settle": true
+    },
+    {
+      "op": "call",
+      "class": "Pathfinding",
+      "method": "setDynamicObstacles",
+      "args": [
+        {
+          "list": [
+            {
+              "pair": [
+                [
+                  4.9,
+                  1.8
+                ],
+                [
+                  5.6,
+                  2.4
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "translation": [
+            2.4,
+            2.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "run",
+      "seconds": 3.5,
+      "every": 10,
+      "settle": true
+    },
+    {
+      "op": "scheduled",
+      "command": "toPose"
+    }
+  ]
+}
