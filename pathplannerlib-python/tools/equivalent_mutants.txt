@@ -1,6 +1,8 @@
-# The mutants of the Python library that behave as the original does, so no test can kill them.
+# The mutants of the Python library that behave as the original does, so no test can kill them,
+# and those no test or probe has been found to part from the original: each reason says which, a
+# reason that a probe found no change saying it is not shown equivalent by reading.
 # tools/check_mutants.py reads it. Each line is a mutant's name, as mutmut gives it, a colon, and
-# the reason it is equivalent.
+# the reason.
 pathplannerlib.events.xǁEventSchedulerǁcancelCommand__mutmut_6: None for False in the scheduler's own map of running commands, which it reads only as true or false
 pathplannerlib.events.xǁEventSchedulerǁexecute__mutmut_13: None for False in the scheduler's own map of running commands, which it reads only as true or false
 pathplannerlib.events.xǁEventSchedulerǁend__mutmut_3: None for the scheduler handed to each event's cancelEvent, which no event reads
@@ -75,3 +77,144 @@ pathplannerlib.pathfinders.xǁLocalADStarǁ_doWork__mutmut_35: eps lowered by 1.
 pathplannerlib.pathfinders.xǁLocalADStarǁ_key__mutmut_1: >= for >: a consistent state is keyed by its inflated heuristic, which only the major pass's re-keying of the inconsistent list reaches; a probe of 1500 requests on each hand-written grid, from near starts, step-by-step replans and nearby obstacles, found no change in any path; not shown equivalent by reading
 pathplannerlib.pathfinders.xǁLocalADStarǁ_key__mutmut_8: g - h for g + h in an underconsistent state's key, which orders the search only; a probe of 1500 requests on each hand-written grid, from near starts, step-by-step replans and nearby obstacles, found no change in any path; not shown equivalent by reading
 pathplannerlib.pathfinders.xǁLocalADStarǁ_walkable__mutmut_40: n > 1 for n > 0, leaving the line's last cell unchecked; it is a cell of the path, which _extractPath takes from free cells but for the goal it falls back to; a probe of 1500 requests on each hand-written grid, from near starts, step-by-step replans and nearby obstacles, found no change in any path; not shown equivalent by reading
+pathplannerlib.auto.xǁPathPlannerAutoǁend__mutmut_2: None for False, read only as true or false
+pathplannerlib.config.xǁRobotConfigǁ__init____mutmut_21: set on a differential robot, which never reads the swerve kinematics
+pathplannerlib.config.xǁRobotConfigǁ__init____mutmut_47: set on a swerve robot, which never reads the differential kinematics
+pathplannerlib.config.xǁRobotConfigǁ__init____mutmut_66: rows past numModules * 2 are zeros, which nothing reads
+pathplannerlib.config.xǁRobotConfigǁfromGUISettings__mutmut_15: open with no mode, whose default is 'r'
+pathplannerlib.config.xǁRobotConfigǁfromGUISettings__mutmut_70: set before a match in which each branch sets the gearbox or raises
+pathplannerlib.config.xǁRobotConfigǁtoSwerveModuleStates__mutmut_11: Rotation2d() is SwerveModuleVelocity's default angle
+pathplannerlib.config.xǁRobotConfigǁtoSwerveModuleStates__mutmut_7: Rotation2d() is SwerveModuleVelocity's default angle
+pathplannerlib.path.xǁEventMarkerǁfromJson__mutmut_33: None for False, read only as true or false
+pathplannerlib.path.xǁEventMarkerǁfromJson__mutmut_34: None for False, read only as true or false
+pathplannerlib.path.xǁPathConstraintsǁunlimitedConstraints__mutmut_15: float('INF'), the same infinity as float('inf')
+pathplannerlib.path.xǁPathConstraintsǁunlimitedConstraints__mutmut_18: float('INF'), the same infinity as float('inf')
+pathplannerlib.path.xǁPathConstraintsǁunlimitedConstraints__mutmut_21: float('INF'), the same infinity as float('inf')
+pathplannerlib.path.xǁPathConstraintsǁunlimitedConstraints__mutmut_24: float('INF'), the same infinity as float('inf')
+pathplannerlib.path.xǁPathPlannerPathǁ_createPath__mutmut_118: differs only for a rotation target exactly 0.001 from a point, which no target reached on a double reaches; a search of offsets on the 0.05 steps found none; a probe of 5000 random paths, with random control points, rotation targets and a constraint zone, found no change
+pathplannerlib.path.xǁPathPlannerPathǁ_createPath__mutmut_167: differs only for a point exactly 0.01 m from the last; a probe of 5000 random paths, with random control points, rotation targets and a constraint zone, found no change
+pathplannerlib.path.xǁPathPlannerPathǁ_createPath__mutmut_179: the path has one point before this append, so points[1] is the last
+pathplannerlib.path.xǁPathPlannerPathǁ_createPath__mutmut_186: differs only for points exactly 0.25 of the spacing apart past it; a probe of 5000 random paths, with random control points, rotation targets and a constraint zone, found no change
+pathplannerlib.path.xǁPathPlannerPathǁ_createPath__mutmut_202: differs only for points exactly 0.25 of the spacing apart past it; a probe of 5000 random paths, with random control points, rotation targets and a constraint zone, found no change
+pathplannerlib.path.xǁPathPlannerPathǁ_createPath__mutmut_210: the halved increment is read only by the next pass, which corrects its increment from the distance again; a probe of 5000 random paths, with random control points, rotation targets and a constraint zone, found no change
+pathplannerlib.path.xǁPathPlannerPathǁ_createPath__mutmut_211: the halved increment is read only by the next pass, which corrects its increment from the distance again; a probe of 5000 random paths, with random control points, rotation targets and a constraint zone, found no change
+pathplannerlib.path.xǁPathPlannerPathǁ_createPath__mutmut_214: None for False, read only as true or false
+pathplannerlib.path.xǁPathPlannerPathǁ_createPath__mutmut_215: the next pass samples the end, which the point just added is, and stops at its distance of 0
+pathplannerlib.path.xǁPathPlannerPathǁ_createPath__mutmut_279: differs only for a curve radius of exactly 0.25 m; a probe of 5000 random paths, with random control points, rotation targets and a constraint zone, found no change
+pathplannerlib.path.xǁPathPlannerPathǁ_createPath__mutmut_34: differs only for a point exactly 0.01 m from the last; a probe of 5000 random paths, with random control points, rotation targets and a constraint zone, found no change
+pathplannerlib.path.xǁPathPlannerPathǁ_createPath__mutmut_377: differs only for a curve radius of exactly 0.5 m; a probe of 5000 random paths, with random control points, rotation targets and a constraint zone, found no change
+pathplannerlib.path.xǁPathPlannerPathǁ_createPath__mutmut_47: differs only for points exactly 0.25 of the spacing apart past it; a probe of 5000 random paths, with random control points, rotation targets and a constraint zone, found no change
+pathplannerlib.path.xǁPathPlannerPathǁ_createPath__mutmut_62: differs only for points exactly 0.25 of the spacing apart past it; a probe of 5000 random paths, with random control points, rotation targets and a constraint zone, found no change
+pathplannerlib.path.xǁPathPlannerPathǁ_createPath__mutmut_71: differs only for points exactly 0.25 of the spacing short of it; a probe of 5000 random paths, with random control points, rotation targets and a constraint zone, found no change
+pathplannerlib.path.xǁPathPlannerPathǁ_createPath__mutmut_87: differs only for points exactly 0.25 of the spacing short of it; a probe of 5000 random paths, with random control points, rotation targets and a constraint zone, found no change
+pathplannerlib.path.xǁPathPlannerPathǁ_getCurveRadiusAtPoint__mutmut_32: the curve radius at a path's last point, whose speed the goal end state's replaces
+pathplannerlib.path.xǁPathPlannerPathǁ_getCurveRadiusAtPoint__mutmut_35: the curve radius at a path's last point, whose speed the goal end state's replaces
+pathplannerlib.path.xǁPathPlannerPathǁ_getCurveRadiusAtPoint__mutmut_5: float('INF'), the same infinity as float('inf')
+pathplannerlib.path.xǁPathPlannerPathǁ_loadChoreoTrajectoryIntoCache__mutmut_117: at exactly 1e-6 m/s the heading taken from the velocity is the zero rotation, as WPILib gives for a vector of 1e-6 at most, which is the default heading
+pathplannerlib.path.xǁPathPlannerPathǁ_loadChoreoTrajectoryIntoCache__mutmut_16: open with no mode, whose default is 'r'
+pathplannerlib.path.xǁPathPlannerPathǁ_loadChoreoTrajectoryIntoCache__mutmut_190: None for False, read only as true or false
+pathplannerlib.path.xǁPathPlannerPathǁ_loadChoreoTrajectoryIntoCache__mutmut_28: the version is read only to reject one above 3
+pathplannerlib.path.xǁPathPlannerPathǁfromPathFile__mutmut_21: open with no mode, whose default is 'r'
+pathplannerlib.path.xǁPathPlannerPathǁgetIdealTrajectory__mutmut_17: omega's default is 0
+pathplannerlib.path.xǁPathPlannerPathǁgetStartingDifferentialPose__mutmut_13: subtracting 180 degrees for adding it, the same angle after the modulus up to round-off
+pathplannerlib.path.xǁPathPlannerPathǁgetStartingDifferentialPose__mutmut_15: a range from 180 to 180, over which input_modulus leaves the angle unwrapped, the same rotation up to round-off
+pathplannerlib.path.xǁPathPlannerPathǁmirrorPath__mutmut_10: the placeholder path's constraints and goal, which mirrorPath replaces with the mirrored path's before it returns
+pathplannerlib.path.xǁPathPlannerPathǁmirrorPath__mutmut_11: the placeholder path's constraints and goal, which mirrorPath replaces with the mirrored path's before it returns
+pathplannerlib.path.xǁPathPlannerPathǁmirrorPath__mutmut_12: the placeholder path's constraints and goal, which mirrorPath replaces with the mirrored path's before it returns
+pathplannerlib.path.xǁPathPlannerPathǁmirrorPath__mutmut_17: the placeholder path's constraints and goal, which mirrorPath replaces with the mirrored path's before it returns
+pathplannerlib.path.xǁPathPlannerPathǁmirrorPath__mutmut_18: the placeholder path's constraints and goal, which mirrorPath replaces with the mirrored path's before it returns
+pathplannerlib.path.xǁPathPlannerPathǁmirrorPath__mutmut_19: the placeholder path's constraints and goal, which mirrorPath replaces with the mirrored path's before it returns
+pathplannerlib.path.xǁPathPlannerPathǁmirrorPath__mutmut_20: the placeholder path's constraints and goal, which mirrorPath replaces with the mirrored path's before it returns
+pathplannerlib.path.xǁPathPlannerPathǁmirrorPath__mutmut_21: the placeholder path's constraints and goal, which mirrorPath replaces with the mirrored path's before it returns
+pathplannerlib.path.xǁPathPlannerPathǁmirrorPath__mutmut_22: the placeholder path's constraints and goal, which mirrorPath replaces with the mirrored path's before it returns
+pathplannerlib.path.xǁPathPlannerPathǁmirrorPath__mutmut_25: the placeholder path's constraints and goal, which mirrorPath replaces with the mirrored path's before it returns
+pathplannerlib.path.xǁPathPlannerPathǁmirrorPath__mutmut_3: the placeholder path's constraints and goal, which mirrorPath replaces with the mirrored path's before it returns
+pathplannerlib.path.xǁPathPlannerPathǁmirrorPath__mutmut_4: the placeholder path's constraints and goal, which mirrorPath replaces with the mirrored path's before it returns
+pathplannerlib.path.xǁPathPlannerPathǁmirrorPath__mutmut_9: the placeholder path's constraints and goal, which mirrorPath replaces with the mirrored path's before it returns
+pathplannerlib.trajectory.x__desaturateWheelSpeeds__mutmut_12: changes maxPct only where it would be at most 1, where 1.0 / maxPct is at least 1 and so cannot lower a scale already at most 1
+pathplannerlib.trajectory.x__desaturateWheelSpeeds__mutmut_31: changes maxPct only where it would be at most 1, where 1.0 / maxPct is at least 1 and so cannot lower a scale already at most 1
+pathplannerlib.trajectory.x__desaturateWheelSpeeds__mutmut_52: changes maxPct only where it would be at most 1, where 1.0 / maxPct is at least 1 and so cannot lower a scale already at most 1
+pathplannerlib.trajectory.x__forwardAccelPass__mutmut_145: differs only for a module turn of exactly 60°; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.x__forwardAccelPass__mutmut_153: differs where maxDT is exactly 1 s, or is 0 while a module with no speed has a next step to move; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.x__forwardAccelPass__mutmut_161: differs only for a module turn of exactly 60°; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.x__forwardAccelPass__mutmut_51: differs only for a module force of exactly 1e-6 N; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.x__forwardAccelPass__mutmut_52: takes a module force up to 1 N as no force for its torque; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.x__forwardAccelPass__mutmut_54: changes the torque of a module force of at most 1e-6 N, by at most 2e-6 N times the module's distance from the centre; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.x__forwardAccelPass__mutmut_78: at an accel equal to maxAccel the original leaves accelVec as it is and the mutant scales it by maxAccel / accel, exactly 1
+pathplannerlib.trajectory.x__generateStates__mutmut_116: differs only for a translation of exactly 1e-6 m; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.x__generateStates__mutmut_40: changes only the infinity for along over a between of 0, which is not reached: between is 0 only where the two targets' distances along the path are equal, and the point's distance lies between them, so along is 0 too
+pathplannerlib.trajectory.x__generateStates__mutmut_43: changes only the infinity for along over a between of 0, which is not reached: between is 0 only where the two targets' distances along the path are equal, and the point's distance lies between them, so along is 0 too
+pathplannerlib.trajectory.x__generateStates__mutmut_44: changes only the infinity for along over a between of 0, which is not reached: between is 0 only where the two targets' distances along the path are equal, and the point's distance lies between them, so along is 0 too
+pathplannerlib.trajectory.x__generateStates__mutmut_45: changes only the infinity for along over a between of 0, which is not reached: between is 0 only where the two targets' distances along the path are equal, and the point's distance lies between them, so along is 0 too
+pathplannerlib.trajectory.x__generateStates__mutmut_46: changes only the infinity for along over a between of 0, which is not reached: between is 0 only where the two targets' distances along the path are equal, and the point's distance lies between them, so along is 0 too
+pathplannerlib.trajectory.x__generateStates__mutmut_71: differs only for a translation of exactly 1e-6 m; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.x__getNextRotationTargetIdx__mutmut_8: a path's last point always carries the goal's rotation target, so the search stops there, at the index it returns by default, before the index past the end
+pathplannerlib.trajectory.x__reverseAccelPass__mutmut_136: differs only for a module turn of exactly 60°; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.x__reverseAccelPass__mutmut_144: differs where maxDT is exactly 1 s, or is 0 while a module with no speed has a next step to move; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.x__reverseAccelPass__mutmut_154: differs only for a module turn of exactly 60°; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.x__reverseAccelPass__mutmut_46: a turn of -180 degrees for 180, which differ only in the sign of sine of pi, 1.2e-16
+pathplannerlib.trajectory.x__reverseAccelPass__mutmut_54: differs only for a module force of exactly 1e-6 N; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.x__reverseAccelPass__mutmut_55: takes a module force up to 1 N as no force for its torque; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.x__reverseAccelPass__mutmut_57: changes the torque of a module force of at most 1e-6 N, by at most 2e-6 N times the module's distance from the centre; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.x__reverseAccelPass__mutmut_81: at an accel equal to maxAccel the original leaves accelVec as it is and the mutant scales it by maxAccel / accel, exactly 1
+pathplannerlib.trajectory.xǁPathPlannerTrajectoryStateǁinterpolate__mutmut_76: at exact equality the mutant takes the 0.01 s step the original ends with and then one of 0 s, reaching the same position up to round-off in the last bit
+pathplannerlib.trajectory.xǁPathPlannerTrajectoryStateǁreverse__mutmut_23: a turn of -180 degrees for 180, which differ only in the sign of sine of pi, 1.2e-16
+pathplannerlib.trajectory.xǁPathPlannerTrajectoryStateǁreverse__mutmut_30: a turn of -180 degrees for 180, which differ only in the sign of sine of pi, 1.2e-16
+pathplannerlib.trajectory.xǁPathPlannerTrajectoryǁ__init____mutmut_125: None for False in the zone's condition, which its trigger reads only as true or false
+pathplannerlib.trajectory.xǁPathPlannerTrajectoryǁ__init____mutmut_151: differs only for a speed sum or a step of exactly 1e-6; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.xǁPathPlannerTrajectoryǁ__init____mutmut_154: differs only for a speed sum or a step of exactly 1e-6; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.xǁPathPlannerTrajectoryǁ__init____mutmut_209: differs only for a wheel force of exactly 1e-6 N; a probe of 800 random trajectories on the features, differential, cim_limit and slow robots found no change; not shown equivalent by reading
+pathplannerlib.trajectory.xǁPathPlannerTrajectoryǁ__init____mutmut_34: the first state's time is already 0.0, its default, and the second state's time is set again from the first's before anything reads it
+pathplannerlib.trajectory.xǁPathPlannerTrajectoryǁ__init____mutmut_54: the last state's heading is the one before it, copied in _generateStates
+pathplannerlib.trajectory.xǁPathPlannerTrajectoryǁ__init____mutmut_61: omega's default is 0
+pathplannerlib.trajectory.xǁPathPlannerTrajectoryǁ__init____mutmut_67: only the end module states' speeds are kept: a swerve module's speed for a translation is its size whatever the rotation, and a differential robot's last state takes the heading, and so the rotation, of the one before it; a probe of 3000 random trajectories found changes of round-off alone
+pathplannerlib.trajectory.xǁPathPlannerTrajectoryǁ__init____mutmut_7: a Choreo path's generateTrajectory returns its own trajectory and reads none of its arguments
+pathplannerlib.trajectory.xǁPathPlannerTrajectoryǁ__init____mutmut_8: a Choreo path's generateTrajectory returns its own trajectory and reads none of its arguments
+pathplannerlib.trajectory.xǁPathPlannerTrajectoryǁ__init____mutmut_9: a Choreo path's generateTrajectory returns its own trajectory and reads none of its arguments
+pathplannerlib.util.swerve.x__desaturateWheelVelocities__mutmut_9: scales by attainable over real, exactly 1 where they are equal
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁ_epsilonEqualsSpeeds__mutmut_14: each caller passes _epsilonEqualsSpeeds' default epsilon, which is _epsilonEquals' default
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁ_epsilonEqualsSpeeds__mutmut_20: each caller passes _epsilonEqualsSpeeds' default epsilon, which is _epsilonEquals' default
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁ_epsilonEqualsSpeeds__mutmut_8: each caller passes _epsilonEqualsSpeeds' default epsilon, which is _epsilonEquals' default
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁ_findDriveMaxS__mutmut_15: where the speed change equals the step exactly, the quadratic below gives s = 1 up to round-off
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁ_findDriveMaxS__mutmut_16: its caller takes min(min_s, s), with min_s 1 at most
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁ_findDriveMaxS__mutmut_56: the first root is 1 only where the speed change equals the step, which the check above returns on, up to round-off
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁ_findDriveMaxS__mutmut_74: its caller takes min(min_s, s), with min_s 1 at most
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁ_findSteeringMaxS__mutmut_10: its caller takes min(min_s, s), with min_s 1 at most
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁ_findSteeringMaxS__mutmut_22: cosine is even
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁ_findSteeringMaxS__mutmut_9: where the turn equals the step exactly, the solution below gives s = 1 up to round-off
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁ_signum__mutmut_1: _signum gives 0 only for no turn with a steer step of 0, by which its result is multiplied
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁ_signum__mutmut_4: _signum gives 0 only for no turn with a steer step of 0, by which its result is multiplied
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁ_signum__mutmut_5: _signum gives 0 only for no turn with a steer step of 0, by which its result is multiplied
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁ_signum__mutmut_8: _signum gives 0 only for no turn with a steer step of 0, by which its result is multiplied
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁ_unwrapAngle__mutmut_3: at exactly pi the two directions are opposite either way, so the unwrapped angle gives the same s up to round-off
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁ_unwrapAngle__mutmut_7: at exactly -pi the two directions are opposite either way, so the unwrapped angle gives the same s up to round-off
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_106: None for False, read only as true or false
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_172: swaps not a number and an infinity for the step count of a stopped module with no steering speed; either fails num_steps_needed <= 1.0, so the module turns by the step of 0 and min_s is 0 as before
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_173: swaps not a number and an infinity for the step count of a stopped module with no steering speed; either fails num_steps_needed <= 1.0, so the module turns by the step of 0 and min_s is 0 as before
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_174: swaps not a number and an infinity for the step count of a stopped module with no steering speed; either fails num_steps_needed <= 1.0, so the module turns by the step of 0 and min_s is 0 as before
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_175: swaps not a number and an infinity for the step count of a stopped module with no steering speed; either fails num_steps_needed <= 1.0, so the module turns by the step of 0 and min_s is 0 as before
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_27: scales by the maximum over the speed, exactly 1 where they are equal
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_275: the first assignment, which both branches below overwrite
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_276: the first assignment, which both branches below overwrite
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_278: the first assignment, which both branches below overwrite
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_279: the first assignment, which both branches below overwrite
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_288: a speed of exactly 0 is already taken by the epsilon test before it
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_292: a speed of exactly 0 is already taken by the epsilon test before it
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_303: a turn of -pi for pi, which differ only in the sign of sine of pi, 1.2e-16
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_311: this branch is reached only for a speed not within epsilon of 0
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_314: a turn of -pi for pi, which differ only in the sign of sine of pi, 1.2e-16
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_328: force_sign is 1 or -1
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_336: differs only for a module force within 1e-9 of 1 N, or a force within 1e-9 of 0, which adds no torque past round-off; no scenario puts a force there
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_352: scales by the maximum over the acceleration, exactly 1 where they are equal
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_383: interpolates at s = 1, which gives the desired velocity up to round-off in the last bit
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_386: interpolates at s = 1, which gives the desired velocity up to round-off in the last bit
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_391: interpolates at s = 1, which gives the desired velocity up to round-off in the last bit
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_394: interpolates at s = 1, which gives the desired velocity up to round-off in the last bit
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_470: differs only for a wheel force of exactly 1e-6 N; no scenario puts a force there
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_484: dividing by -1 is multiplying by -1
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_488: dividing by -1 is multiplying by -1
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_492: dividing by -1 is multiplying by -1
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_505: dividing by -1 is multiplying by -1
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_509: dividing by -1 is multiplying by -1
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_513: dividing by -1 is multiplying by -1
+pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_62: None for False, read only as true or false

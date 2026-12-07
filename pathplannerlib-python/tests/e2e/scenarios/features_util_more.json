@@ -344,6 +344,31 @@
       ]
     },
     {
+      "op": "call",
+      "class": "GeometryUtil",
+      "method": "calculateRadius",
+      "args": [
+        {
+          "translation": [
+            -2.0,
+            -2.0
+          ]
+        },
+        {
+          "translation": [
+            -2.0,
+            -1.0
+          ]
+        },
+        {
+          "translation": [
+            -1.0,
+            -2.0
+          ]
+        }
+      ]
+    },
+    {
       "op": "new",
       "class": "DriveFeedforwards",
       "args": [

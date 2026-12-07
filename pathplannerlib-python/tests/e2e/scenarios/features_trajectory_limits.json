@@ -1,0 +1,285 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve"
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        null,
+        {
+          "translation": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "translation": [
+            1.5,
+            1.0
+          ]
+        }
+      ],
+      "as": "w0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "Waypoint",
+      "args": [
+        {
+          "translation": [
+            2.5,
+            1.6
+          ]
+        },
+        {
+          "translation": [
+            3.0,
+            1.6
+          ]
+        },
+        null
+      ],
+      "as": "w1",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "RotationTarget",
+      "args": [
+        0.5,
+        {
+          "rotation": -0.5
+        }
+      ],
+      "as": "r0",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w0"
+            },
+            {
+              "ref": "w1"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r0"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "constraints": [
+            1e-08,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            1.0
+          ]
+        },
+        false
+      ],
+      "pyArgs": [
+        {
+          "list": [
+            {
+              "ref": "w0"
+            },
+            {
+              "ref": "w1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            1e-08,
+            3.0,
+            9.0,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r0"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        false
+      ],
+      "as": "p0",
+      "record": false
+    },
+    {
+      "op": "trajectory",
+      "path": "p0",
+      "start": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "full": true,
+      "as": "t0"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w0"
+            },
+            {
+              "ref": "w1"
+            }
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r0"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            1e-08,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            1.0
+          ]
+        },
+        false
+      ],
+      "pyArgs": [
+        {
+          "list": [
+            {
+              "ref": "w0"
+            },
+            {
+              "ref": "w1"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            3.0,
+            3.0,
+            1e-08,
+            12.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "list": [
+            {
+              "ref": "r0"
+            }
+          ]
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        {
+          "list": []
+        },
+        false
+      ],
+      "as": "p1",
+      "record": false
+    },
+    {
+      "op": "trajectory",
+      "path": "p1",
+      "start": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": 0.0,
+      "full": true,
+      "as": "t1"
+    }
+  ]
+}

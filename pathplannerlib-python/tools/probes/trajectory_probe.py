@@ -4,7 +4,8 @@ Status: illustrative.
 Probe: for each trajectory mutant named on stdin, up to eight random trajectories that differ from
 the original's by more than 1e-9: the path probe's random paths with a point-towards zone and event
 markers, random start and end speeds and rotations, on the features, differential and cim_limit
-robots, or those named, comma-separated, after the seed and the count. Run from pathplannerlib-python with mutmut's mutants/ copy first on the path.
+robots, or those named, comma-separated, after the seed and the count. Run from
+pathplannerlib-python with mutmut's mutants/ copy first on the path.
 """
 import json
 import math

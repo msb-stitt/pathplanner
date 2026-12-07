@@ -224,7 +224,7 @@ class RobotConfig:
             elif driveMotor == 'miniCIM':
                 gearbox = DCMotor.mini_cim(numMotors)
             else:
-                raise ValueError(f'Unknown motor type: {driveMotor}')
+                raise ValueError(f'Invalid motor type: {driveMotor}')
             gearbox = gearbox.with_reduction(gearing)
 
             moduleConfig = ModuleConfig(

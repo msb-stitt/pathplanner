@@ -99,23 +99,23 @@
     },
     {
       "op": "path",
-      "name": "Two.Part",
-      "choreo": true
-    },
-    {
-      "op": "field",
-      "target": "Two.Part",
-      "name": "name",
-      "record": true
-    },
-    {
-      "op": "path",
       "name": "Two.Part.1",
       "choreo": true
     },
     {
       "op": "field",
       "target": "Two.Part.1",
+      "name": "name",
+      "record": true
+    },
+    {
+      "op": "path",
+      "name": "Two.Part",
+      "choreo": true
+    },
+    {
+      "op": "field",
+      "target": "Two.Part",
       "name": "name",
       "record": true
     },

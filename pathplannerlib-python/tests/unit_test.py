@@ -13,6 +13,7 @@ import pytest
 from wpimath import ChassisVelocities, DCMotor, Pose2d, Rotation2d, Translation2d
 
 import pathplannerlib.auto
+import pathplannerlib.config
 import pathplannerlib.path
 import pathplannerlib.pathfinders
 from pathplannerlib.commands import PathfindingCommand, PathfindThenFollowPath
@@ -247,10 +248,13 @@ def test_files_are_opened_by_their_names_case_and_all(monkeypatch):
     listdir = os.listdir
     monkeypatch.setattr(pathplannerlib.auto.os, 'listdir', lambda folder: listed.append(folder) or listdir(folder))
     pathplannerlib.auto.AutoBuilder.getAllAutoNames()
+    config_files = opened(monkeypatch, pathplannerlib.config)
+    RobotConfig.fromGUISettings()
     assert path_files == [str(FEATURES / 'pathplanner' / 'paths' / 'Features.path'),
                           str(FEATURES / 'choreo' / 'Simple.traj')]
     assert auto_files == [str(FEATURES / 'pathplanner' / 'autos' / 'Waits.auto')] * 2
     assert listed == [str(FEATURES / 'pathplanner' / 'autos')]
+    assert config_files == [str(FEATURES / 'pathplanner' / 'settings.json')]
 
 
 def test_holonomic_controller_positional_error_is_the_last_translation_error():

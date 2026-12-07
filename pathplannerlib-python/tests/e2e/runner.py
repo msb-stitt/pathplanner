@@ -398,8 +398,8 @@ class Runner:
     def op_config(self, step: dict) -> None:
         try:
             c = RobotConfig.fromGUISettings()
-        except ValueError:
-            self.record('config', ['error'])
+        except ValueError as e:
+            self.record('config', ['error', str(e)] if step.get('message') is True else ['error'])
             return
         self.config = c
         self.objects['config'] = c

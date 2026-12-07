@@ -1,17 +1,33 @@
-"""Status: illustrative. Probe: writes the trajectory probe's DIFFERS cases, read from stdin, up to two per mutant, as <robot>_trajectory_random scenarios."""
+"""
+Status: illustrative.
+
+Probe: writes the trajectory probe's DIFFERS cases, read from stdin, up to two per mutant, as
+<robot>_trajectory_random scenarios; with --append, after the cases a scenario already holds.
+"""
 import json
+import os
 import sys
 
 DRIVE = {'features': 'swerve', 'differential': 'differential', 'cim_limit': 'swerve', 'slow': 'swerve'}
 CON = {"constraints": [3.0, 3.0, 9.0, 12.0, 12.0, False]}
 tr = lambda p: None if p is None else {"translation": p}  # noqa: E731
 scenarios = {}
+
+
+def start(robot):
+    """The steps a robot's scenario starts from: its own, with --append, where it has any."""
+    path = f'tests/e2e/scenarios/{robot}_trajectory_random.json'
+    if '--append' in sys.argv and os.path.exists(path):
+        return json.load(open(path))['steps']
+    return [{"op": "config"}]
+
+
 for line in sys.stdin:
     if not line.startswith('DIFFERS'):
         continue
     for c in json.loads(line.split(' ', 2)[2])[:2]:
         wps, targets, zone, point, markers, endV, rot, speeds, robot, reversed_ = c
-        steps = scenarios.setdefault(robot, [{"op": "config"}])
+        steps = scenarios.setdefault(robot, start(robot))
         if any(s.get('case') == c for s in steps):
             continue
         k = sum(1 for s in steps if s['op'] == 'trajectory')

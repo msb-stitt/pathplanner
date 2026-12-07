@@ -10,7 +10,8 @@
   },
   "steps": [
     {
-      "op": "config"
+      "op": "config",
+      "message": true
     }
   ]
 }

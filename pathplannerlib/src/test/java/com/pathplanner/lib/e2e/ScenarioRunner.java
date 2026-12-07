@@ -470,7 +470,7 @@ public class ScenarioRunner {
   @SuppressWarnings("unchecked")
   private void perform(String op, JSONObject step) throws Exception {
     switch (op) {
-      case "config" -> config();
+      case "config" -> config(step);
       case "path" -> path(step);
       case "trajectory" -> trajectory(step);
       case "autoBuilder" -> autoBuilder(step);
@@ -972,12 +972,15 @@ public class ScenarioRunner {
         "No method " + name + " of " + c.getName() + " takes " + json);
   }
 
-  private void config() throws Exception {
+  private void config(JSONObject step) throws Exception {
     RobotConfig c;
     try {
       c = RobotConfig.fromGUISettings();
     } catch (IllegalArgumentException e) {
-      record("config", list("error"));
+      // The library's message too, where the step asks
+      record(
+          "config",
+          Boolean.TRUE.equals(step.get("message")) ? list("error", e.getMessage()) : list("error"));
       return;
     }
     config = c;
