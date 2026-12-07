@@ -218,3 +218,15 @@ pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_
 pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_509: dividing by -1 is multiplying by -1
 pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_513: dividing by -1 is multiplying by -1
 pathplannerlib.util.swerve.xǁSwerveSetpointGeneratorǁgenerateSetpoint__mutmut_62: None for False, read only as true or false
+pathplannerlib.path.xǁPathPlannerPathǁ_pointFromJson__mutmut_1: in _pointFromJson, which nothing calls and Java has no such method, so no test reaches it; marked unreachable
+pathplannerlib.path.xǁPathPlannerPathǁ_pointFromJson__mutmut_2: in _pointFromJson, which nothing calls and Java has no such method, so no test reaches it; marked unreachable
+pathplannerlib.path.xǁPathPlannerPathǁ_pointFromJson__mutmut_3: in _pointFromJson, which nothing calls and Java has no such method, so no test reaches it; marked unreachable
+pathplannerlib.path.xǁPathPlannerPathǁ_pointFromJson__mutmut_4: in _pointFromJson, which nothing calls and Java has no such method, so no test reaches it; marked unreachable
+pathplannerlib.path.xǁPathPlannerPathǁ_pointFromJson__mutmut_5: in _pointFromJson, which nothing calls and Java has no such method, so no test reaches it; marked unreachable
+pathplannerlib.path.xǁPathPlannerPathǁ_pointFromJson__mutmut_6: in _pointFromJson, which nothing calls and Java has no such method, so no test reaches it; marked unreachable
+pathplannerlib.path.xǁPathPlannerPathǁ_pointFromJson__mutmut_7: in _pointFromJson, which nothing calls and Java has no such method, so no test reaches it; marked unreachable
+pathplannerlib.path.xǁPathPlannerPathǁ_pointFromJson__mutmut_8: in _pointFromJson, which nothing calls and Java has no such method, so no test reaches it; marked unreachable
+pathplannerlib.path.xǁPathPlannerPathǁ_pointFromJson__mutmut_9: in _pointFromJson, which nothing calls and Java has no such method, so no test reaches it; marked unreachable
+pathplannerlib.path.xǁPathPlannerPathǁ_pointFromJson__mutmut_10: in _pointFromJson, which nothing calls and Java has no such method, so no test reaches it; marked unreachable
+pathplannerlib.path.xǁPathPlannerPathǁ_pointFromJson__mutmut_11: in _pointFromJson, which nothing calls and Java has no such method, so no test reaches it; marked unreachable
+pathplannerlib.path.xǁPathPlannerPathǁ_pointFromJson__mutmut_12: in _pointFromJson, which nothing calls and Java has no such method, so no test reaches it; marked unreachable
