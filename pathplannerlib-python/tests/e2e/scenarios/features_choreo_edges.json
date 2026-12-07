@@ -1,0 +1,189 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve"
+  },
+  "reports": true,
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "namedCommand",
+      "name": "shoot"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "op": "path",
+      "name": "Edges",
+      "choreo": true
+    },
+    {
+      "op": "field",
+      "target": "Edges",
+      "name": "name",
+      "record": true
+    },
+    {
+      "op": "pathInfo",
+      "path": "Edges"
+    },
+    {
+      "op": "call",
+      "target": "Edges",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ],
+      "as": "te"
+    },
+    {
+      "op": "call",
+      "target": "te",
+      "method": "getStates"
+    },
+    {
+      "op": "call",
+      "target": "te",
+      "method": "getEvents"
+    },
+    {
+      "op": "path",
+      "name": "Edges",
+      "choreo": true,
+      "split": 0,
+      "as": "Edges 0"
+    },
+    {
+      "op": "field",
+      "target": "Edges 0",
+      "name": "name",
+      "record": true
+    },
+    {
+      "op": "pathInfo",
+      "path": "Edges 0"
+    },
+    {
+      "op": "call",
+      "target": "Edges 0",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ],
+      "as": "Edges 0 t"
+    },
+    {
+      "op": "call",
+      "target": "Edges 0 t",
+      "method": "getStates"
+    },
+    {
+      "op": "call",
+      "target": "Edges 0 t",
+      "method": "getEvents"
+    },
+    {
+      "op": "path",
+      "name": "Edges",
+      "choreo": true,
+      "split": 1,
+      "as": "Edges 1"
+    },
+    {
+      "op": "field",
+      "target": "Edges 1",
+      "name": "name",
+      "record": true
+    },
+    {
+      "op": "pathInfo",
+      "path": "Edges 1"
+    },
+    {
+      "op": "call",
+      "target": "Edges 1",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ],
+      "as": "Edges 1 t"
+    },
+    {
+      "op": "call",
+      "target": "Edges 1 t",
+      "method": "getStates"
+    },
+    {
+      "op": "call",
+      "target": "Edges 1 t",
+      "method": "getEvents"
+    },
+    {
+      "op": "path",
+      "name": "Edges",
+      "choreo": true,
+      "split": 2,
+      "as": "Edges 2"
+    },
+    {
+      "op": "field",
+      "target": "Edges 2",
+      "name": "name",
+      "record": true
+    },
+    {
+      "op": "pathInfo",
+      "path": "Edges 2"
+    },
+    {
+      "op": "call",
+      "target": "Edges 2",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ],
+      "as": "Edges 2 t"
+    },
+    {
+      "op": "call",
+      "target": "Edges 2 t",
+      "method": "getStates"
+    },
+    {
+      "op": "call",
+      "target": "Edges 2 t",
+      "method": "getEvents"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "ChoreoTooNew"
+      ]
+    }
+  ]
+}

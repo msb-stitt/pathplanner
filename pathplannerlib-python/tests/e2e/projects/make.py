@@ -138,6 +138,7 @@ AUTOS = {
     'Empty': auto(group('sequential')),
     'OldVersion': auto(group('sequential'), version='2024.0'),
     'ChoreoAuto': auto(group('sequential', follow('Simple'), named('shoot')), choreo=True),
+    'ChoreoTooNew': auto(group('sequential', follow('TooNew')), choreo=True),
     'Waits': auto(group('sequential', wait(0.25), wait(0.5))),
     'FeaturesAuto': auto(group('sequential', follow('Features'), follow('Reversed'))),
 }
@@ -166,6 +167,24 @@ def event(name, target, offset, command):
             'event': command}
 
 
+def edges():
+    """
+    A trajectory that starts moving, at speeds of 1e-6 m/s and 0.5 m/s across the heading's
+    threshold, split at samples 3 and 7, with events at a split's start and end and one whose
+    command follows a Choreo trajectory.
+    """
+    velocities = [(0.5, 0.3), (0.0, 1e-6), (0.0, 0.5)] + [(1.0, 0.2)] * 7 + [(0.0, 0.0)]
+    samples = []
+    for i, (vx, vy) in enumerate(velocities):
+        t = 0.1 * i
+        s = sample(t, 1.0 + t, 2.0 + 0.2 * t, 0.1 * t, vx, vy, 0.1)
+        s['fx'] = [10.0, 20.0, 30.0, 40.0]
+        samples.append(s)
+    return {'name': 'Edges', 'version': 1, 'trajectory': {'samples': samples, 'splits': [3, 7]},
+            'events': [event('start', 0.0, 0.0, None), event('edge', 0.2, 0.0, None),
+                       event('next', 0.3, 0.0, None), event('path', 0.5, 0.0, follow('Simple'))]}
+
+
 CHOREO = {
     'Simple': choreo(1, [0, 4], [event('mark', 0.2, 0.05, named('shoot')),
                                  event('late', 0.6, 0.0, None)]),
@@ -175,6 +194,7 @@ CHOREO = {
     'TextVersion': choreo('2', [], []),
     'NoVersion': {k: v for k, v in choreo(0, [], []).items() if k != 'version'},
     'NoEvents': {k: v for k, v in choreo(1, [], []).items() if k != 'events'},
+    'Edges': edges(),
 }
 
 

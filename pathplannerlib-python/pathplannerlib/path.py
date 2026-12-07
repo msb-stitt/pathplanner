@@ -539,7 +539,7 @@ class PathPlannerPath:
             if version > 3:
                 raise FileVersionException("Incompatible file version for '" + trajectory_name
                                    + ".traj'. Actual: '" + str(version)
-                                   + "' Expected: <= 3")
+                                   + "' Expected: '<= 3'")
 
             trajJson = fJson['trajectory']
 
@@ -645,7 +645,7 @@ class PathPlannerPath:
 
                 events: List[Event] = []
                 for originalEvent in fullEvents:
-                    if startTime <= originalEvent.getTimestamp() < endTime:
+                    if startTime <= originalEvent.getTimestamp() <= endTime:
                         events.append(originalEvent.copyWithTime(originalEvent.getTimestamp() - startTime))
 
                 path = PathPlannerPath([], PathConstraints.unlimitedConstraints(12.0), None,

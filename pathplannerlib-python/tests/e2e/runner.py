@@ -30,7 +30,8 @@ import pathplannerlib.pathfinders
 from pathplannerlib.auto import AutoBuilder, NamedCommands, PathPlannerAuto
 from pathplannerlib.config import PIDConstants, RobotConfig
 from pathplannerlib.controller import PPHolonomicDriveController, PPLTVController
-from pathplannerlib.events import Event, EventScheduler, EventTrigger, PointTowardsZoneTrigger
+from pathplannerlib.events import (Event, EventScheduler, EventTrigger, OneShotTriggerEvent,
+                                   PointTowardsZoneTrigger, TriggerEvent)
 from pathplannerlib.logging import PathPlannerLogging
 from pathplannerlib.path import (ConstraintsZone, EventMarker, GoalEndState, IdealStartingState,
                                  PathConstraints, PathPlannerPath, PathPoint, PointTowardsZone,
@@ -152,6 +153,8 @@ def library_value(v):
                 value(v.command)]
     if isinstance(v, Waypoint):
         return ['Waypoint', value(v.prevControl), value(v.anchor), value(v.nextControl)]
+    if isinstance(v, (OneShotTriggerEvent, TriggerEvent)):
+        return [type(v).__name__, v.getTimestamp(), v.getEventName()]
     if isinstance(v, Event):
         return [type(v).__name__, v.getTimestamp()]
     if isinstance(v, commands2.Command):

@@ -88,6 +88,37 @@ def test_auto_that_fails_to_read_reports_it(monkeypatch):
     assert auto.get_name() == 'Broken'
 
 
+def opened(monkeypatch, module) -> list:
+    """The paths a module of the library opens, from the features project's deploy directory."""
+    paths = []
+
+    def recorded(path, *args, **kwargs):
+        paths.append(path)
+        return open(path, *args, **kwargs)
+
+    monkeypatch.setattr(module, 'get_deploy_directory', lambda: str(FEATURES))
+    monkeypatch.setattr(module, 'open', recorded, raising=False)
+    return paths
+
+
+def test_files_are_opened_by_their_names_case_and_all(monkeypatch):
+    """
+    The names of the files each loader opens, letter for letter: macOS's file system finds a file
+    whatever the case of its name, so the scenarios would pass on it with the case wrong.
+    """
+    PathPlannerPath.clearPathCache()
+    path_files = opened(monkeypatch, pathplannerlib.path)
+    PathPlannerPath.fromPathFile('Features')
+    PathPlannerPath.fromChoreoTrajectory('Simple')
+    PathPlannerPath.clearPathCache()
+    auto_files = opened(monkeypatch, pathplannerlib.auto)
+    monkeypatch.setattr(pathplannerlib.auto.AutoBuilder, 'isConfigured', lambda: True)
+    pathplannerlib.auto.PathPlannerAuto('Waits')
+    assert path_files == [str(FEATURES / 'pathplanner' / 'paths' / 'Features.path'),
+                          str(FEATURES / 'choreo' / 'Simple.traj')]
+    assert auto_files == [str(FEATURES / 'pathplanner' / 'autos' / 'Waits.auto')]
+
+
 def test_holonomic_controller_positional_error_is_the_last_translation_error():
     controller = PPHolonomicDriveController(PIDConstants(5.0), PIDConstants(5.0))
     target = PathPlannerTrajectoryState()

@@ -14,7 +14,9 @@ import com.pathplanner.lib.controllers.PPLTVController;
 import com.pathplanner.lib.controllers.PathFollowingController;
 import com.pathplanner.lib.events.Event;
 import com.pathplanner.lib.events.EventTrigger;
+import com.pathplanner.lib.events.OneShotTriggerEvent;
 import com.pathplanner.lib.events.PointTowardsZoneTrigger;
+import com.pathplanner.lib.events.TriggerEvent;
 import com.pathplanner.lib.path.ConstraintsZone;
 import com.pathplanner.lib.path.EventMarker;
 import com.pathplanner.lib.path.GoalEndState;
@@ -245,6 +247,12 @@ public class ScenarioRunner {
     }
     if (v instanceof Waypoint w) {
       return list("Waypoint", w.prevControl(), w.anchor(), w.nextControl());
+    }
+    if (v instanceof OneShotTriggerEvent e) {
+      return list("OneShotTriggerEvent", e.getTimestampSeconds(), e.getEventName());
+    }
+    if (v instanceof TriggerEvent e) {
+      return list("TriggerEvent", e.getTimestampSeconds(), e.getEventName());
     }
     if (v instanceof Event e) {
       return list(e.getClass().getSimpleName(), e.getTimestampSeconds());
