@@ -1,0 +1,161 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      2.0,
+      2.0,
+      0.5
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "namedCommand",
+      "name": "shoot",
+      "seconds": 0.1
+    },
+    {
+      "op": "namedCommand",
+      "name": "intake",
+      "seconds": 0.4
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      },
+      "flip": true
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "FeaturesAuto"
+      ],
+      "as": "auto"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "nearFieldPositionAutoFlipped",
+      "args": [
+        {
+          "translation": [
+            2.0,
+            2.0
+          ]
+        },
+        1.0
+      ],
+      "as": "near",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "near",
+      "label": "near"
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "inFieldArea",
+      "args": [
+        {
+          "translation": [
+            3.0,
+            3.0
+          ]
+        },
+        {
+          "translation": [
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "inFieldArea",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            3.0
+          ]
+        },
+        {
+          "translation": [
+            3.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "inFieldAreaAutoFlipped",
+      "args": [
+        {
+          "translation": [
+            3.0,
+            3.0
+          ]
+        },
+        {
+          "translation": [
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "inFieldAreaAutoFlipped",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            3.0
+          ]
+        },
+        {
+          "translation": [
+            3.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "schedule",
+      "command": "auto"
+    },
+    {
+      "op": "run",
+      "seconds": 1.0,
+      "every": 5
+    },
+    {
+      "op": "configureCustom",
+      "holonomic": true
+    }
+  ]
+}

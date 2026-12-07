@@ -1,0 +1,170 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      2.05,
+      1.95,
+      0.5
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "namedCommand",
+      "name": "shoot",
+      "seconds": 1.2,
+      "requires": [
+        "arm"
+      ]
+    },
+    {
+      "op": "namedCommand",
+      "name": "intake",
+      "seconds": 0.4,
+      "requires": [
+        "wheels"
+      ]
+    },
+    {
+      "op": "eventTrigger",
+      "name": "intake zone"
+    },
+    {
+      "op": "path",
+      "name": "Features"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "op": "followPath",
+      "path": "Features",
+      "as": "follow"
+    },
+    {
+      "op": "run",
+      "seconds": 2.4,
+      "every": 5
+    },
+    {
+      "op": "scheduled",
+      "command": "follow"
+    },
+    {
+      "op": "followPath",
+      "path": "Features",
+      "as": "again"
+    },
+    {
+      "op": "run",
+      "seconds": 0.3,
+      "every": 5
+    },
+    {
+      "op": "path",
+      "name": "Short"
+    },
+    {
+      "op": "followPath",
+      "path": "Short",
+      "as": "second"
+    },
+    {
+      "op": "run",
+      "seconds": 0.4,
+      "every": 5
+    },
+    {
+      "op": "scheduled",
+      "command": "again"
+    },
+    {
+      "op": "scheduled",
+      "command": "second"
+    },
+    {
+      "op": "call",
+      "class": "NamedCommands",
+      "method": "getCommand",
+      "args": [
+        "shoot"
+      ],
+      "as": "shootCmd",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "TriggerEvent",
+      "args": [
+        1.0,
+        "x",
+        true
+      ],
+      "as": "te"
+    },
+    {
+      "op": "call",
+      "target": "te",
+      "method": "copyWithTimestamp",
+      "py": "copyWithTime",
+      "args": [
+        2.5
+      ]
+    },
+    {
+      "op": "new",
+      "class": "PointTowardsZoneEvent",
+      "args": [
+        1.0,
+        "z",
+        false
+      ],
+      "as": "pe"
+    },
+    {
+      "op": "call",
+      "target": "pe",
+      "method": "copyWithTimestamp",
+      "py": "copyWithTime",
+      "args": [
+        2.5
+      ]
+    },
+    {
+      "op": "new",
+      "class": "CancelCommandEvent",
+      "args": [
+        1.0,
+        {
+          "ref": "shootCmd"
+        }
+      ],
+      "as": "ce"
+    },
+    {
+      "op": "call",
+      "target": "ce",
+      "method": "copyWithTimestamp",
+      "py": "copyWithTime",
+      "args": [
+        2.5
+      ]
+    }
+  ]
+}

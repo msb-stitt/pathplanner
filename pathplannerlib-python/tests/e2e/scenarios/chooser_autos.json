@@ -82,6 +82,14 @@
       "class": "AutoBuilder",
       "method": "shouldFlip",
       "args": []
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "Folder"
+      ],
+      "as": "folder"
     }
   ]
 }
