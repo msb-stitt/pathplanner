@@ -25,3 +25,9 @@ pathplannerlib.commands.xǁPathfindingCommandǁinitialize__mutmut_8: the control
 pathplannerlib.commands.xǁPathfindingCommandǁexecute__mutmut_83: < 0.02 for <= 0.02; at exactly 0.02 the original sets the offset to the 0.02 it already is
 pathplannerlib.commands.xǁPathfindThenFollowPathǁ__init____mutmut_76: the join path's follow command given no requirements; it runs inside the deferred command, which the scheduler sees in its place
 pathplannerlib.commands.xǁPathfindThenFollowPathǁ__init____mutmut_98: the pathfinding command given no requirements; the group's are the union of its commands', and the follow command's are the same
+pathplannerlib.auto.xǁAutoBuilderǁconfigure__mutmut_41: the pathfind-to-pose command's flip supplier set to None; the command reads it only for a target path
+pathplannerlib.auto.xǁAutoBuilderǁconfigure__mutmut_55: the pathfind-to-pose command's flip supplier gives None; the command reads it only for a target path
+pathplannerlib.auto.xǁAutoBuilderǁconfigure__mutmut_56: the pathfind-to-pose command's flip supplier gives True; the command reads it only for a target path
+pathplannerlib.auto.xǁNamedCommandsǁgetCommand__mutmut_6: the warning's print_trace left to report_warning's default, which is False
+pathplannerlib.auto.xǁPathPlannerAutoǁ__init____mutmut_47: the auto file opened with open's default mode, which is 'r'
+pathplannerlib.auto.xǁPathPlannerAutoǁgetPathGroupFromAutoFile__mutmut_20: the auto file opened with open's default mode, which is 'r'

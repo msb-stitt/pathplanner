@@ -3,6 +3,7 @@ Unit tests of what only the Python library has, and of what no end-to-end scenar
 scenarios in e2e/ hold the rest of the library to the Java library.
 """
 import math
+import os
 import pathlib
 import time
 
@@ -19,7 +20,8 @@ from pathplannerlib.controller import PPHolonomicDriveController, PPLTVControlle
 from pathplannerlib.path import GoalEndState, PathConstraints, PathPlannerPath, PathPoint
 from pathplannerlib.pathfinders import GridPosition, LocalADStar
 from pathplannerlib.pathfinding import Pathfinding
-from pathplannerlib.trajectory import PathPlannerTrajectoryState
+from pathplannerlib.events import OneShotTriggerEvent, TriggerEvent
+from pathplannerlib.trajectory import PathPlannerTrajectory, PathPlannerTrajectoryState
 from pathplannerlib.util import DriveFeedforwards, decimal_range, poseLerp
 
 FEATURES = pathlib.Path(__file__).parent / 'e2e' / 'projects' / 'features' / 'src' / 'main' / 'deploy'
@@ -161,6 +163,42 @@ def test_pathfind_then_follow_requires_each_of_its_subsystems():
     assert group.get_requirements() == {drive}
 
 
+class StoppedTimer:
+    """A stand-in for the auto's trajectory timer, reading the time the test sets."""
+    now = 0.0
+
+    def get(self) -> float:
+        return self.now
+
+    def restart(self) -> None:
+        pass
+
+
+def test_auto_event_triggers_hold_their_limits_exactly(monkeypatch):
+    """
+    beforeEvent is high for an event later than now and less than the time given away, and
+    distanceFromEvent within the distance given. Each is held at exactly its limit, where an event's
+    time and place, taken from a trajectory, leave no scenario.
+    """
+    auto = pathplannerlib.auto.PathPlannerAuto(commands2.cmd.none())
+    state = PathPlannerTrajectoryState()
+    state.pose = Pose2d(1.0, 1.0, Rotation2d())
+    PathPlannerAuto = pathplannerlib.auto.PathPlannerAuto
+    PathPlannerAuto.setCurrentTrajectory(PathPlannerTrajectory(
+        None, None, None, None, states=[state],
+        events=[OneShotTriggerEvent(0.5, 'once'), TriggerEvent(0.5, 'zone', True)]))
+    timer = StoppedTimer()
+    monkeypatch.setattr(PathPlannerAuto, '_trajTimer', timer)
+    monkeypatch.setattr(pathplannerlib.auto.AutoBuilder, 'getCurrentPose', lambda: Pose2d(1.0, 1.0, Rotation2d()))
+    timer.now = 0.5
+    assert not auto.beforeEvent('once', 1.0).get_as_boolean()
+    assert not auto.beforeEvent('zone', 1.0).get_as_boolean()
+    timer.now = 0.0
+    assert not auto.beforeEvent('once', 0.5).get_as_boolean()
+    assert PathPlannerAuto._withinDistance({'once': [Translation2d(1.0, 1.0)]}, 'once', 0.0)
+    PathPlannerAuto.setCurrentTrajectory(None)
+
+
 def test_auto_that_fails_to_read_reports_it(monkeypatch):
     """A file that opens and then fails to read, which no scenario's file does, as Java reports it."""
     def fails(*args, **kwargs):
@@ -190,8 +228,9 @@ def opened(monkeypatch, module) -> list:
 
 def test_files_are_opened_by_their_names_case_and_all(monkeypatch):
     """
-    The names of the files each loader opens, letter for letter: macOS's file system finds a file
-    whatever the case of its name, so the scenarios would pass on it with the case wrong.
+    The names of the files each loader opens, and of the autos folder it lists, letter for letter:
+    macOS's file system finds a file whatever the case of its name, so the scenarios would pass on
+    it with the case wrong.
     """
     PathPlannerPath.clearPathCache()
     path_files = opened(monkeypatch, pathplannerlib.path)
@@ -201,9 +240,15 @@ def test_files_are_opened_by_their_names_case_and_all(monkeypatch):
     auto_files = opened(monkeypatch, pathplannerlib.auto)
     monkeypatch.setattr(pathplannerlib.auto.AutoBuilder, 'isConfigured', lambda: True)
     pathplannerlib.auto.PathPlannerAuto('Waits')
+    pathplannerlib.auto.PathPlannerAuto.getPathGroupFromAutoFile('Waits')
+    listed = []
+    listdir = os.listdir
+    monkeypatch.setattr(pathplannerlib.auto.os, 'listdir', lambda folder: listed.append(folder) or listdir(folder))
+    pathplannerlib.auto.AutoBuilder.getAllAutoNames()
     assert path_files == [str(FEATURES / 'pathplanner' / 'paths' / 'Features.path'),
                           str(FEATURES / 'choreo' / 'Simple.traj')]
-    assert auto_files == [str(FEATURES / 'pathplanner' / 'autos' / 'Waits.auto')]
+    assert auto_files == [str(FEATURES / 'pathplanner' / 'autos' / 'Waits.auto')] * 2
+    assert listed == [str(FEATURES / 'pathplanner' / 'autos')]
 
 
 def test_holonomic_controller_positional_error_is_the_last_translation_error():

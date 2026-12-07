@@ -31,7 +31,8 @@
         {
           "ref": "Short"
         }
-      ]
+      ],
+      "message": true
     },
     {
       "op": "call",
@@ -98,7 +99,8 @@
             false
           ]
         }
-      ]
+      ],
+      "message": true
     },
     {
       "op": "call",
@@ -122,7 +124,8 @@
             false
           ]
         }
-      ]
+      ],
+      "message": true
     },
     {
       "op": "call",
@@ -142,7 +145,8 @@
             false
           ]
         }
-      ]
+      ],
+      "message": true
     },
     {
       "op": "call",
@@ -163,6 +167,40 @@
       "op": "run",
       "seconds": 0.04,
       "every": 1
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "buildAuto",
+      "args": [
+        "FeaturesAuto"
+      ],
+      "as": "customAuto",
+      "record": false
+    },
+    {
+      "op": "schedule",
+      "command": "customAuto"
+    },
+    {
+      "op": "run",
+      "seconds": 0.06,
+      "every": 1
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "Missing"
+      ],
+      "as": "missing",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "missing",
+      "method": "getStartingPose",
+      "args": []
     }
   ]
 }

@@ -565,34 +565,49 @@ public class ScenarioRunner {
   }
 
   /**
-   * Records the auto chooser's options, sorted since the files are listed in no set order, and the
-   * command it selects, with the project's auto names, also sorted.
+   * Records the auto chooser's options and their commands, sorted since the files are listed in no
+   * set order, and the command it selects, with the project's auto names, also sorted.
    */
   @SuppressWarnings("unchecked")
   private void chooser(JSONObject step) throws ReflectiveOperationException {
-    String defaultName = (String) step.getOrDefault("default", "");
+    // With no default given, the builders' own default
+    String defaultName = (String) step.get("default");
     JSONArray keep = (JSONArray) step.get("keep");
+    java.util.function.Function<
+            java.util.stream.Stream<PathPlannerAuto>, java.util.stream.Stream<PathPlannerAuto>>
+        modifier = autos -> autos.filter(a -> keep.contains(a.getName()));
     Selectable<Command> chooser;
     int mark = trace.size();
     try {
-      chooser =
-          keep == null
-              ? AutoBuilder.buildAutoChooser(defaultName)
-              : AutoBuilder.buildAutoChooserWithOptionsModifier(
-                  defaultName, autos -> autos.filter(a -> keep.contains(a.getName())));
+      if (keep == null) {
+        chooser =
+            defaultName == null
+                ? AutoBuilder.buildAutoChooser()
+                : AutoBuilder.buildAutoChooser(defaultName);
+      } else {
+        chooser =
+            defaultName == null
+                ? AutoBuilder.buildAutoChooserWithOptionsModifier(modifier)
+                : AutoBuilder.buildAutoChooserWithOptionsModifier(defaultName, modifier);
+      }
     } catch (RuntimeException e) {
       sortReports(mark);
-      record("chooser", list("error"));
+      record("chooser", list("error", e.getMessage()));
       return;
     }
     sortReports(mark);
     java.lang.reflect.Field map = Selectable.class.getDeclaredField("m_map");
     map.setAccessible(true);
-    List<String> options = new ArrayList<>(((Map<String, Command>) map.get(chooser)).keySet());
-    options.sort(null);
-    List<String> names = new ArrayList<>(AutoBuilder.getAllAutoNames());
+    Map<String, Command> commands = (Map<String, Command>) map.get(chooser);
+    List<String> names = new ArrayList<>(commands.keySet());
     names.sort(null);
-    record("chooser", list(names, options, chooser.getSelected()));
+    List<Object> options = new ArrayList<>();
+    for (String name : names) {
+      options.add(list(name, commands.get(name)));
+    }
+    List<String> autoNames = new ArrayList<>(AutoBuilder.getAllAutoNames());
+    autoNames.sort(null);
+    record("chooser", list(autoNames, options, chooser.getSelected()));
   }
 
   /**
@@ -1143,6 +1158,9 @@ public class ScenarioRunner {
     String name = (String) step.get("name");
     int cycles = (int) Math.round(number(step, "seconds", 0.0) / DT);
     int[] started = {0};
+    // Its executes counted and recorded at its end, where the step asks
+    int[] executes = {0};
+    boolean count = Boolean.TRUE.equals(step.get("executes"));
     JSONArray requires = (JSONArray) step.getOrDefault("requires", new JSONArray());
     Subsystem[] requirements = new Subsystem[requires.size()];
     for (int i = 0; i < requirements.length; i++) {
@@ -1154,8 +1172,13 @@ public class ScenarioRunner {
               started[0] = cycle;
               record("start " + name, (double) cycle);
             },
-            () -> {},
-            interrupted -> record("end " + name, list((double) cycle, interrupted)),
+            () -> executes[0]++,
+            interrupted ->
+                record(
+                    "end " + name,
+                    count
+                        ? list((double) cycle, interrupted, (double) executes[0])
+                        : list((double) cycle, interrupted)),
             () -> cycle - started[0] >= cycles,
             requirements);
     NamedCommands.registerCommand(name, command);

@@ -1,0 +1,179 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      2.0,
+      2.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "namedCommand",
+      "name": "shoot",
+      "seconds": 0.1
+    },
+    {
+      "op": "namedCommand",
+      "name": "intake",
+      "seconds": 0.4
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      },
+      "flip": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "FeaturesAuto"
+      ],
+      "as": "auto",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "nearFieldPositionAutoFlipped",
+      "args": [
+        {
+          "translation": [
+            2.0,
+            2.0
+          ]
+        },
+        0.0
+      ],
+      "as": "near blue",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "near blue",
+      "method": "getAsBoolean",
+      "py": "get_as_boolean",
+      "args": []
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "nearFieldPosition",
+      "args": [
+        {
+          "translation": [
+            2.0,
+            2.0
+          ]
+        },
+        0.0
+      ],
+      "as": "near",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "near",
+      "method": "getAsBoolean",
+      "py": "get_as_boolean",
+      "args": []
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "pathfindToPoseFlipped",
+      "args": [
+        {
+          "pose": [
+            4.0,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        0.5
+      ],
+      "as": "unflipped moving",
+      "record": false
+    },
+    {
+      "op": "schedule",
+      "command": "unflipped moving"
+    },
+    {
+      "op": "run",
+      "seconds": 4.0,
+      "every": 10,
+      "settle": true
+    },
+    {
+      "op": "scheduled",
+      "command": "unflipped moving"
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "pathfindToPoseFlipped",
+      "args": [
+        {
+          "pose": [
+            2.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        }
+      ],
+      "as": "unflipped default",
+      "record": false
+    },
+    {
+      "op": "schedule",
+      "command": "unflipped default"
+    },
+    {
+      "op": "run",
+      "seconds": 4.0,
+      "every": 10,
+      "settle": true
+    },
+    {
+      "op": "scheduled",
+      "command": "unflipped default"
+    }
+  ]
+}

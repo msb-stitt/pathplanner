@@ -1,0 +1,340 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      14.0,
+      6.0,
+      3.14159
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "namedCommand",
+      "name": "shoot",
+      "seconds": 0.1
+    },
+    {
+      "op": "namedCommand",
+      "name": "intake",
+      "seconds": 0.4
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      },
+      "flip": true
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "FeaturesAuto"
+      ],
+      "as": "auto",
+      "record": false
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "resetOdom",
+      "args": [
+        {
+          "pose": [
+            2.0,
+            2.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "onPoint",
+      "record": false
+    },
+    {
+      "op": "schedule",
+      "command": "onPoint"
+    },
+    {
+      "op": "run",
+      "seconds": 0.02,
+      "every": 1
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "nearFieldPositionAutoFlipped",
+      "args": [
+        {
+          "translation": [
+            2.0,
+            2.0
+          ]
+        },
+        0.0
+      ],
+      "as": "near red",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "near red",
+      "method": "getAsBoolean",
+      "py": "get_as_boolean",
+      "args": []
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "resetOdom",
+      "args": [
+        {
+          "pose": [
+            4.0,
+            7.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "onMax",
+      "record": false
+    },
+    {
+      "op": "schedule",
+      "command": "onMax"
+    },
+    {
+      "op": "run",
+      "seconds": 0.02,
+      "every": 1
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "inFieldAreaAutoFlipped",
+      "args": [
+        {
+          "translation": [
+            2.0,
+            4.0
+          ]
+        },
+        {
+          "translation": [
+            4.0,
+            7.0
+          ]
+        }
+      ],
+      "as": "area at blue max",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "area at blue max",
+      "method": "getAsBoolean",
+      "py": "get_as_boolean",
+      "args": []
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "resetOdom",
+      "args": [
+        {
+          "pose": [
+            2.0,
+            4.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "onMin",
+      "record": false
+    },
+    {
+      "op": "schedule",
+      "command": "onMin"
+    },
+    {
+      "op": "run",
+      "seconds": 0.02,
+      "every": 1
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "inFieldAreaAutoFlipped",
+      "args": [
+        {
+          "translation": [
+            2.0,
+            4.0
+          ]
+        },
+        {
+          "translation": [
+            4.0,
+            7.0
+          ]
+        }
+      ],
+      "as": "area at blue min",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "area at blue min",
+      "method": "getAsBoolean",
+      "py": "get_as_boolean",
+      "args": []
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "resetOdom",
+      "args": [
+        {
+          "pose": [
+            5.0,
+            5.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "beside",
+      "record": false
+    },
+    {
+      "op": "schedule",
+      "command": "beside"
+    },
+    {
+      "op": "run",
+      "seconds": 0.02,
+      "every": 1
+    },
+    {
+      "op": "call",
+      "target": "auto",
+      "method": "inFieldAreaAutoFlipped",
+      "args": [
+        {
+          "translation": [
+            2.0,
+            4.0
+          ]
+        },
+        {
+          "translation": [
+            4.0,
+            7.0
+          ]
+        }
+      ],
+      "as": "area beside",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "area beside",
+      "method": "getAsBoolean",
+      "py": "get_as_boolean",
+      "args": []
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "pathfindToPoseFlipped",
+      "args": [
+        {
+          "pose": [
+            3.0,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        0.5
+      ],
+      "as": "flipped moving",
+      "record": false
+    },
+    {
+      "op": "schedule",
+      "command": "flipped moving"
+    },
+    {
+      "op": "run",
+      "seconds": 4.0,
+      "every": 10,
+      "settle": true
+    },
+    {
+      "op": "scheduled",
+      "command": "flipped moving"
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "pathfindToPoseFlipped",
+      "args": [
+        {
+          "pose": [
+            5.0,
+            4.0,
+            0.0
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        }
+      ],
+      "as": "flipped default",
+      "record": false
+    },
+    {
+      "op": "schedule",
+      "command": "flipped default"
+    },
+    {
+      "op": "run",
+      "seconds": 4.0,
+      "every": 10,
+      "settle": true
+    },
+    {
+      "op": "scheduled",
+      "command": "flipped default"
+    }
+  ]
+}

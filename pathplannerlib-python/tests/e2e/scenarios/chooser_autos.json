@@ -46,6 +46,17 @@
     },
     {
       "op": "chooser",
+      "default": "XXXX"
+    },
+    {
+      "op": "chooser",
+      "keep": [
+        "Beta",
+        "Two.Part"
+      ]
+    },
+    {
+      "op": "chooser",
       "default": "Alpha",
       "keep": [
         "Beta"

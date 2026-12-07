@@ -6,8 +6,9 @@ navgrid.json, pathfind_coarse's in 1 m nodes, pathfind_edge's with obstacles at 
 edges, pathfind_ragged's with rows of different lengths, pathfind_diagonal's of walls of cells
 touching at their corners, pathfind_full's of obstacles alone, and navgrid_broken's, which does
 not parse as one;
-chooser's autos folder, with an auto that does not parse, a file that is not an auto and a folder
-named as one; a project holding only a settings.json for each drive motor type the GUI offers; and
+chooser's autos folder, with an auto that does not parse, a file that is not an auto, a folder
+named as one, an auto named with a dot, one with no resetOdom, and one named XXXX, the text mutmut
+puts in place of a string; a project holding only a settings.json for each drive motor type the GUI offers; and
 nofriction's, for wheels with no friction, and nomass's, for a robot of no mass, with pathfind's
 navigation grid. Run it from anywhere.
 """
@@ -310,6 +311,9 @@ def main() -> None:
     (autos / 'Broken.auto').write_text('{"version": \n')
     (autos / 'notes.txt').write_text('Not an auto.\n')
     write(autos / 'Folder.auto' / 'Inside.auto', AUTOS['Empty'])
+    write(autos / 'Two.Part.auto', AUTOS['Empty'])
+    write(autos / 'XXXX.auto', AUTOS['Empty'])
+    write(autos / 'NoReset.auto', {k: v for k, v in AUTOS['Waits'].items() if k != 'resetOdom'})
     write(deploy('nofriction') / 'pathplanner' / 'settings.json',
           dict(features_settings, wheelCOF=0.0))
     write(deploy('nomass') / 'pathplanner' / 'settings.json', dict(features_settings, robotMass=0.0))

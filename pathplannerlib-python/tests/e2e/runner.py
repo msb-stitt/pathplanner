@@ -422,16 +422,22 @@ class Runner:
         name = step['name']
         cycles = int(round(float(step.get('seconds', 0.0)) / DT))
         started = [0]
+        # Its executes counted and recorded at its end, where the step asks
+        executes = [0]
+        count = step.get('executes') is True
 
         def initialize():
             started[0] = self.cycle
             self.record('start ' + name, float(self.cycle))
 
+        def execute():
+            executes[0] += 1
+
         def end(interrupted):
-            self.record('end ' + name, [float(self.cycle), interrupted])
+            self.record('end ' + name, [float(self.cycle), interrupted] + ([float(executes[0])] if count else []))
 
         requirements = [self.subsystem(n) for n in step.get('requires', [])]
-        command = commands2.FunctionalCommand(initialize, lambda: None, end,
+        command = commands2.FunctionalCommand(initialize, execute, end,
                                               lambda: self.cycle - started[0] >= cycles,
                                               *requirements)
         NamedCommands.registerCommand(name, command)
@@ -720,26 +726,27 @@ class Runner:
 
     def op_chooser(self, step: dict) -> None:
         """
-        Records the auto chooser's options, sorted since the files are listed in no set order,
-        and the command it selects, with the project's auto names, also sorted. The reports made
+        Records the auto chooser's options and their commands, sorted since the files are listed
+        in no set order, and the command it selects, with the project's auto names, also sorted. The reports made
         while it builds its autos are sorted by kind and message, for the same reason.
         """
-        default = step.get('default', '')
+        # With no default given, the builders' own default
+        default = [step['default']] if 'default' in step else []
         keep = step.get('keep')
         mark = len(self.trace)
         try:
             if keep is None:
-                chooser = AutoBuilder.buildAutoChooser(default)
+                chooser = AutoBuilder.buildAutoChooser(*default)
             else:
                 chooser = AutoBuilder.buildAutoChooserWithOptionsModifier(
-                    lambda autos: [a for a in autos if a.get_name() in keep], default)
-        except RuntimeError:
+                    lambda autos: [a for a in autos if a.get_name() in keep], *default)
+        except RuntimeError as e:
             self.sort_reports(mark)
-            self.record('chooser', ['error'])
+            self.record('chooser', ['error', str(e)])
             return
         self.sort_reports(mark)
-        self.record('chooser', [sorted(AutoBuilder.getAllAutoNames()), sorted(chooser._values),
-                                chooser.get_selected()])
+        options = [[name, chooser._values[name]] for name in sorted(chooser._values)]
+        self.record('chooser', [sorted(AutoBuilder.getAllAutoNames()), options, chooser.get_selected()])
 
     def op_scheduled(self, step: dict) -> None:
         self.record('scheduled', self.objects[step['command']].is_scheduled())

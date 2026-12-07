@@ -16,12 +16,14 @@
     {
       "op": "namedCommand",
       "name": "shoot",
-      "seconds": 0.1
+      "seconds": 0.1,
+      "executes": true
     },
     {
       "op": "namedCommand",
       "name": "intake",
-      "seconds": 0.4
+      "seconds": 0.4,
+      "executes": true
     },
     {
       "op": "new",
