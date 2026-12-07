@@ -196,7 +196,11 @@ class SwerveSetpointGenerator:
                     necessary_rotation = necessary_rotation.rotate_by(Rotation2d(math.pi))
 
                 # radians() bounds to +/- pi.
-                num_steps_needed = math.fabs(necessary_rotation.radians()) / max_theta_step
+                rotation = math.fabs(necessary_rotation.radians())
+                # As Java's division: with no steering speed, not a number for no turn and an
+                # infinity for a turn, so that the module turns by the step of 0 and goes nowhere
+                num_steps_needed = rotation / max_theta_step if max_theta_step != 0 \
+                    else (math.nan if rotation == 0 else math.copysign(math.inf, max_theta_step))
 
                 if num_steps_needed <= 1.0:
                     # Steer directly to goal angle.
@@ -544,5 +548,5 @@ class SwerveSetpointGenerator:
             return 1.0
         elif x < 0.0:
             return -1.0
-        else:  # pragma: no cover - called only for a turn larger than a step, never 0
+        else:
             return 0.0
