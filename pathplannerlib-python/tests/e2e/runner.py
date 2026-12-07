@@ -8,6 +8,7 @@ records goes into the trace as [label, value] records, a value being a number, a
 boolean, null or a list of them. The Java runner performs the same operations and writes its
 trace to traces/; this test compares the two.
 """
+import enum
 import json
 import math
 import pathlib
@@ -15,7 +16,8 @@ import pathlib
 import commands2
 import hal
 import wpilib.simulation as sim
-from wpimath import ChassisVelocities, DCMotor, Pose2d, Rotation2d, Translation2d
+import numpy as np
+from wpimath import ChassisVelocities, DCMotor, Pose2d, Rotation2d, SwerveModuleVelocity, Translation2d
 
 import pathplannerlib.auto
 import pathplannerlib.config
@@ -26,7 +28,12 @@ from pathplannerlib.config import PIDConstants, RobotConfig
 from pathplannerlib.controller import PPHolonomicDriveController, PPLTVController
 from pathplannerlib.events import EventScheduler, EventTrigger, PointTowardsZoneTrigger
 from pathplannerlib.logging import PathPlannerLogging
-from pathplannerlib.path import PathPlannerPath
+from pathplannerlib.path import (ConstraintsZone, EventMarker, GoalEndState, IdealStartingState,
+                                 PathConstraints, PathPlannerPath, PathPoint, PointTowardsZone,
+                                 RotationTarget, Waypoint)
+from pathplannerlib.trajectory import (PathPlannerTrajectory, PathPlannerTrajectoryState,
+                                       SwerveModuleTrajectoryState)
+from pathplannerlib.util import DriveFeedforwards
 from pathplannerlib.pathfinding import Pathfinding
 
 from .robot import FirstOrderRobot
@@ -63,6 +70,8 @@ def value(v):
     """The value recorded for v: numbers, strings, booleans, null and lists of them."""
     if v is None or isinstance(v, (bool, str)):
         return v
+    if isinstance(v, enum.Enum):
+        return v.name
     if isinstance(v, (int, float)):
         v = float(v)
         if math.isnan(v):
@@ -80,7 +89,52 @@ def value(v):
         return [v.vx, v.vy, v.omega]
     if isinstance(v, (list, tuple)):
         return [value(x) for x in v]
-    raise TypeError(f'No recorded value for {type(v).__name__}')
+    if isinstance(v, np.ndarray):
+        return [value(float(x)) for x in v.tolist()]
+    return library_value(v)
+
+
+def library_value(v):
+    """The value recorded for one of the library's own types, the same as the Java runner's."""
+    if isinstance(v, PathPlannerTrajectoryState):
+        return ['PathPlannerTrajectoryState'] + trajectory_state(v)
+    if isinstance(v, SwerveModuleTrajectoryState):
+        return ['SwerveModuleTrajectoryState', v.velocity, value(v.angle), value(v.fieldAngle),
+                value(v.fieldPos), v.deltaPos]
+    if isinstance(v, SwerveModuleVelocity):
+        return ['SwerveModuleVelocity', v.velocity, value(v.angle)]
+    if isinstance(v, DriveFeedforwards):
+        return feedforwards(v)
+    if isinstance(v, PathPlannerTrajectory):
+        return ['PathPlannerTrajectory', v.getTotalTimeSeconds(), float(len(v.getStates()))]
+    if isinstance(v, PathPlannerPath):
+        return ['PathPlannerPath', float(v.numPoints())]
+    if isinstance(v, PathPoint):
+        return ['PathPoint', value(v.position), v.distanceAlongPath, value(v.maxV),
+                value(v.rotationTarget), value(v.constraints), v.waypointRelativePos]
+    if isinstance(v, RotationTarget):
+        return ['RotationTarget', v.waypointRelativePosition, value(v.target)]
+    if isinstance(v, PathConstraints):
+        return ['PathConstraints', value(v.maxVelocityMps), value(v.maxAccelerationMpsSq),
+                value(v.maxAngularVelocityRps), value(v.maxAngularAccelerationRpsSq),
+                v.nominalVoltage, v.unlimited]
+    if isinstance(v, GoalEndState):
+        return ['GoalEndState', v.velocity, value(v.rotation)]
+    if isinstance(v, IdealStartingState):
+        return ['IdealStartingState', v.velocity, value(v.rotation)]
+    if isinstance(v, ConstraintsZone):
+        return ['ConstraintsZone', v.minWaypointPos, v.maxWaypointPos, value(v.constraints)]
+    if isinstance(v, PointTowardsZone):
+        return ['PointTowardsZone', v.name, value(v.targetPosition), value(v.rotationOffset),
+                v.minWaypointRelativePos, v.maxWaypointRelativePos]
+    if isinstance(v, EventMarker):
+        return ['EventMarker', v.triggerName, v.waypointRelativePos, v.endWaypointRelativePos,
+                value(v.command)]
+    if isinstance(v, Waypoint):
+        return ['Waypoint', value(v.prevControl), value(v.anchor), value(v.nextControl)]
+    if isinstance(v, commands2.Command):
+        return ['Command', v.get_name()]
+    return ['?', type(v).__name__]
 
 
 def feedforwards(ff) -> list:
@@ -119,6 +173,34 @@ def reset_library() -> None:
     PointTowardsZoneTrigger._zoneConditions.clear()
     EventScheduler._eventLoop.clear()
     Pathfinding._pathfinder = None
+
+
+def _classes() -> dict:
+    """The library's classes by their Java names, which the scenarios use."""
+    import pathplannerlib.commands
+    import pathplannerlib.controller
+    import pathplannerlib.events
+    import pathplannerlib.pathfinding
+    import pathplannerlib.telemetry
+    import pathplannerlib.trajectory
+    import pathplannerlib.util
+    import pathplannerlib.util.swerve
+    modules = (pathplannerlib.auto, pathplannerlib.commands, pathplannerlib.config,
+               pathplannerlib.controller, pathplannerlib.events, pathplannerlib.logging,
+               pathplannerlib.path, pathplannerlib.pathfinders, pathplannerlib.pathfinding,
+               pathplannerlib.telemetry, pathplannerlib.trajectory, pathplannerlib.util,
+               pathplannerlib.util.swerve)
+    classes = {}
+    for module in modules:
+        for name, v in vars(module).items():
+            if isinstance(v, type) and v.__module__ == module.__name__:
+                classes[name] = v
+    # Java's GeometryUtil is the Python util module's functions.
+    classes['GeometryUtil'] = pathplannerlib.util
+    return classes
+
+
+CLASSES = _classes()
 
 
 class Runner:
@@ -160,6 +242,7 @@ class Runner:
     def op_config(self, step: dict) -> None:
         c = RobotConfig.fromGUISettings()
         self.config = c
+        self.objects['config'] = c
         m = c.moduleConfig
         self.record('config', [c.massKG, c.MOI, c.isHolonomic, float(c.numModules),
                                value(c.moduleLocations), c.modulePivotDistance,
@@ -222,6 +305,61 @@ class Runner:
             if self.cycle % every == 0:
                 self.record('cycle', [float(self.cycle), value(self.robot.pose()),
                                       self.robot.command, feedforwards(self.robot.feedforwards)])
+
+    def arg(self, a):
+        """A call's argument from its JSON, the same as the Java runner's."""
+        if isinstance(a, list):
+            return [self.arg(x) for x in a]
+        if not isinstance(a, dict):
+            return a
+        (kind, v), = a.items()
+        if kind == 'ref':
+            return self.objects[v]
+        if kind == 'pose':
+            return Pose2d(v[0], v[1], Rotation2d(v[2]))
+        if kind == 'translation':
+            return Translation2d(v[0], v[1])
+        if kind == 'rotation':
+            return Rotation2d(v)
+        if kind == 'speeds':
+            return ChassisVelocities(*v)
+        if kind == 'list':
+            return [self.arg(x) for x in v]
+        if kind == 'constraints':
+            return PathConstraints(*v)
+        if kind == 'goal':
+            return GoalEndState(v[0], Rotation2d(v[1]))
+        if kind == 'ideal':
+            return IdealStartingState(v[0], Rotation2d(v[1]))
+        if kind == 'moduleVelocity':
+            return SwerveModuleVelocity(v[0], Rotation2d(v[1]))
+        if kind == 'int':
+            return int(v)
+        if kind == 'enum':
+            return getattr(CLASSES[v[0]], v[1])
+        raise ValueError(f'No argument of kind {kind}')
+
+    def store_and_record(self, step: dict, label: str, call) -> None:
+        try:
+            result = call()
+        except Exception:
+            self.record(label, ['error'])
+            return
+        if 'as' in step:
+            self.objects[step['as']] = result
+        if step.get('record', True):
+            self.record(label, result)
+
+    def op_new(self, step: dict) -> None:
+        cls = CLASSES[step['class']]
+        args = [self.arg(a) for a in step.get('args', [])]
+        self.store_and_record(step, 'new ' + step['class'], lambda: cls(*args))
+
+    def op_call(self, step: dict) -> None:
+        target = self.objects[step['target']] if 'target' in step else CLASSES[step['class']]
+        method = getattr(target, step.get('py', step['method']))
+        args = [self.arg(a) for a in step.get('args', [])]
+        self.store_and_record(step, 'call ' + step['method'], lambda: method(*args))
 
     def op_command(self, step: dict) -> None:
         self.robot.output(ChassisVelocities(*step['speeds']), None)

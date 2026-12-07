@@ -6,16 +6,35 @@ import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.controllers.PPLTVController;
 import com.pathplanner.lib.controllers.PathFollowingController;
+import com.pathplanner.lib.path.ConstraintsZone;
+import com.pathplanner.lib.path.EventMarker;
+import com.pathplanner.lib.path.GoalEndState;
+import com.pathplanner.lib.path.IdealStartingState;
+import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.pathplanner.lib.path.PathPoint;
+import com.pathplanner.lib.path.PointTowardsZone;
+import com.pathplanner.lib.path.RotationTarget;
+import com.pathplanner.lib.path.Waypoint;
 import com.pathplanner.lib.trajectory.PathPlannerTrajectory;
 import com.pathplanner.lib.trajectory.PathPlannerTrajectoryState;
+import com.pathplanner.lib.trajectory.SwerveModuleTrajectoryState;
+import com.pathplanner.lib.trajectory.TrajectoryAccess;
 import com.pathplanner.lib.util.DriveFeedforwards;
 import com.pathplanner.lib.util.PPLibTesting;
 import java.io.File;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Executable;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.wpilib.command2.Command;
@@ -27,6 +46,7 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.simulation.SimHooks;
 
@@ -107,7 +127,94 @@ public class ScenarioRunner {
     if (v instanceof List<?> l) {
       return list(l.toArray());
     }
-    throw new IllegalArgumentException("No recorded value for " + v.getClass().getName());
+    if (v instanceof Optional<?> o) {
+      return value(o.orElse(null));
+    }
+    if (v instanceof Enum<?> e) {
+      return e.name();
+    }
+    return libraryValue(v);
+  }
+
+  /** The value recorded for one of the library's own types, the same as the Python runner's. */
+  static Object libraryValue(Object v) {
+    if (v instanceof PathPlannerTrajectoryState s) {
+      JSONArray a = list("PathPlannerTrajectoryState");
+      a.addAll((JSONArray) trajectoryState(s));
+      return a;
+    }
+    if (v instanceof SwerveModuleTrajectoryState s) {
+      return list(
+          "SwerveModuleTrajectoryState",
+          s.velocity,
+          s.angle,
+          TrajectoryAccess.fieldAngle(s),
+          TrajectoryAccess.fieldPos(s),
+          TrajectoryAccess.deltaPos(s));
+    }
+    if (v instanceof SwerveModuleVelocity s) {
+      return list("SwerveModuleVelocity", s.velocity, s.angle);
+    }
+    if (v instanceof DriveFeedforwards ff) {
+      return feedforwards(ff);
+    }
+    if (v instanceof PathPlannerTrajectory t) {
+      return list("PathPlannerTrajectory", t.getTotalTimeSeconds(), (double) t.getStates().size());
+    }
+    if (v instanceof PathPlannerPath p) {
+      return list("PathPlannerPath", (double) p.numPoints());
+    }
+    if (v instanceof PathPoint p) {
+      return list(
+          "PathPoint",
+          p.position,
+          p.distanceAlongPath,
+          p.maxV,
+          p.rotationTarget,
+          p.constraints,
+          p.waypointRelativePos);
+    }
+    if (v instanceof RotationTarget r) {
+      return list("RotationTarget", r.position(), r.rotation());
+    }
+    if (v instanceof PathConstraints c) {
+      return list(
+          "PathConstraints",
+          c.maxVelocityMPS(),
+          c.maxAccelerationMPSSq(),
+          c.maxAngularVelocityRadPerSec(),
+          c.maxAngularAccelerationRadPerSecSq(),
+          c.nominalVoltageVolts(),
+          c.unlimited());
+    }
+    if (v instanceof GoalEndState g) {
+      return list("GoalEndState", g.velocityMPS(), g.rotation());
+    }
+    if (v instanceof IdealStartingState g) {
+      return list("IdealStartingState", g.velocityMPS(), g.rotation());
+    }
+    if (v instanceof ConstraintsZone z) {
+      return list("ConstraintsZone", z.minPosition(), z.maxPosition(), z.constraints());
+    }
+    if (v instanceof PointTowardsZone z) {
+      return list(
+          "PointTowardsZone",
+          z.name(),
+          z.targetPosition(),
+          z.rotationOffset(),
+          z.minPosition(),
+          z.maxPosition());
+    }
+    if (v instanceof EventMarker m) {
+      return list("EventMarker", m.triggerName(), m.position(), m.endPosition(), m.command());
+    }
+    if (v instanceof Waypoint w) {
+      return list("Waypoint", w.prevControl(), w.anchor(), w.nextControl());
+    }
+    if (v instanceof Command c) {
+      return list("Command", c.getName());
+    }
+    return list("?", v.getClass().getSimpleName());
   }
 
   static Object feedforwards(DriveFeedforwards ff) {
@@ -198,6 +305,8 @@ public class ScenarioRunner {
       case "autoBuilder" -> autoBuilder(step);
       case "followPath" -> followPath(step);
       case "run" -> run(step);
+      case "new" -> construct(step);
+      case "call" -> call(step);
       case "command" -> {
         double[] c = numbers(step.get("speeds"));
         robot.output(new ChassisVelocities(c[0], c[1], c[2]), null);
@@ -208,9 +317,252 @@ public class ScenarioRunner {
     }
   }
 
+  private static final String[] PACKAGES = {
+    "auto",
+    "commands",
+    "config",
+    "controllers",
+    "events",
+    "path",
+    "pathfinding",
+    "trajectory",
+    "util",
+    "util.swerve"
+  };
+
+  /** The library's class of a scenario's name for it. */
+  static Class<?> classFor(String name) {
+    for (String pkg : PACKAGES) {
+      try {
+        return Class.forName("com.pathplanner.lib." + pkg + "." + name);
+      } catch (ClassNotFoundException e) {
+        // Try the next package.
+      }
+    }
+    throw new IllegalArgumentException("No class " + name);
+  }
+
+  /** A JSON argument that does not convert to a parameter's type. */
+  private static class NoConversion extends Exception {}
+
+  /** A call's argument from its JSON and the parameter's type, the same as the Python runner's. */
+  private Object arg(Object a, Class<?> type, Type generic) throws NoConversion {
+    if (a == null) {
+      if (type.isPrimitive()) {
+        throw new NoConversion();
+      }
+      return null;
+    }
+    if (a instanceof Number n) {
+      if (type == double.class || type == Double.class || type == Object.class) {
+        return n.doubleValue();
+      }
+      if (type == int.class || type == Integer.class) {
+        return n.intValue();
+      }
+      if (type == long.class || type == Long.class) {
+        return n.longValue();
+      }
+      throw new NoConversion();
+    }
+    if (a instanceof Boolean b) {
+      if (type == boolean.class || type == Boolean.class || type == Object.class) {
+        return b;
+      }
+      throw new NoConversion();
+    }
+    if (a instanceof String str) {
+      if (type == String.class || type == Object.class) {
+        return str;
+      }
+      throw new NoConversion();
+    }
+    if (a instanceof JSONArray array) {
+      return sequence(array, type, generic);
+    }
+    JSONObject o = (JSONObject) a;
+    String kind = (String) o.keySet().iterator().next();
+    Object v = o.get(kind);
+    Object result =
+        switch (kind) {
+          case "ref" -> objects.get(v);
+          case "pose" -> {
+            double[] d = numbers(v);
+            yield new Pose2d(d[0], d[1], new Rotation2d(d[2]));
+          }
+          case "translation" -> {
+            double[] d = numbers(v);
+            yield new Translation2d(d[0], d[1]);
+          }
+          case "rotation" -> new Rotation2d(((Number) v).doubleValue());
+          case "speeds" -> {
+            double[] d = numbers(v);
+            yield new ChassisVelocities(d[0], d[1], d[2]);
+          }
+          case "list" -> sequence((JSONArray) v, type, generic);
+          case "constraints" -> {
+            JSONArray c = (JSONArray) v;
+            yield new PathConstraints(
+                ((Number) c.get(0)).doubleValue(),
+                ((Number) c.get(1)).doubleValue(),
+                ((Number) c.get(2)).doubleValue(),
+                ((Number) c.get(3)).doubleValue(),
+                ((Number) c.get(4)).doubleValue(),
+                (Boolean) c.get(5));
+          }
+          case "goal" -> {
+            double[] d = numbers(v);
+            yield new GoalEndState(d[0], new Rotation2d(d[1]));
+          }
+          case "ideal" -> {
+            double[] d = numbers(v);
+            yield new IdealStartingState(d[0], new Rotation2d(d[1]));
+          }
+          case "moduleVelocity" -> {
+            double[] d = numbers(v);
+            yield new SwerveModuleVelocity(d[0], new Rotation2d(d[1]));
+          }
+          case "int" -> {
+            if (type != int.class && type != Integer.class) {
+              throw new NoConversion();
+            }
+            yield ((Number) v).intValue();
+          }
+          case "enum" -> {
+            JSONArray e = (JSONArray) v;
+            yield enumValue(classFor((String) e.get(0)), (String) e.get(1));
+          }
+          default -> throw new IllegalArgumentException("No argument of kind " + kind);
+        };
+    if (result != null && !box(type).isInstance(result)) {
+      throw new NoConversion();
+    }
+    return result;
+  }
+
+  @SuppressWarnings({"unchecked", "rawtypes"})
+  private static Object enumValue(Class<?> c, String name) {
+    return Enum.valueOf((Class<? extends Enum>) c, name);
+  }
+
+  private static Class<?> box(Class<?> type) {
+    if (type == double.class) {
+      return Double.class;
+    }
+    if (type == int.class) {
+      return Integer.class;
+    }
+    if (type == boolean.class) {
+      return Boolean.class;
+    }
+    if (type == long.class) {
+      return Long.class;
+    }
+    return type;
+  }
+
+  private Object sequence(JSONArray array, Class<?> type, Type generic) throws NoConversion {
+    if (type.isArray()) {
+      Class<?> element = type.getComponentType();
+      Object out = java.lang.reflect.Array.newInstance(element, array.size());
+      for (int i = 0; i < array.size(); i++) {
+        java.lang.reflect.Array.set(out, i, arg(array.get(i), element, element));
+      }
+      return out;
+    }
+    if (!List.class.isAssignableFrom(type) && type != Object.class) {
+      throw new NoConversion();
+    }
+    Class<?> element = Object.class;
+    if (generic instanceof ParameterizedType pt
+        && pt.getActualTypeArguments()[0] instanceof Class<?> c) {
+      element = c;
+    }
+    List<Object> out = new ArrayList<>();
+    for (Object x : array) {
+      out.add(arg(x, element, element));
+    }
+    return out;
+  }
+
+  private Object[] args(Executable e, JSONArray json) throws NoConversion {
+    Class<?>[] types = e.getParameterTypes();
+    Type[] generics = e.getGenericParameterTypes();
+    if (types.length != json.size()) {
+      throw new NoConversion();
+    }
+    Object[] out = new Object[types.length];
+    for (int i = 0; i < types.length; i++) {
+      out[i] = arg(json.get(i), types[i], generics[i]);
+    }
+    return out;
+  }
+
+  /** A call that may throw, recorded as an error if it does. */
+  private interface Call {
+    Object call() throws Exception;
+  }
+
+  private void storeAndRecord(JSONObject step, String label, Call call) throws Exception {
+    Object result;
+    try {
+      result = call.call();
+    } catch (InvocationTargetException e) {
+      record(label, list("error"));
+      return;
+    }
+    if (step.containsKey("as")) {
+      objects.put(
+          (String) step.get("as"), result instanceof Optional<?> o ? o.orElse(null) : result);
+    }
+    if (!Boolean.FALSE.equals(step.get("record"))) {
+      record(label, result);
+    }
+  }
+
+  private void construct(JSONObject step) throws Exception {
+    Class<?> c = classFor((String) step.get("class"));
+    JSONArray json = (JSONArray) step.getOrDefault("args", new JSONArray());
+    for (Constructor<?> k : c.getConstructors()) {
+      Object[] a;
+      try {
+        a = args(k, json);
+      } catch (NoConversion e) {
+        continue;
+      }
+      storeAndRecord(step, "new " + step.get("class"), () -> k.newInstance(a));
+      return;
+    }
+    throw new IllegalArgumentException("No constructor of " + c.getName() + " takes " + json);
+  }
+
+  private void call(JSONObject step) throws Exception {
+    Object target = step.containsKey("target") ? objects.get(step.get("target")) : null;
+    Class<?> c = target != null ? target.getClass() : classFor((String) step.get("class"));
+    String name = (String) step.getOrDefault("java", step.get("method"));
+    JSONArray json = (JSONArray) step.getOrDefault("args", new JSONArray());
+    for (Method m : c.getMethods()) {
+      if (!m.getName().equals(name) || (target == null && !Modifier.isStatic(m.getModifiers()))) {
+        continue;
+      }
+      Object[] a;
+      try {
+        a = args(m, json);
+      } catch (NoConversion e) {
+        continue;
+      }
+      m.setAccessible(true);
+      storeAndRecord(step, "call " + step.get("method"), () -> m.invoke(target, a));
+      return;
+    }
+    throw new IllegalArgumentException(
+        "No method " + name + " of " + c.getName() + " takes " + json);
+  }
+
   private void config() throws Exception {
     RobotConfig c = RobotConfig.fromGUISettings();
     config = c;
+    objects.put("config", c);
     var m = c.moduleConfig;
     record(
         "config",
