@@ -191,7 +191,7 @@ class PathPlannerTrajectory:
                 fieldStartingSpeeds = starting_speeds.to_field_relative(self._states[0].pose.rotation())
                 initialStates = config.toSwerveModuleStates(starting_speeds)
                 for m in range(config.numModules):
-                    self._states[0].moduleStates[m].speed = initialStates[m].speed
+                    self._states[0].moduleStates[m].velocity = initialStates[m].velocity
                 self._states[0].timeSeconds = 0.0
                 self._states[0].fieldSpeeds = fieldStartingSpeeds
                 self._states[0].linearVelocity = math.hypot(fieldStartingSpeeds.vx, fieldStartingSpeeds.vy)
@@ -204,7 +204,7 @@ class PathPlannerTrajectory:
                 endFieldSpeeds = ChassisVelocities(endSpeedTrans.x, endSpeedTrans.y, 0.0)
                 endStates = config.toSwerveModuleStates(endFieldSpeeds.to_robot_relative(self._states[-1].pose.rotation()))
                 for m in range(config.numModules):
-                    self._states[-1].moduleStates[m].speed = endStates[m].speed
+                    self._states[-1].moduleStates[m].velocity = endStates[m].velocity
                 self._states[-1].fieldSpeeds = endFieldSpeeds
                 self._states[-1].linearVelocity = path.getGoalEndState().velocity
 
@@ -271,7 +271,7 @@ class PathPlannerTrajectory:
                             wheelTorque = appliedForce * config.moduleConfig.wheelRadiusMeters
                             torqueCurrent = wheelTorque / config.moduleConfig.driveMotor.kt
 
-                            accelFF.append((state.moduleStates[m].speed - prevState.moduleStates[m].speed) / dt)
+                            accelFF.append((state.moduleStates[m].velocity - prevState.moduleStates[m].velocity) / dt)
                             linearForceFF.append(appliedForce)
                             torqueCurrentFF.append(torqueCurrent)
                             forceXFF.append(wheelForces[m].x)
@@ -413,7 +413,7 @@ def _desaturateWheelSpeeds(moduleStates: List[SwerveModuleVelocity], desiredSpee
                            maxModuleSpeedMPS: float, maxTranslationSpeed: float, maxRotationSpeed: float):
     realMaxSpeed = 0.0
     for s in moduleStates:
-        realMaxSpeed = max(realMaxSpeed, abs(s.speed))
+        realMaxSpeed = max(realMaxSpeed, abs(s.velocity))
 
     if realMaxSpeed == 0.0:
         return
@@ -433,7 +433,7 @@ def _desaturateWheelSpeeds(moduleStates: List[SwerveModuleVelocity], desiredSpee
         scale = min(scale, 1.0 / maxPct)
 
     for s in moduleStates:
-        s.speed = s.speed * scale
+        s.velocity = s.velocity * scale
 
 
 def _generateStates(states: List[PathPlannerTrajectoryState], path: PathPlannerPath, startingRotation: Rotation2d,
@@ -519,7 +519,7 @@ def _forwardAccelPass(states: List[PathPlannerTrajectoryState], config: RobotCon
         linearForceVec = Translation2d()
         totalTorque = 0.0
         for m in range(config.numModules):
-            lastVel = prevState.moduleStates[m].speed
+            lastVel = prevState.moduleStates[m].velocity
             # This pass will only be handling acceleration of the robot, meaning that the "torque"
             # acting on the module due to friction and other losses will be fighting the motor
             lastVelRadPerSec = lastVel / config.moduleConfig.wheelRadiusMeters
@@ -558,11 +558,11 @@ def _forwardAccelPass(states: List[PathPlannerTrajectoryState], config: RobotCon
         chassisAccel = ChassisVelocities(accelVec.x, accelVec.y, angularAccel).to_robot_relative(state.pose.rotation())
         accelStates = config.toSwerveModuleStates(chassisAccel)
         for m in range(config.numModules):
-            moduleAcceleration = abs(accelStates[m].speed)
+            moduleAcceleration = abs(accelStates[m].velocity)
 
             # Calculate the module velocity at the current state
             # vf^2 = v0^2 + 2ad
-            state.moduleStates[m].speed = math.sqrt(abs(math.pow(prevState.moduleStates[m].speed, 2) + (
+            state.moduleStates[m].velocity = math.sqrt(abs(math.pow(prevState.moduleStates[m].velocity, 2) + (
                     2 * moduleAcceleration * state.moduleStates[m].deltaPos)))
 
             curveRadius = calculateRadius(prevState.moduleStates[m].fieldPos, state.moduleStates[m].fieldPos,
@@ -572,14 +572,14 @@ def _forwardAccelPass(states: List[PathPlannerTrajectoryState], config: RobotCon
             if math.isfinite(curveRadius):
                 maxSafeVel = math.sqrt(
                     (config.wheelFrictionForce * abs(curveRadius)) / (config.massKG / config.numModules))
-                state.moduleStates[m].speed = min(state.moduleStates[m].speed, maxSafeVel)
+                state.moduleStates[m].velocity = min(state.moduleStates[m].velocity, maxSafeVel)
 
         # Go over the modules again to make sure they take the same amount of time to reach the next state
         maxDT = 0.0
         realMaxDT = 0.0
         for m in range(config.numModules):
             prevRotDelta = state.moduleStates[m].angle - prevState.moduleStates[m].angle
-            modVel = state.moduleStates[m].speed
+            modVel = state.moduleStates[m].velocity
             if modVel != 0.0:
                 dt = nextState.moduleStates[m].deltaPos / modVel
 
@@ -598,7 +598,7 @@ def _forwardAccelPass(states: List[PathPlannerTrajectoryState], config: RobotCon
                 if abs(prevRotDelta.degrees()) >= 60:
                     continue
 
-                state.moduleStates[m].speed = nextState.moduleStates[m].deltaPos / maxDT
+                state.moduleStates[m].velocity = nextState.moduleStates[m].deltaPos / maxDT
 
         # Use the calculated module velocities to calculate the robot speeds
         desiredSpeeds = config.toChassisSpeeds(state.moduleStates)
@@ -622,7 +622,7 @@ def _reverseAccelPass(states: List[PathPlannerTrajectoryState], config: RobotCon
         linearForceVec = Translation2d()
         totalTorque = 0.0
         for m in range(config.numModules):
-            lastVel = nextState.moduleStates[m].speed
+            lastVel = nextState.moduleStates[m].velocity
             # This pass will only be handling deceleration of the robot, meaning that the "torque"
             # acting on the module due to friction and other losses will not be fighting the motor
             lastVelRadPerSec = lastVel / config.moduleConfig.wheelRadiusMeters
@@ -661,20 +661,20 @@ def _reverseAccelPass(states: List[PathPlannerTrajectoryState], config: RobotCon
         chassisAccel = ChassisVelocities(accelVec.x, accelVec.y, angularAccel).to_robot_relative(state.pose.rotation())
         accelStates = config.toSwerveModuleStates(chassisAccel)
         for m in range(config.numModules):
-            moduleAcceleration = abs(accelStates[m].speed)
+            moduleAcceleration = abs(accelStates[m].velocity)
 
             # Calculate the module velocity at the current state
             # vf^2 = v0^2 + 2ad
-            maxVel = math.sqrt(abs(math.pow(nextState.moduleStates[m].speed, 2) + (
+            maxVel = math.sqrt(abs(math.pow(nextState.moduleStates[m].velocity, 2) + (
                     2 * moduleAcceleration * nextState.moduleStates[m].deltaPos)))
-            state.moduleStates[m].speed = min(maxVel, state.moduleStates[m].speed)
+            state.moduleStates[m].velocity = min(maxVel, state.moduleStates[m].velocity)
 
         # Go over the modules again to make sure they take the same amount of time to reach the next state
         maxDT = 0.0
         realMaxDT = 0.0
         for m in range(config.numModules):
             prevRotDelta = state.moduleStates[m].angle - states[i - 1].moduleStates[m].angle
-            modVel = state.moduleStates[m].speed
+            modVel = state.moduleStates[m].velocity
             if modVel != 0.0:
                 dt = nextState.moduleStates[m].deltaPos / modVel
 
@@ -694,7 +694,7 @@ def _reverseAccelPass(states: List[PathPlannerTrajectoryState], config: RobotCon
                 if abs(prevRotDelta.degrees()) >= 60:
                     continue
 
-                state.moduleStates[m].speed = nextState.moduleStates[m].deltaPos / maxDT
+                state.moduleStates[m].velocity = nextState.moduleStates[m].deltaPos / maxDT
 
         # Use the calculated module velocities to calculate the robot speeds
         desiredSpeeds = config.toChassisSpeeds(state.moduleStates)
