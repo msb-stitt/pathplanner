@@ -26,7 +26,7 @@ import pathplannerlib.pathfinders
 from pathplannerlib.auto import AutoBuilder, NamedCommands, PathPlannerAuto
 from pathplannerlib.config import PIDConstants, RobotConfig
 from pathplannerlib.controller import PPHolonomicDriveController, PPLTVController
-from pathplannerlib.events import EventScheduler, EventTrigger, PointTowardsZoneTrigger
+from pathplannerlib.events import Event, EventScheduler, EventTrigger, PointTowardsZoneTrigger
 from pathplannerlib.logging import PathPlannerLogging
 from pathplannerlib.path import (ConstraintsZone, EventMarker, GoalEndState, IdealStartingState,
                                  PathConstraints, PathPlannerPath, PathPoint, PointTowardsZone,
@@ -87,6 +87,8 @@ def value(v):
         return v.radians()
     if isinstance(v, ChassisVelocities):
         return [v.vx, v.vy, v.omega]
+    if isinstance(v, (list, tuple)) and v and all(isinstance(x, Event) for x in v):
+        return events(v)
     if isinstance(v, (list, tuple)):
         return [value(x) for x in v]
     if isinstance(v, np.ndarray):
@@ -132,9 +134,23 @@ def library_value(v):
                 value(v.command)]
     if isinstance(v, Waypoint):
         return ['Waypoint', value(v.prevControl), value(v.anchor), value(v.nextControl)]
+    if isinstance(v, Event):
+        return [type(v).__name__, v.getTimestamp()]
     if isinstance(v, commands2.Command):
         return ['Command', v.get_name()]
     return ['?', type(v).__name__]
+
+
+def events(v) -> list:
+    """
+    A list of events: whether it is in time order, and its events in time order, those of equal
+    time by type. Java orders a trajectory's events of equal time by its PriorityQueue's heap,
+    Python by a stable sort; both handle them in the same cycle.
+    """
+    times = [e.getTimestamp() for e in v]
+    ordered = all(a <= b for a, b in zip(times, times[1:]))
+    recorded = sorted((value(e) for e in v), key=lambda r: (r[1], r[0]))
+    return ['events', ordered, recorded]
 
 
 def feedforwards(ff) -> list:
@@ -202,6 +218,9 @@ def _classes() -> dict:
 
 CLASSES = _classes()
 
+# The getters pathInfo records, the same as the Java runner's.
+PATH_GETTERS = ('getStartingHolonomicPose', 'getStartingDifferentialPose', 'getInitialHeading', 'isReversed', 'isChoreoPath', 'numPoints', 'getGlobalConstraints', 'getGoalEndState', 'getIdealStartingState', 'getEventMarkers', 'getWaypoints', 'getRotationTargets', 'getPointTowardsZones', 'getConstraintZones', 'getAllPathPoints', 'getPathPoses')
+
 
 class Runner:
     def __init__(self, scenario: dict, motors: dict):
@@ -251,6 +270,16 @@ class Runner:
                                m.maxDriveVelocityRadPerSec, m.torqueLoss])
 
     def op_path(self, step: dict) -> None:
+        try:
+            path = self.load_path(step)
+        except Exception:
+            self.record('path.points', ['error'])
+            return
+        self.objects[step.get('as', step['name'])] = path
+        self.record('path.points', [[p.position.x, p.position.y, p.distanceAlongPath, p.maxV]
+                                    for p in path.getAllPathPoints()])
+
+    def load_path(self, step: dict):
         if step.get('choreo'):
             if 'split' in step:
                 path = PathPlannerPath.fromChoreoTrajectory(step['name'], step['split'])
@@ -258,9 +287,24 @@ class Runner:
                 path = PathPlannerPath.fromChoreoTrajectory(step['name'])
         else:
             path = PathPlannerPath.fromPathFile(step['name'])
-        self.objects[step.get('as', step['name'])] = path
-        self.record('path.points', [[p.position.x, p.position.y, p.distanceAlongPath, p.maxV]
-                                    for p in path.getAllPathPoints()])
+        return path
+
+    def op_namedCommand(self, step: dict) -> None:
+        """Registers a named command that records when it starts and ends, and runs for seconds."""
+        name = step['name']
+        cycles = int(round(float(step.get('seconds', 0.0)) / DT))
+        started = [0]
+
+        def initialize():
+            started[0] = self.cycle
+            self.record('start ' + name, float(self.cycle))
+
+        def end(interrupted):
+            self.record('end ' + name, [float(self.cycle), interrupted])
+
+        command = commands2.FunctionalCommand(initialize, lambda: None, end,
+                                              lambda: self.cycle - started[0] >= cycles)
+        NamedCommands.registerCommand(name, command)
 
     def op_trajectory(self, step: dict) -> None:
         path = self.objects[step['path']]
@@ -360,6 +404,10 @@ class Runner:
         method = getattr(target, step.get('py', step['method']))
         args = [self.arg(a) for a in step.get('args', [])]
         self.store_and_record(step, 'call ' + step['method'], lambda: method(*args))
+
+    def op_pathInfo(self, step: dict) -> None:
+        for method in PATH_GETTERS:
+            self.op_call({'target': step['path'], 'method': method})
 
     def op_command(self, step: dict) -> None:
         self.robot.output(ChassisVelocities(*step['speeds']), None)

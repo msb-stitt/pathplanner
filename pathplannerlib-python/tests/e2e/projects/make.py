@@ -1,0 +1,176 @@
+"""
+Writes the end-to-end tests' projects beside itself: the paths, autos and Choreo trajectories of
+features and differential, written by hand to the format the libraries read to reach their
+features and edge cases; differential's settings.json, for a differential robot; and a project
+holding only a settings.json for each drive motor type the GUI offers. Run it from anywhere.
+"""
+import json
+import pathlib
+
+HERE = pathlib.Path(__file__).resolve().parent
+MOTORS = ('krakenX60', 'krakenX60FOC', 'falcon500', 'falcon500FOC', 'vortex', 'NEO', 'CIM',
+          'miniCIM')
+
+
+def point(p):
+    return None if p is None else {'x': p[0], 'y': p[1]}
+
+
+def waypoint(ax, ay, prev=None, nxt=None, linked=None):
+    return {'anchor': point((ax, ay)), 'prevControl': point(prev), 'nextControl': point(nxt),
+            'isLocked': False, 'linkedName': linked}
+
+
+def constraints(v, a, av, aa, nominal=12.0, unlimited=False):
+    return {'maxVelocity': v, 'maxAcceleration': a, 'maxAngularVelocity': av,
+            'maxAngularAcceleration': aa, 'nominalVoltage': nominal, 'unlimited': unlimited}
+
+
+def path(waypoints, rotation_targets=(), zones=(), point_towards=(), markers=(),
+         global_constraints=None, goal=None, ideal=None, reversed_=False, version='2025.0'):
+    return {
+        'version': version, 'waypoints': waypoints, 'rotationTargets': list(rotation_targets),
+        'constraintZones': list(zones), 'pointTowardsZones': list(point_towards),
+        'eventMarkers': list(markers),
+        'globalConstraints': global_constraints or constraints(3.0, 3.0, 540.0, 720.0),
+        'goalEndState': goal or {'velocity': 0, 'rotation': 0.0}, 'reversed': reversed_,
+        'folder': None, 'idealStartingState': ideal or {'velocity': 0, 'rotation': 0.0},
+        'useDefaultConstraints': False,
+    }
+
+
+def named(name):
+    return {'type': 'named', 'data': {'name': name}}
+
+
+def wait(t):
+    return {'type': 'wait', 'data': {'waitTime': t}}
+
+
+def follow(name):
+    return {'type': 'path', 'data': {'pathName': name}}
+
+
+def group(kind, *commands):
+    return {'type': kind, 'data': {'commands': list(commands)}}
+
+
+PATHS = {
+    'Features': path(
+        [waypoint(2.0, 2.0, None, (3.0, 2.0)),
+         waypoint(5.0, 3.0, (4.0, 2.2), (6.0, 3.8), 'middle'),
+         waypoint(7.0, 6.0, (7.0, 5.0), None)],
+        rotation_targets=[{'waypointRelativePos': 0.4, 'rotationDegrees': 45.0},
+                          {'waypointRelativePos': 1.0, 'rotationDegrees': 90.0},
+                          {'waypointRelativePos': 1.3, 'rotationDegrees': -170.0}],
+        zones=[{'name': 'slow', 'minWaypointRelativePos': 0.6, 'maxWaypointRelativePos': 1.2,
+                'constraints': constraints(1.5, 2.0, 360.0, 360.0)}],
+        point_towards=[{'name': 'speaker', 'fieldPosition': {'x': 8.0, 'y': 1.0},
+                        'minWaypointRelativePos': 1.5, 'maxWaypointRelativePos': 1.9,
+                        'rotationOffset': 180.0}],
+        markers=[
+            {'name': 'start shooter', 'waypointRelativePos': 0.2, 'endWaypointRelativePos': None,
+             'command': named('shoot')},
+            {'name': 'intake zone', 'waypointRelativePos': 0.8, 'endWaypointRelativePos': 1.4,
+             'command': group('parallel', named('intake'), wait(0.3))},
+            {'name': 'flag', 'waypointRelativePos': 1.1, 'endWaypointRelativePos': None,
+             'command': None},
+            {'name': 'groups', 'waypointRelativePos': 1.6, 'endWaypointRelativePos': None,
+             'command': group('sequential', group('race', wait(0.2), named('intake')),
+                              group('deadline', wait(0.1), named('shoot')),
+                              {'type': 'unknown', 'data': {}})},
+        ],
+        goal={'velocity': 0, 'rotation': 90.0}, ideal={'velocity': 0, 'rotation': 30.0}),
+    'Reversed': path([waypoint(6.0, 2.0, None, (5.0, 2.0)), waypoint(2.0, 3.0, (3.0, 3.0), None)],
+                     reversed_=True, goal={'velocity': 0, 'rotation': 180.0},
+                     ideal={'velocity': 0, 'rotation': 180.0}),
+    'Unlimited': path([waypoint(1.0, 1.0, None, (2.0, 1.5)), waypoint(4.0, 4.0, (3.5, 3.0), None)],
+                      global_constraints=constraints(3.0, 3.0, 540.0, 720.0, 12.0, True)),
+    'MovingStart': path(
+        [waypoint(1.0, 6.0, None, (2.5, 6.0)), waypoint(5.0, 5.0, (4.0, 5.0), None)],
+        goal={'velocity': 1.0, 'rotation': -45.0}, ideal={'velocity': 1.5, 'rotation': 10.0}),
+    'OldVersion': path([waypoint(1.0, 1.0, None, (2.0, 1.0)), waypoint(3.0, 1.0, (2.0, 1.0), None)],
+                       version='2024.0'),
+    'Short': path([waypoint(3.0, 3.0, None, (3.05, 3.0)), waypoint(3.1, 3.0, (3.05, 3.0), None)]),
+}
+
+
+def auto(command, reset_odom=True, choreo=False, version='2025.0'):
+    return {'version': version, 'command': command, 'resetOdom': reset_odom, 'folder': None,
+            'choreoAuto': choreo}
+
+
+AUTOS = {
+    'Everything': auto(group('sequential', follow('MovingStart'), wait(0.2), named('shoot'),
+                             group('parallel', follow('Short'), named('intake')),
+                             group('race', wait(0.5), named('intake')),
+                             group('deadline', wait({'exp': '0.3 s', 'val': 0.3}),
+                                   named('shoot')))),
+    'NoReset': auto(group('sequential', follow('Unlimited')), reset_odom=False),
+    'Empty': auto(group('sequential')),
+    'OldVersion': auto(group('sequential'), version='2024.0'),
+    'ChoreoAuto': auto(group('sequential', follow('Simple'), named('shoot')), choreo=True),
+    'Waits': auto(group('sequential', wait(0.25), wait(0.5))),
+}
+
+
+def sample(t, x, y, heading, vx, vy, omega):
+    return {'t': t, 'x': x, 'y': y, 'heading': heading, 'vx': vx, 'vy': vy, 'omega': omega,
+            'ax': 0.0, 'ay': 0.0, 'alpha': 0.0, 'fx': [10.0, 10.0, 10.0, 10.0],
+            'fy': [0.0, 1.0, 0.0, -1.0]}
+
+
+def choreo(version, splits, events):
+    samples = []
+    for i in range(11):
+        t = 0.1 * i
+        samples.append(sample(t, 1.0 + 1.5 * t, 2.0 + 0.5 * t, 0.3 * t,
+                              1.5 if 0 < i < 10 else 0.0, 0.5 if 0 < i < 10 else 0.0,
+                              0.3 if 0 < i < 10 else 0.0))
+    return {'name': 'Simple', 'version': version,
+            'trajectory': {'samples': samples, 'splits': splits}, 'events': events}
+
+
+def event(name, target, offset, command):
+    return {'name': name, 'from': {'target': None, 'targetTimestamp': target,
+                                   'offset': {'exp': f'{offset} s', 'val': offset}},
+            'event': command}
+
+
+CHOREO = {
+    'Simple': choreo(1, [0, 4], [event('mark', 0.2, 0.05, named('shoot')),
+                                 event('late', 0.6, 0.0, None)]),
+    'NoSplits': choreo(0, [], []),
+    'TooNew': choreo(4, [], []),
+}
+
+
+def deploy(project: str) -> pathlib.Path:
+    return HERE / project / 'src' / 'main' / 'deploy'
+
+
+def write(path: pathlib.Path, content) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(content, indent=2) + '\n')
+
+
+def main() -> None:
+    features_settings = json.loads((deploy('features') / 'pathplanner' / 'settings.json').read_text())
+    for project in ('features', 'differential'):
+        for folder, files, suffix in (('pathplanner/paths', PATHS, '.path'),
+                                      ('pathplanner/autos', AUTOS, '.auto'),
+                                      ('choreo', CHOREO, '.traj')):
+            for name, content in files.items():
+                write(deploy(project) / folder / (name + suffix), content)
+    write(deploy('differential') / 'pathplanner' / 'settings.json',
+          dict(features_settings, holonomicMode=False, driveMotorType='NEO', robotMass=50.0,
+               robotMOI=4.0, maxDriveSpeed=4.0, driveGearing=8.45, driveWheelRadius=0.0762))
+    for motor in MOTORS:
+        write(deploy('motor_' + motor) / 'pathplanner' / 'settings.json',
+              dict(features_settings, driveMotorType=motor))
+    write(deploy('motor_unknown') / 'pathplanner' / 'settings.json',
+          dict(features_settings, driveMotorType='steam'))
+
+
+if __name__ == '__main__':
+    main()

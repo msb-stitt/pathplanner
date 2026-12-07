@@ -1,11 +1,13 @@
 package com.pathplanner.lib.e2e;
 
 import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.controllers.PPLTVController;
 import com.pathplanner.lib.controllers.PathFollowingController;
+import com.pathplanner.lib.events.Event;
 import com.pathplanner.lib.path.ConstraintsZone;
 import com.pathplanner.lib.path.EventMarker;
 import com.pathplanner.lib.path.GoalEndState;
@@ -31,6 +33,7 @@ import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +42,7 @@ import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command2.FunctionalCommand;
 import org.wpilib.command2.Subsystem;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.hardware.hal.RobotMode;
@@ -123,6 +127,9 @@ public class ScenarioRunner {
     }
     if (v instanceof Object[] a) {
       return list(a);
+    }
+    if (v instanceof List<?> l && !l.isEmpty() && l.stream().allMatch(x -> x instanceof Event)) {
+      return events(l);
     }
     if (v instanceof List<?> l) {
       return list(l.toArray());
@@ -211,10 +218,38 @@ public class ScenarioRunner {
     if (v instanceof Waypoint w) {
       return list("Waypoint", w.prevControl(), w.anchor(), w.nextControl());
     }
+    if (v instanceof Event e) {
+      return list(e.getClass().getSimpleName(), e.getTimestampSeconds());
+    }
     if (v instanceof Command c) {
       return list("Command", c.getName());
     }
     return list("?", v.getClass().getSimpleName());
+  }
+
+  /**
+   * A list of events: whether it is in time order, and its events in time order, those of equal
+   * time by type. Java orders a trajectory's events of equal time by its PriorityQueue's heap,
+   * Python by a stable sort; both handle them in the same cycle.
+   */
+  @SuppressWarnings("unchecked")
+  static Object events(List<?> l) {
+    boolean ordered = true;
+    for (int i = 1; i < l.size(); i++) {
+      if (((Event) l.get(i - 1)).getTimestampSeconds() > ((Event) l.get(i)).getTimestampSeconds()) {
+        ordered = false;
+      }
+    }
+    List<JSONArray> recorded = new ArrayList<>();
+    for (Object e : l) {
+      recorded.add((JSONArray) value(e));
+    }
+    recorded.sort(
+        Comparator.comparingDouble((JSONArray r) -> (Double) r.get(1))
+            .thenComparing(r -> (String) r.get(0)));
+    JSONArray out = list("events", ordered);
+    out.add(recorded.stream().collect(java.util.stream.Collectors.toCollection(JSONArray::new)));
+    return out;
   }
 
   static Object feedforwards(DriveFeedforwards ff) {
@@ -297,6 +332,7 @@ public class ScenarioRunner {
     return trace;
   }
 
+  @SuppressWarnings("unchecked")
   private void perform(String op, JSONObject step) throws Exception {
     switch (op) {
       case "config" -> config();
@@ -305,6 +341,15 @@ public class ScenarioRunner {
       case "autoBuilder" -> autoBuilder(step);
       case "followPath" -> followPath(step);
       case "run" -> run(step);
+      case "namedCommand" -> namedCommand(step);
+      case "pathInfo" -> {
+        for (String method : PATH_GETTERS) {
+          JSONObject c = new JSONObject();
+          c.put("target", step.get("path"));
+          c.put("method", method);
+          call(c);
+        }
+      }
       case "new" -> construct(step);
       case "call" -> call(step);
       case "command" -> {
@@ -316,6 +361,26 @@ public class ScenarioRunner {
       default -> throw new IllegalArgumentException("Unknown op " + op);
     }
   }
+
+  /** The getters pathInfo records, the same as the Python runner's. */
+  private static final String[] PATH_GETTERS = {
+    "getStartingHolonomicPose",
+    "getStartingDifferentialPose",
+    "getInitialHeading",
+    "isReversed",
+    "isChoreoPath",
+    "numPoints",
+    "getGlobalConstraints",
+    "getGoalEndState",
+    "getIdealStartingState",
+    "getEventMarkers",
+    "getWaypoints",
+    "getRotationTargets",
+    "getPointTowardsZones",
+    "getConstraintZones",
+    "getAllPathPoints",
+    "getPathPoses"
+  };
 
   private static final String[] PACKAGES = {
     "auto",
@@ -584,16 +649,22 @@ public class ScenarioRunner {
   }
 
   @SuppressWarnings("unchecked")
-  private void path(JSONObject step) throws Exception {
+  private void path(JSONObject step) {
     String name = (String) step.get("name");
     PathPlannerPath path;
-    if (Boolean.TRUE.equals(step.get("choreo"))) {
-      path =
-          step.containsKey("split")
-              ? PathPlannerPath.fromChoreoTrajectory(name, ((Number) step.get("split")).intValue())
-              : PathPlannerPath.fromChoreoTrajectory(name);
-    } else {
-      path = PathPlannerPath.fromPathFile(name);
+    try {
+      if (Boolean.TRUE.equals(step.get("choreo"))) {
+        path =
+            step.containsKey("split")
+                ? PathPlannerPath.fromChoreoTrajectory(
+                    name, ((Number) step.get("split")).intValue())
+                : PathPlannerPath.fromChoreoTrajectory(name);
+      } else {
+        path = PathPlannerPath.fromPathFile(name);
+      }
+    } catch (Exception e) {
+      record("path.points", list("error"));
+      return;
     }
     objects.put((String) step.getOrDefault("as", name), path);
     JSONArray points = new JSONArray();
@@ -620,6 +691,23 @@ public class ScenarioRunner {
       states.add(trajectoryState(s));
     }
     record("trajectory.states", states);
+  }
+
+  /** Registers a named command that records when it starts and ends, and runs for seconds. */
+  private void namedCommand(JSONObject step) {
+    String name = (String) step.get("name");
+    int cycles = (int) Math.round(number(step, "seconds", 0.0) / DT);
+    int[] started = {0};
+    Command command =
+        new FunctionalCommand(
+            () -> {
+              started[0] = cycle;
+              record("start " + name, (double) cycle);
+            },
+            () -> {},
+            interrupted -> record("end " + name, list((double) cycle, interrupted)),
+            () -> cycle - started[0] >= cycles);
+    NamedCommands.registerCommand(name, command);
   }
 
   private void autoBuilder(JSONObject step) {
