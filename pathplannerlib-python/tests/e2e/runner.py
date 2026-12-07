@@ -500,7 +500,8 @@ class Runner:
 
     def op_new(self, step: dict) -> None:
         cls = CLASSES[step['class']]
-        args = [self.arg(a) for a in step.get('args', [])]
+        # pyArgs, where Python's constructor takes Java's arguments in other places
+        args = [self.arg(a) for a in step.get('pyArgs', step.get('args', []))]
         self.store_and_record(step, 'new ' + step['class'], lambda: cls(*args))
 
     def op_call(self, step: dict) -> None:

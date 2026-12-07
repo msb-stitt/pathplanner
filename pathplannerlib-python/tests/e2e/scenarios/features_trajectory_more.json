@@ -1,0 +1,187 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "path",
+      "name": "Markers"
+    },
+    {
+      "op": "trajectory",
+      "path": "Markers",
+      "as": "tm"
+    },
+    {
+      "op": "call",
+      "target": "tm",
+      "method": "getEvents"
+    },
+    {
+      "op": "path",
+      "name": "Simple",
+      "choreo": true
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerTrajectory",
+      "args": [
+        {
+          "ref": "Simple"
+        },
+        {
+          "speeds": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "rotation": 0.0
+        },
+        {
+          "ref": "config"
+        }
+      ],
+      "as": "tc"
+    },
+    {
+      "op": "call",
+      "target": "tc",
+      "method": "getStates"
+    },
+    {
+      "op": "call",
+      "target": "tc",
+      "method": "getEvents"
+    },
+    {
+      "op": "path",
+      "name": "Features"
+    },
+    {
+      "op": "trajectory",
+      "path": "Features",
+      "as": "tf"
+    },
+    {
+      "op": "call",
+      "target": "tf",
+      "method": "getStates",
+      "as": "states",
+      "record": false
+    },
+    {
+      "op": "item",
+      "list": "states",
+      "index": 3,
+      "as": "s3"
+    },
+    {
+      "op": "item",
+      "list": "states",
+      "index": 5,
+      "as": "s5"
+    },
+    {
+      "op": "call",
+      "target": "s5",
+      "method": "interpolate",
+      "args": [
+        {
+          "ref": "s3"
+        },
+        0.25
+      ]
+    },
+    {
+      "op": "call",
+      "target": "s3",
+      "method": "copyWithTime",
+      "args": [
+        0.0005
+      ],
+      "as": "s3early"
+    },
+    {
+      "op": "item",
+      "list": "states",
+      "index": 0,
+      "as": "s0"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerTrajectory",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "s0"
+            },
+            {
+              "ref": "s3early"
+            },
+            {
+              "ref": "s5"
+            }
+          ]
+        }
+      ],
+      "pyArgs": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "list": [
+            {
+              "ref": "s0"
+            },
+            {
+              "ref": "s3early"
+            },
+            {
+              "ref": "s5"
+            }
+          ]
+        }
+      ],
+      "as": "made"
+    },
+    {
+      "op": "call",
+      "target": "made",
+      "method": "getEvents"
+    },
+    {
+      "op": "call",
+      "target": "made",
+      "method": "sample",
+      "args": [
+        0.0003
+      ]
+    },
+    {
+      "op": "call",
+      "target": "made",
+      "method": "sample",
+      "args": [
+        0.2
+      ]
+    },
+    {
+      "op": "call",
+      "target": "made",
+      "method": "getTotalTimeSeconds"
+    }
+  ]
+}

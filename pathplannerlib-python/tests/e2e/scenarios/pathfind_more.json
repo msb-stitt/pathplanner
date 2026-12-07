@@ -1,0 +1,186 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/pathfind",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      1.0,
+      1.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      },
+      "flip": false
+    },
+    {
+      "op": "pathfinder"
+    },
+    {
+      "op": "new",
+      "class": "PathPoint",
+      "args": [
+        {
+          "translation": [
+            6.0,
+            3.0
+          ]
+        }
+      ],
+      "as": "p1"
+    },
+    {
+      "op": "new",
+      "class": "PathPoint",
+      "args": [
+        {
+          "translation": [
+            6.5,
+            3.0
+          ]
+        }
+      ],
+      "as": "p2"
+    },
+    {
+      "op": "new",
+      "class": "PathPoint",
+      "args": [
+        {
+          "translation": [
+            7.0,
+            3.0
+          ]
+        }
+      ],
+      "as": "p3"
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "fromPathPoints",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "p1"
+            },
+            {
+              "ref": "p2"
+            },
+            {
+              "ref": "p3"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "bare"
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "pathfindThenFollowPath",
+      "args": [
+        {
+          "ref": "bare"
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        }
+      ],
+      "as": "toBare"
+    },
+    {
+      "op": "schedule",
+      "command": "toBare"
+    },
+    {
+      "op": "run",
+      "seconds": 7.0,
+      "every": 10,
+      "settle": true
+    },
+    {
+      "op": "scheduled",
+      "command": "toBare"
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "pathfindToPose",
+      "args": [
+        {
+          "pose": [
+            7.6,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        }
+      ],
+      "as": "short"
+    },
+    {
+      "op": "schedule",
+      "command": "short"
+    },
+    {
+      "op": "run",
+      "seconds": 2.0,
+      "every": 5,
+      "settle": true
+    },
+    {
+      "op": "scheduled",
+      "command": "short"
+    }
+  ]
+}

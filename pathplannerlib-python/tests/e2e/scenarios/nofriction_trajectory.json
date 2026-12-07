@@ -1,0 +1,81 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/nofriction",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      1.0,
+      1.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "waypointsFromPoses",
+      "args": [
+        {
+          "list": [
+            {
+              "pose": [
+                1.0,
+                1.0,
+                0.0
+              ]
+            },
+            {
+              "pose": [
+                4.0,
+                1.0,
+                0.0
+              ]
+            }
+          ]
+        }
+      ],
+      "as": "w",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "ref": "w"
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "Straight"
+    },
+    {
+      "op": "trajectory",
+      "path": "Straight",
+      "rotation": 0.0,
+      "as": "ts"
+    },
+    {
+      "op": "call",
+      "target": "ts",
+      "method": "getTotalTimeSeconds"
+    }
+  ]
+}

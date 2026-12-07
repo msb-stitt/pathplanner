@@ -1,0 +1,75 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/nomass",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      1.0,
+      1.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      },
+      "flip": false
+    },
+    {
+      "op": "pathfinder"
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "pathfindToPose",
+      "args": [
+        {
+          "pose": [
+            3.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        }
+      ],
+      "as": "far"
+    },
+    {
+      "op": "schedule",
+      "command": "far"
+    },
+    {
+      "op": "run",
+      "seconds": 1.0,
+      "every": 5,
+      "settle": true
+    },
+    {
+      "op": "scheduled",
+      "command": "far"
+    }
+  ]
+}

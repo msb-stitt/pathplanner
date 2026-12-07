@@ -4,8 +4,9 @@ features and differential, written by hand to the format the libraries read to r
 features and edge cases; differential's settings.json, for a differential robot; pathfind's
 navgrid.json, pathfind_coarse's in 1 m nodes, and navgrid_broken's, which does not parse as one;
 chooser's autos folder, with an auto that does not parse, a file that is not an auto and a folder
-named as one; and a project holding only a settings.json for each drive motor type the GUI offers.
-Run it from anywhere.
+named as one; a project holding only a settings.json for each drive motor type the GUI offers; and
+nofriction's, for wheels with no friction, and nomass's, for a robot of no mass, with pathfind's
+navigation grid. Run it from anywhere.
 """
 import json
 import pathlib
@@ -102,6 +103,11 @@ PATHS = {
         rotation_targets=[{'waypointRelativePos': 0.37, 'rotationDegrees': 30.0},
                           {'waypointRelativePos': 1.93, 'rotationDegrees': -60.0}]),
     'Tiny': path([waypoint(1.0, 1.0, None, (1.002, 1.0)), waypoint(1.005, 1.0, (1.003, 1.0), None)]),
+    'Markers': path([waypoint(1.0, 1.0, None, (1.7, 1.0)), waypoint(3.0, 1.0, (2.3, 1.0), None)],
+                    markers=[{'name': 'zone', 'waypointRelativePos': 0.2,
+                              'endWaypointRelativePos': 0.6, 'command': None},
+                             {'name': 'end', 'waypointRelativePos': 1.0,
+                              'endWaypointRelativePos': None, 'command': named('shoot')}]),
     # A rotation target past the last point before the end: one taken by that point, one lost
     'EndTarget': path([waypoint(1.0, 1.0, None, (1.7, 1.0)), waypoint(3.07, 1.0, (2.37, 1.0), None)],
                       rotation_targets=[{'waypointRelativePos': 0.9686, 'rotationDegrees': 20.0}]),
@@ -220,6 +226,10 @@ def main() -> None:
     (autos / 'Broken.auto').write_text('{"version": \n')
     (autos / 'notes.txt').write_text('Not an auto.\n')
     write(autos / 'Folder.auto' / 'Inside.auto', AUTOS['Empty'])
+    write(deploy('nofriction') / 'pathplanner' / 'settings.json',
+          dict(features_settings, wheelCOF=0.0))
+    write(deploy('nomass') / 'pathplanner' / 'settings.json', dict(features_settings, robotMass=0.0))
+    write(deploy('nomass') / 'pathplanner' / 'navgrid.json', navgrid())
     write(deploy('motor_unknown') / 'pathplanner' / 'settings.json',
           dict(features_settings, driveMotorType='steam'))
 
