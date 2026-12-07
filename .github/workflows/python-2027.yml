@@ -30,6 +30,14 @@ jobs:
         run: |
           uv venv --python ${{ matrix.python }} .venv
           uv pip install --python .venv -r requirements.txt -r requirements-test.txt
+      - name: Cache Gradle's downloads
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('pathplannerlib/**/*.gradle', 'pathplannerlib/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-
       - name: ninja check
         run: |
           chmod +x pathplannerlib/gradlew
@@ -50,6 +58,14 @@ jobs:
         run: |
           uv venv --python 3.15 .venv
           uv pip install --python .venv -r requirements.txt -r requirements-test.txt
+      - name: Cache Gradle's downloads
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('pathplannerlib/**/*.gradle', 'pathplannerlib/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-
       - name: ninja mutate
         run: |
           chmod +x pathplannerlib/gradlew
