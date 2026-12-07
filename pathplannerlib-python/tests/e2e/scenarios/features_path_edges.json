@@ -109,6 +109,12 @@
       "record": true
     },
     {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "clearCache",
+      "py": "clearPathCache"
+    },
+    {
       "op": "path",
       "name": "Two.Part",
       "choreo": true
