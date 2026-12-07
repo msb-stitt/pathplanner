@@ -599,7 +599,12 @@ public class PathPlannerPath {
     for (var rotJson : (JSONArray) pathJson.get("rotationTargets")) {
       rotationTargets.add(RotationTarget.fromJson((JSONObject) rotJson));
     }
-    for (var zoneJson : (JSONArray) pathJson.get("pointTowardsZones")) {
+    // A file from before point towards zones has none, as the Python and C++ libraries read it
+    JSONArray pointTowardsZonesJson =
+        pathJson.containsKey("pointTowardsZones")
+            ? (JSONArray) pathJson.get("pointTowardsZones")
+            : new JSONArray();
+    for (var zoneJson : pointTowardsZonesJson) {
       pointTowardsZones.add(PointTowardsZone.fromJson((JSONObject) zoneJson));
     }
     for (var zoneJson : (JSONArray) pathJson.get("constraintZones")) {

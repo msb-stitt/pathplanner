@@ -1,7 +1,8 @@
 """
 Writes the end-to-end tests' projects beside itself: the paths, autos and Choreo trajectories of
 features and differential, written by hand to the format the libraries read to reach their
-features and edge cases; differential's settings.json, for a differential robot; pathfind's
+features and edge cases; features' NoPointZones.path, a path file with no pointTowardsZones, as
+files from before them were; differential's settings.json, for a differential robot; pathfind's
 navgrid.json, pathfind_coarse's in 1 m nodes, pathfind_edge's with obstacles at the field's
 edges, pathfind_ragged's with rows of different lengths, pathfind_diagonal's of walls of cells
 touching at their corners, pathfind_full's of obstacles alone, pathfind_narrow's one node wide,
@@ -131,6 +132,40 @@ PATHS = {
     'ZonedCommand': path([waypoint(1.0, 1.0, None, (1.7, 1.0)), waypoint(3.0, 1.0, (2.3, 1.0), None)],
                          markers=[{'name': 'zoned', 'waypointRelativePos': 0.2,
                                    'endWaypointRelativePos': 0.6, 'command': named('shoot')}]),
+    # Straight, so its points fall every 0.05 of its length: rotation targets at its start, 0.001
+    # past it, and on a constraint zone's and point-towards zones' edges, one zone from its start
+    'TargetEdges': path([waypoint(1.0, 1.0, None, (2.0, 1.0)), waypoint(4.0, 1.0, (3.0, 1.0), None)],
+                  rotation_targets=[{'waypointRelativePos': 0.0, 'rotationDegrees': 10.0},
+                                    {'waypointRelativePos': 0.001, 'rotationDegrees': 20.0},
+                                    {'waypointRelativePos': 0.52, 'rotationDegrees': 30.0},
+                                    {'waypointRelativePos': 0.8, 'rotationDegrees': 40.0}],
+                  zones=[{'name': 'edge', 'minWaypointRelativePos': 0.2,
+                          'maxWaypointRelativePos': 0.52,
+                          'constraints': constraints(1.0, 1.5, 200.0, 300.0)}],
+                  point_towards=[{'name': 'first', 'fieldPosition': {'x': 2.0, 'y': 3.0},
+                                  'minWaypointRelativePos': 0.0, 'maxWaypointRelativePos': 0.1,
+                                  'rotationOffset': 0.0},
+                                 {'name': 'edges', 'fieldPosition': {'x': 3.0, 'y': 3.0},
+                                  'minWaypointRelativePos': 0.52, 'maxWaypointRelativePos': 0.8,
+                                  'rotationOffset': 30.0}]),
+    # A sharp corner inside a constraint zone and a point-towards zone
+    'Corner': path([waypoint(1.0, 1.0, None, (2.0, 1.0)), waypoint(3.0, 1.0, (2.9, 1.0), (3.0, 1.1)),
+                    waypoint(3.0, 3.0, (3.0, 2.0), None)],
+                   zones=[{'name': 'corner', 'minWaypointRelativePos': 0.5,
+                           'maxWaypointRelativePos': 1.5,
+                           'constraints': constraints(1.0, 1.5, 200.0, 300.0)}],
+                   point_towards=[{'name': 'corner', 'fieldPosition': {'x': 5.0, 'y': 0.0},
+                                   'minWaypointRelativePos': 0.5, 'maxWaypointRelativePos': 1.5,
+                                   'rotationOffset': 0.0}]),
+    # Tiny, its only points its ends, inside a constraint zone
+    'TinyZone': path([waypoint(1.0, 1.0, None, (1.002, 1.0)), waypoint(1.005, 1.0, (1.003, 1.0), None)],
+                     zones=[{'name': 'all', 'minWaypointRelativePos': 0.0,
+                             'maxWaypointRelativePos': 1.0,
+                             'constraints': constraints(1.0, 1.5, 200.0, 300.0)}]),
+    # A marker whose command follows a path, which has no Choreo trajectory of its name
+    'PathMarker': path([waypoint(1.0, 1.0, None, (1.7, 1.0)), waypoint(3.0, 1.0, (2.3, 1.0), None)],
+                       markers=[{'name': 'follow', 'waypointRelativePos': 0.5,
+                                 'endWaypointRelativePos': None, 'command': follow('Short')}]),
     'DriveEvent': path(
         [waypoint(2.0, 2.0, None, (3.0, 2.0)), waypoint(5.0, 3.0, (4.0, 3.0), None)],
         markers=[{'name': 'drive', 'waypointRelativePos': 0.5, 'endWaypointRelativePos': None,
@@ -207,6 +242,22 @@ def edges():
                        event('next', 0.3, 0.0, None), event('path', 0.5, 0.0, follow('Simple'))]}
 
 
+def two_wheels():
+    """choreo's trajectory with two wheels' forces, each with a y part."""
+    traj = choreo(1, [], [])
+    for i, sample_ in enumerate(traj['trajectory']['samples']):
+        sample_['fx'], sample_['fy'] = [10.0, 12.0], [1.0 + 0.1 * i, -2.0]
+    return traj
+
+
+def no_forces():
+    """choreo's trajectory with no module forces."""
+    traj = choreo(1, [], [])
+    for sample_ in traj['trajectory']['samples']:
+        sample_['fx'], sample_['fy'] = [], []
+    return traj
+
+
 CHOREO = {
     'Simple': choreo(1, [0, 4], [event('mark', 0.2, 0.05, named('shoot')),
                                  event('late', 0.6, 0.0, None)]),
@@ -217,6 +268,12 @@ CHOREO = {
     'NoVersion': {k: v for k, v in choreo(0, [], []).items() if k != 'version'},
     'NoEvents': {k: v for k, v in choreo(1, [], []).items() if k != 'events'},
     'Edges': edges(),
+    # Names with a dot that is not a split's and of digits alone
+    'Two.Part': choreo(1, [0, 4], []),
+    '42': choreo(1, [], []),
+    # A differential trajectory's two wheels, and one with no module forces
+    'Wheels': two_wheels(),
+    'NoForces': no_forces(),
 }
 
 
@@ -292,6 +349,9 @@ def main() -> None:
                                       ('choreo', CHOREO, '.traj')):
             for name, content in files.items():
                 write(deploy(project) / folder / (name + suffix), content)
+    # A path file with no pointTowardsZones, as files before them
+    old = {k: v for k, v in PATHS['Short'].items() if k != 'pointTowardsZones'}
+    write(deploy('features') / 'pathplanner' / 'paths' / 'NoPointZones.path', old)
     write(deploy('differential') / 'pathplanner' / 'settings.json',
           dict(features_settings, holonomicMode=False, driveMotorType='NEO', robotMass=50.0,
                robotMOI=4.0, maxDriveSpeed=4.0, driveGearing=8.45, driveWheelRadius=0.0762))

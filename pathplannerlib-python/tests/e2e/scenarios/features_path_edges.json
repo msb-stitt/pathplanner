@@ -1,0 +1,410 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      1.0,
+      2.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "namedCommand",
+      "name": "shoot"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "op": "path",
+      "name": "TargetEdges"
+    },
+    {
+      "op": "pathInfo",
+      "path": "TargetEdges"
+    },
+    {
+      "op": "trajectory",
+      "path": "TargetEdges",
+      "full": true
+    },
+    {
+      "op": "path",
+      "name": "Corner"
+    },
+    {
+      "op": "pathInfo",
+      "path": "Corner"
+    },
+    {
+      "op": "trajectory",
+      "path": "Corner",
+      "full": true
+    },
+    {
+      "op": "path",
+      "name": "TinyZone"
+    },
+    {
+      "op": "pathInfo",
+      "path": "TinyZone"
+    },
+    {
+      "op": "trajectory",
+      "path": "TinyZone",
+      "full": true
+    },
+    {
+      "op": "path",
+      "name": "NoPointZones"
+    },
+    {
+      "op": "pathInfo",
+      "path": "NoPointZones"
+    },
+    {
+      "op": "trajectory",
+      "path": "NoPointZones",
+      "full": true
+    },
+    {
+      "op": "path",
+      "name": "Reversed"
+    },
+    {
+      "op": "pathInfo",
+      "path": "Reversed"
+    },
+    {
+      "op": "trajectory",
+      "path": "Reversed",
+      "full": true
+    },
+    {
+      "op": "path",
+      "name": "Two.Part",
+      "choreo": true
+    },
+    {
+      "op": "field",
+      "target": "Two.Part",
+      "name": "name",
+      "record": true
+    },
+    {
+      "op": "path",
+      "name": "Two.Part.1",
+      "choreo": true
+    },
+    {
+      "op": "field",
+      "target": "Two.Part.1",
+      "name": "name",
+      "record": true
+    },
+    {
+      "op": "path",
+      "name": "42",
+      "choreo": true
+    },
+    {
+      "op": "field",
+      "target": "42",
+      "name": "name",
+      "record": true
+    },
+    {
+      "op": "path",
+      "name": "Wheels",
+      "choreo": true
+    },
+    {
+      "op": "call",
+      "target": "Wheels",
+      "method": "mirrorPath",
+      "as": "Wheels m"
+    },
+    {
+      "op": "call",
+      "target": "Wheels m",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ],
+      "as": "Wheels t"
+    },
+    {
+      "op": "call",
+      "target": "Wheels t",
+      "method": "getStates"
+    },
+    {
+      "op": "path",
+      "name": "NoForces",
+      "choreo": true
+    },
+    {
+      "op": "call",
+      "target": "NoForces",
+      "method": "mirrorPath",
+      "as": "NoForces m"
+    },
+    {
+      "op": "call",
+      "target": "NoForces m",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ],
+      "as": "NoForces t"
+    },
+    {
+      "op": "call",
+      "target": "NoForces t",
+      "method": "getStates"
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "waypointsFromPoses",
+      "args": [
+        {
+          "list": [
+            {
+              "pose": [
+                2.0,
+                2.0,
+                0.0
+              ]
+            }
+          ]
+        }
+      ],
+      "message": true
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "waypointsFromPoses",
+      "args": [
+        {
+          "list": [
+            {
+              "pose": [
+                2.0,
+                2.0,
+                0.0
+              ]
+            },
+            {
+              "pose": [
+                5.0,
+                3.0,
+                0.0
+              ]
+            }
+          ]
+        }
+      ],
+      "as": "w",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "ref": "w"
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "built",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "built",
+      "method": "flipPath",
+      "as": "built f",
+      "record": false
+    },
+    {
+      "op": "field",
+      "target": "built f",
+      "name": "name",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "built f",
+      "name": "preventFlipping",
+      "record": true
+    },
+    {
+      "op": "call",
+      "target": "built f",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ]
+    },
+    {
+      "op": "item",
+      "list": "w",
+      "index": 0,
+      "as": "w0"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerPath",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "w0"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        null,
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "message": true
+    },
+    {
+      "op": "new",
+      "class": "PathPoint",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "as": "only",
+      "record": false
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "fromPathPoints",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "only"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.5,
+            45.0
+          ]
+        }
+      ],
+      "as": "onePoint"
+    },
+    {
+      "op": "call",
+      "target": "onePoint",
+      "method": "getAllPathPoints"
+    },
+    {
+      "op": "path",
+      "name": "PathMarker"
+    },
+    {
+      "op": "call",
+      "target": "PathMarker",
+      "method": "getEventMarkers",
+      "as": "markers",
+      "record": false
+    },
+    {
+      "op": "item",
+      "list": "markers",
+      "index": 0,
+      "as": "marker"
+    },
+    {
+      "op": "field",
+      "target": "marker",
+      "name": "command",
+      "as": "markerCommand"
+    },
+    {
+      "op": "schedule",
+      "command": "markerCommand"
+    },
+    {
+      "op": "run",
+      "seconds": 1.5,
+      "every": 5
+    }
+  ]
+}

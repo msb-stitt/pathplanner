@@ -33,3 +33,45 @@ pathplannerlib.auto.xǁPathPlannerAutoǁ__init____mutmut_47: the auto file opene
 pathplannerlib.auto.xǁPathPlannerAutoǁgetPathGroupFromAutoFile__mutmut_20: the auto file opened with open's default mode, which is 'r'
 pathplannerlib.util.x_decimal_range__mutmut_2: <= for < in the loop's test; where start equals stop, isclose holds and ends the loop either way
 pathplannerlib.util.xǁFlippingUtilǁflipFieldRotation__mutmut_4: the rotation turned by +pi for -pi, the same rotation; the two differ by 3.3e-16 at most in cosine or sine, from -360 to 360 degrees in 0.1 degree steps
+pathplannerlib.pathfinders.xǁGridPositionǁ__hash____mutmut_1: x * 1000 - y for the hash, which places a position in a set or map but does not decide whether it is there; the planner iterates only lists and maps, which keep insertion order
+pathplannerlib.pathfinders.xǁGridPositionǁ__hash____mutmut_3: x * 1001 + y for the hash, which places a position in a set or map but does not decide whether it is there; the planner iterates only lists and maps, which keep insertion order
+pathplannerlib.pathfinders.xǁGridPositionǁcompareTo__mutmut_8: <= for < where the two y values already differ
+pathplannerlib.pathfinders.xǁGridPositionǁcompareTo__mutmut_14: <= for < where the two x values already differ
+pathplannerlib.pathfinders.xǁLocalADStarǁ__init____mutmut_61: open with no mode, whose default is 'r'
+pathplannerlib.pathfinders.xǁLocalADStarǁsetDynamicObstacles__mutmut_48: None for False, read only as true or false
+pathplannerlib.pathfinders.xǁLocalADStarǁ_runThread__mutmut_18: < for <=: at eps 1.5 the major request is kept for one more pass, which, with eps then 1.0, does nothing
+pathplannerlib.pathfinders.xǁLocalADStarǁ_doWork__mutmut_31: >= for >: no major pass starts at eps 1.0, since the request ends on the pass that brings eps to 1.0, as Unreachable branches in the testing plan says
+pathplannerlib.pathfinders.xǁLocalADStarǁ_extractPath__mutmut_15: float('INF'), the same infinity as float('inf')
+pathplannerlib.pathfinders.xǁLocalADStarǁ_reset__mutmut_10: float('INF'), the same infinity as float('inf')
+pathplannerlib.pathfinders.xǁLocalADStarǁ_reset__mutmut_18: float('INF'), the same infinity as float('inf')
+pathplannerlib.pathfinders.xǁLocalADStarǁ_computeOrImprovePath__mutmut_41: float('INF'), the same infinity as float('inf')
+pathplannerlib.pathfinders.xǁLocalADStarǁ_updateState__mutmut_5: float('INF'), the same infinity as float('inf')
+pathplannerlib.pathfinders.xǁLocalADStarǁ_cost__mutmut_9: float('INF'), the same infinity as float('inf')
+pathplannerlib.pathfinders.xǁLocalADStarǁ_createWaypoints__mutmut_25: path[+1] for the last cell, whose position the real goal replaces two lines on; a path has two cells at least
+pathplannerlib.pathfinders.xǁLocalADStarǁ_createWaypoints__mutmut_26: path[-2] for the last cell, whose position the real goal replaces two lines on; a path has two cells at least
+pathplannerlib.pathfinders.xǁLocalADStarǁ_walkable__mutmut_21: >= for > in x's step, which is taken only where the cells differ in x
+pathplannerlib.pathfinders.xǁLocalADStarǁ_walkable__mutmut_28: >= for > in y's step, which is taken only where the cells differ in y
+pathplannerlib.pathfinders.xǁLocalADStarǁ_computeOrImprovePath__mutmut_4: return for break, the loop being the function's last statement
+pathplannerlib.pathfinders.xǁLocalADStarǁ_computeOrImprovePath__mutmut_21: return for break, the loop being the function's last statement
+pathplannerlib.pathfinders.xǁLocalADStarǁ_updateState__mutmut_31: None for an inconsistent state's value in _incons, which the major pass replaces with its key before reading
+pathplannerlib.pathfinders.xǁLocalADStarǁ_updateState__mutmut_32: (1.0, 0.0) for an inconsistent state's value in _incons, which the major pass replaces with its key before reading
+pathplannerlib.pathfinders.xǁLocalADStarǁ_updateState__mutmut_33: (0.0, 1.0) for an inconsistent state's value in _incons, which the major pass replaces with its key before reading
+pathplannerlib.pathfinders.xǁLocalADStarǁ_isCollision__mutmut_5: or for and: a straight step's two corner cells are its own two cells, which the test above has found free, and a step to the same cell enters neither
+pathplannerlib.pathfinders.xǁLocalADStarǁ_comparePair__mutmut_7: 1 for 0, where each caller tests only < 0 or >= 0
+pathplannerlib.pathfinders.xǁLocalADStarǁ_comparePair__mutmut_11: -2 for -1, where each caller tests only < 0 or >= 0
+pathplannerlib.pathfinders.xǁLocalADStarǁ_comparePair__mutmut_15: 2 for 1, where each caller tests only < 0 or >= 0
+pathplannerlib.pathfinders.xǁLocalADStarǁ_comparePair__mutmut_19: -2 for -1, where each caller tests only < 0 or >= 0
+pathplannerlib.pathfinders.xǁLocalADStarǁ_comparePair__mutmut_23: 2 for 1, where each caller tests only < 0 or >= 0
+pathplannerlib.pathfinders.xǁLocalADStarǁ_comparePair__mutmut_13: <= for < where the second values already differ
+pathplannerlib.pathfinders.xǁLocalADStarǁ_comparePair__mutmut_21: <= for < where the first values already differ
+pathplannerlib.pathfinders.xǁLocalADStarǁ_computeOrImprovePath__mutmut_19: >= 1 for >= 0, which, as _comparePair gives -1, 0 or 1, is mutant 18's > 0: the search goes on through states whose key equals the start's; a probe of 1500 requests on each hand-written grid, from near starts, step-by-step replans and nearby obstacles, found no change in any path; not shown equivalent by reading
+pathplannerlib.pathfinders.xǁLocalADStarǁ_computeOrImprovePath__mutmut_18: > for >=: the search goes on through states whose key equals the start's; a probe of 1500 requests on each hand-written grid, from near starts, step-by-step replans and nearby obstacles, found no change in any path; not shown equivalent by reading
+pathplannerlib.pathfinders.xǁLocalADStarǁ_computeOrImprovePath__mutmut_23: >= for >: a consistent state taken from the inconsistent list is closed at its value rather than reopened; a probe of 1500 requests on each hand-written grid, from near starts, step-by-step replans and nearby obstacles, found no change in any path; not shown equivalent by reading
+pathplannerlib.pathfinders.xǁLocalADStarǁ_computeOrImprovePath__mutmut_32: no goal handed to a neighbour's update, so the goal's value is computed from its neighbours when it is one; a probe of 1500 requests on each hand-written grid, from near starts, step-by-step replans and nearby obstacles, found no change in any path; not shown equivalent by reading
+pathplannerlib.pathfinders.xǁLocalADStarǁ_computeOrImprovePath__mutmut_56: no goal handed to a state's own update, so the goal's value is computed from its neighbours; a probe of 1500 requests on each hand-written grid, from near starts, step-by-step replans and nearby obstacles, found no change in any path; not shown equivalent by reading
+pathplannerlib.pathfinders.xǁLocalADStarǁ_doWork__mutmut_6: no goal handed to the minor pass's search, so the goal's value is computed from its neighbours; a probe of 1500 requests on each hand-written grid, from near starts, step-by-step replans and nearby obstacles, found no change in any path; not shown equivalent by reading
+pathplannerlib.pathfinders.xǁLocalADStarǁ_doWork__mutmut_43: no goal handed to the major pass's search, so the goal's value is computed from its neighbours; a probe of 1500 requests on each hand-written grid, from near starts, step-by-step replans and nearby obstacles, found no change in any path; not shown equivalent by reading
+pathplannerlib.pathfinders.xǁLocalADStarǁ_doWork__mutmut_35: eps lowered by 1.5 rather than 0.5: one major pass at eps 1.0 rather than two, at 2.0 and 1.5; a probe of 1500 requests on each hand-written grid, from near starts, step-by-step replans and nearby obstacles, found no change in any path; not shown equivalent by reading
+pathplannerlib.pathfinders.xǁLocalADStarǁ_key__mutmut_1: >= for >: a consistent state is keyed by its inflated heuristic, which only the major pass's re-keying of the inconsistent list reaches; a probe of 1500 requests on each hand-written grid, from near starts, step-by-step replans and nearby obstacles, found no change in any path; not shown equivalent by reading
+pathplannerlib.pathfinders.xǁLocalADStarǁ_key__mutmut_8: g - h for g + h in an underconsistent state's key, which orders the search only; a probe of 1500 requests on each hand-written grid, from near starts, step-by-step replans and nearby obstacles, found no change in any path; not shown equivalent by reading
+pathplannerlib.pathfinders.xǁLocalADStarǁ_walkable__mutmut_40: n > 1 for n > 0, leaving the line's last cell unchecked; it is a cell of the path, which _extractPath takes from free cells but for the goal it falls back to; a probe of 1500 requests on each hand-written grid, from near starts, step-by-step replans and nearby obstacles, found no change in any path; not shown equivalent by reading

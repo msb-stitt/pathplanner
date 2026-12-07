@@ -456,9 +456,12 @@ def _generateStates(states: List[PathPlannerTrajectoryState], path: PathPlannerP
         # Holonomic rotation is interpolated. We use the distance along the path
         # to calculate how much to interpolate since the distribution of path points
         # is not the same along the whole segment
-        t = (path.getPoint(i).distanceAlongPath - path.getPoint(prevRotationTargetIdx).distanceAlongPath) / (
-                path.getPoint(nextRotationTargetIdx).distanceAlongPath - path.getPoint(
-            prevRotationTargetIdx).distanceAlongPath)
+        along = path.getPoint(i).distanceAlongPath - path.getPoint(prevRotationTargetIdx).distanceAlongPath
+        between = (path.getPoint(nextRotationTargetIdx).distanceAlongPath
+                   - path.getPoint(prevRotationTargetIdx).distanceAlongPath)
+        # As Java's division: a rotation target on the first point leaves no distance between
+        # targets there, and 0 over 0 is not a number
+        t = along / between if between != 0 else (math.nan if along == 0 else math.copysign(math.inf, along))
         holonomicRot = _cosineInterpolate(prevRotationTargetRot, nextRotationTargetRot, t)
 
         robotPose = Pose2d(p.position, holonomicRot)

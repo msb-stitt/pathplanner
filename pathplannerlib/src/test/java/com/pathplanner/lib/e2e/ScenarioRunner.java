@@ -944,6 +944,9 @@ public class ScenarioRunner {
 
   private void call(JSONObject step) throws Exception {
     Object target = step.containsKey("target") ? objects.get(step.get("target")) : null;
+    if (step.containsKey("target") && target == null) {
+      throw new IllegalStateException("No object named " + step.get("target"));
+    }
     Class<?> c = target != null ? target.getClass() : classFor((String) step.get("class"));
     String name = (String) step.getOrDefault("java", step.get("method"));
     JSONArray json = (JSONArray) step.getOrDefault("args", new JSONArray());
