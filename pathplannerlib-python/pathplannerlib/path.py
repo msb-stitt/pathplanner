@@ -1085,7 +1085,7 @@ class PathPlannerPath:
                                pointTowardsZones, constraintZones, eventMarkers, isReversed)
 
     @staticmethod
-    def _pointFromJson(point_json: dict) -> Translation2d:
+    def _pointFromJson(point_json: dict) -> Translation2d:  # pragma: no cover - nothing calls it, and Java has none
         x = float(point_json['x'])
         y = float(point_json['y'])
 

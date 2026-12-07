@@ -476,6 +476,12 @@
       "path": "MadeMirrored"
     },
     {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "clearCache",
+      "py": "clearPathCache"
+    },
+    {
       "op": "path",
       "name": "Simple",
       "choreo": true,

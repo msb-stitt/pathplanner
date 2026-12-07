@@ -102,6 +102,11 @@ PATHS = {
         rotation_targets=[{'waypointRelativePos': 0.37, 'rotationDegrees': 30.0},
                           {'waypointRelativePos': 1.93, 'rotationDegrees': -60.0}]),
     'Tiny': path([waypoint(1.0, 1.0, None, (1.002, 1.0)), waypoint(1.005, 1.0, (1.003, 1.0), None)]),
+    # A rotation target past the last point before the end: one taken by that point, one lost
+    'EndTarget': path([waypoint(1.0, 1.0, None, (1.7, 1.0)), waypoint(3.07, 1.0, (2.37, 1.0), None)],
+                      rotation_targets=[{'waypointRelativePos': 0.9686, 'rotationDegrees': 20.0}]),
+    'LostTarget': path([waypoint(1.0, 1.0, None, (1.7, 1.0)), waypoint(3.03, 1.0, (2.33, 1.0), None)],
+                       rotation_targets=[{'waypointRelativePos': 0.9866, 'rotationDegrees': 20.0}]),
     'NoIdeal': path([waypoint(2.0, 2.0, None, (3.0, 2.0)), waypoint(5.0, 3.0, (4.0, 3.0), None)],
                     ideal='none'),
     'DriveEvent': path(

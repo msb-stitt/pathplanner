@@ -29,6 +29,22 @@
       "path": "Tiny"
     },
     {
+      "op": "path",
+      "name": "EndTarget"
+    },
+    {
+      "op": "pathInfo",
+      "path": "EndTarget"
+    },
+    {
+      "op": "path",
+      "name": "LostTarget"
+    },
+    {
+      "op": "pathInfo",
+      "path": "LostTarget"
+    },
+    {
       "op": "new",
       "class": "PathPoint",
       "args": [
