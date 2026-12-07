@@ -5,7 +5,8 @@ ScenarioRunner does in the Java library.
 A scenario is a JSON file in scenarios/: the project whose src/main/deploy holds the files the
 library reads, the robot, and the steps. Each step is an operation the runner performs; what it
 records goes into the trace as [label, value] records, a value being a number, a string, a
-boolean, null or a list of them. The Java runner performs the same operations and writes its
+boolean, null or a list of them. With "reports" true, the library's error, warning and usage
+reports are recorded too. The Java runner performs the same operations and writes its
 trace to traces/; this test compares the two.
 """
 import enum
@@ -211,6 +212,10 @@ def reset_library() -> None:
     FlippingUtil.symmetryType = FieldSymmetry.kRotational
     FlippingUtil.fieldSizeX = 16.54
     FlippingUtil.fieldSizeY = 8.07
+    # The instance counts the usage reports carry, which each scenario starts from 0
+    import pathplannerlib.commands
+    for cls in (PathPlannerPath, PathPlannerAuto, pathplannerlib.commands.PathfindingCommand):
+        cls._instances = 0
 
 
 def _classes() -> dict:
@@ -312,6 +317,8 @@ class Runner:
             monkeypatch.setattr(module, 'get_deploy_directory', lambda: str(self.deploy))
         monkeypatch.setattr(pathplannerlib.config, 'DCMotor', JavaMotors(self.motors))
         monkeypatch.setattr(pathplannerlib.pathfinders, 'time', SLEEPS)
+        if self.scenario.get('reports') is True:
+            self.report_on(monkeypatch)
         reset_library()
         sim.pause_timing()
         sim.DriverStationSim.set_enabled(True)
@@ -326,6 +333,33 @@ class Runner:
             sim.DriverStationSim.notify_new_data()
             sim.resume_timing()
         return self.trace
+
+    def report_on(self, monkeypatch) -> None:
+        """
+        Records the error, warning and usage reports made on this thread, as the Java runner does:
+        a message with the deploy directory written as <deploy>, and a usage report as the resource
+        and data WPILib's UsageReporting passes on.
+        """
+        import pathplannerlib.commands
+        thread = threading.get_ident()
+
+        def reporter(kind):
+            def report(message, printTrace=False):
+                if threading.get_ident() == thread:
+                    message = message.replace(str(self.deploy), '<deploy>')
+                    self.record('report.' + kind, [message, printTrace])
+            return report
+
+        def usage(resource, *rest):
+            if threading.get_ident() == thread:
+                count, data = rest if len(rest) == 2 else (None, rest[0])
+                self.record('report.usage', [resource if count is None else f'{resource}[{count}]',
+                                             data])
+
+        monkeypatch.setattr(pathplannerlib.auto, 'report_error', reporter('error'))
+        monkeypatch.setattr(pathplannerlib.auto, 'report_warning', reporter('warning'))
+        for module in (pathplannerlib.auto, pathplannerlib.commands, pathplannerlib.path):
+            monkeypatch.setattr(module, 'report_usage', usage)
 
     # The operations, each named as the scenario's "op".
 
@@ -634,8 +668,12 @@ class Runner:
         self.objects[step['as']] = self.objects[step['list']][step['index']]
 
     def op_field(self, step: dict) -> None:
-        """Stores a field of a stored object."""
-        self.objects[step['as']] = getattr(self.objects[step['target']], step['name'])
+        """Stores a field of a stored object, and records it if the step asks."""
+        v = getattr(self.objects[step['target']], step['name'])
+        if 'as' in step:
+            self.objects[step['as']] = v
+        if step.get('record') is True:
+            self.record('field ' + step['name'], v)
 
     def op_setField(self, step: dict) -> None:
         """Sets one of the library's static fields, such as FlippingUtil's symmetry."""

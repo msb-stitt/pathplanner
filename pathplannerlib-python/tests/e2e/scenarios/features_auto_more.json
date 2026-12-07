@@ -8,6 +8,7 @@
       0.5
     ]
   },
+  "reports": true,
   "steps": [
     {
       "op": "config"

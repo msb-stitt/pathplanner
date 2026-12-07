@@ -5,6 +5,8 @@ import static org.wpilib.units.Units.RotationsPerSecond;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 import com.pathplanner.lib.commands.FollowPathCommand;
+import com.pathplanner.lib.commands.PathPlannerAuto;
+import com.pathplanner.lib.commands.PathfindingCommand;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
@@ -52,12 +54,16 @@ import java.util.Map;
 import java.util.Optional;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+import org.mockito.invocation.InvocationOnMock;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
 import org.wpilib.command2.FunctionalCommand;
 import org.wpilib.command2.InstantCommand;
 import org.wpilib.command2.Subsystem;
 import org.wpilib.command2.button.Trigger;
+import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.math.geometry.Pose2d;
@@ -73,6 +79,7 @@ import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.simulation.SimHooks;
 import org.wpilib.tunable.Selectable;
 import org.wpilib.util.Pair;
+import org.wpilib.util.UsageReporting;
 
 /**
  * Runs a scenario in the Java library and returns its trace, the same as the Python tests' runner
@@ -81,7 +88,8 @@ import org.wpilib.util.Pair;
  * <p>A scenario is a JSON file: the project whose src/main/deploy holds the files the library
  * reads, the robot, and the steps. Each step is an operation the runner performs; what it records
  * goes into the trace as [label, value] records, a value being a number, a string, a boolean, null
- * or a list of them.
+ * or a list of them. With "reports" true, the library's error, warning and usage reports are
+ * recorded too.
  */
 public class ScenarioRunner {
   static final double DT = 0.02;
@@ -324,6 +332,13 @@ public class ScenarioRunner {
       FlippingUtil.symmetryType = FlippingUtil.FieldSymmetry.kRotational;
       FlippingUtil.fieldSizeX = 16.54;
       FlippingUtil.fieldSizeY = 8.07;
+      // The instance counts the usage reports carry, which each scenario starts from 0
+      for (Class<?> c :
+          List.of(PathPlannerPath.class, PathPlannerAuto.class, PathfindingCommand.class)) {
+        java.lang.reflect.Field instances = c.getDeclaredField("instances");
+        instances.setAccessible(true);
+        instances.set(null, 0);
+      }
     } catch (ReflectiveOperationException e) {
       throw new IllegalStateException(e);
     }
@@ -361,12 +376,29 @@ public class ScenarioRunner {
     DriverStationSim.setEnabled(true);
     DriverStationSim.setRobotMode(RobotMode.AUTONOMOUS);
     DriverStationSim.notifyNewData();
+    // With "reports", the error and warning reports made on this thread are recorded, and the
+    // library's usage reports
+    MockedStatic<DriverStationErrors> errors = null;
+    if (Boolean.TRUE.equals(scenario.get("reports"))) {
+      Thread thread = Thread.currentThread();
+      UsageReporting.setReportUsageImpl(
+          (resource, data) -> {
+            if (Thread.currentThread() == thread && resource.startsWith("PathPlanner/")) {
+              record("report.usage", List.of(resource, data));
+            }
+          });
+      errors = Mockito.mockStatic(DriverStationErrors.class, this::reported);
+    }
     try {
       for (Object s : (JSONArray) scenario.get("steps")) {
         JSONObject step = (JSONObject) s;
         perform((String) step.get("op"), step);
       }
     } finally {
+      if (errors != null) {
+        errors.close();
+        UsageReporting.setReportUsageImpl(null);
+      }
       resetLibrary();
       DriverStationSim.setEnabled(false);
       DriverStationSim.notifyNewData();
@@ -374,6 +406,21 @@ public class ScenarioRunner {
       System.setProperty("user.dir", userDir);
     }
     return trace;
+  }
+
+  /**
+   * Records an error or warning report: its message, with the deploy directory written as {@code
+   * <deploy>}, and whether a stack trace goes with it.
+   */
+  private Object reported(InvocationOnMock invocation) {
+    String kind = invocation.getMethod().getName().replace("report", "").toLowerCase();
+    Object message =
+        ((String) invocation.getArgument(0))
+            .replace(new File(project, "src/main/deploy").getPath(), "<deploy>");
+    Object second = invocation.getArgument(1);
+    Object trace = second instanceof Boolean b ? b : second != null;
+    record("report." + kind, List.of(message, trace));
+    return null;
   }
 
   @SuppressWarnings("unchecked")
@@ -428,9 +475,13 @@ public class ScenarioRunner {
                   .get(((Number) step.get("index")).intValue()));
       case "field" -> {
         Object target = objects.get(step.get("target"));
-        objects.put(
-            (String) step.get("as"),
-            target.getClass().getField((String) step.get("name")).get(target));
+        Object v = target.getClass().getField((String) step.get("name")).get(target);
+        if (step.containsKey("as")) {
+          objects.put((String) step.get("as"), v);
+        }
+        if (Boolean.TRUE.equals(step.get("record"))) {
+          record("field " + step.get("name"), v);
+        }
       }
       case "setField" -> {
         java.lang.reflect.Field f =

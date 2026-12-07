@@ -1,0 +1,95 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/differential",
+  "robot": {
+    "drive": "differential"
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "namedCommand",
+      "name": "shoot"
+    },
+    {
+      "op": "path",
+      "name": "Features",
+      "as": "Features"
+    },
+    {
+      "op": "call",
+      "target": "Features",
+      "method": "mirrorPath",
+      "as": "Features bare"
+    },
+    {
+      "op": "field",
+      "target": "Features bare",
+      "name": "name",
+      "record": true
+    },
+    {
+      "op": "field",
+      "target": "Features bare",
+      "name": "preventFlipping",
+      "record": true
+    },
+    {
+      "op": "call",
+      "target": "Features bare",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ],
+      "as": "Features bare t"
+    },
+    {
+      "op": "call",
+      "target": "Features bare t",
+      "method": "getStates"
+    },
+    {
+      "op": "call",
+      "target": "Features",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "Features",
+      "method": "mirrorPath",
+      "as": "Features m"
+    },
+    {
+      "op": "pathInfo",
+      "path": "Features m"
+    },
+    {
+      "op": "call",
+      "target": "Features m",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ],
+      "as": "Features m t"
+    },
+    {
+      "op": "call",
+      "target": "Features m t",
+      "method": "getStates"
+    },
+    {
+      "op": "call",
+      "target": "Features m t",
+      "method": "getEvents"
+    }
+  ]
+}

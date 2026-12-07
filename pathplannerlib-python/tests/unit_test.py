@@ -9,6 +9,7 @@ import time
 import pytest
 from wpimath import ChassisVelocities, DCMotor, Pose2d, Rotation2d, Translation2d
 
+import pathplannerlib.auto
 import pathplannerlib.path
 import pathplannerlib.pathfinders
 from pathplannerlib.commands import PathfindingCommand, PathfindThenFollowPath
@@ -71,6 +72,20 @@ def test_pathfind_then_follow_joins_a_path_of_one_point_with_no_command():
     group = PathfindThenFollowPath(one, *command_arguments())
     join = group._commands[1]._supplier()
     assert join.get_name() == 'InstantCommand'
+
+
+def test_auto_that_fails_to_read_reports_it(monkeypatch):
+    """A file that opens and then fails to read, which no scenario's file does, as Java reports it."""
+    def fails(*args, **kwargs):
+        raise OSError(5, 'Input/output error')
+
+    reports = []
+    monkeypatch.setattr(pathplannerlib.auto.AutoBuilder, 'isConfigured', lambda: True)
+    monkeypatch.setattr(pathplannerlib.auto, 'open', fails, raising=False)
+    monkeypatch.setattr(pathplannerlib.auto, 'report_error', lambda *a: reports.append(a))
+    auto = pathplannerlib.auto.PathPlannerAuto('Broken')
+    assert reports == [('Failed to read file required by auto: Broken', True)]
+    assert auto.get_name() == 'Broken'
 
 
 def test_holonomic_controller_positional_error_is_the_last_translation_error():

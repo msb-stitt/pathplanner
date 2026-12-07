@@ -258,7 +258,7 @@ class PathfindingCommand(Command):
             self._goalEndState = GoalEndState(goal_end_vel, target_pose.rotation())
 
         PathfindingCommand._instances += 1
-        report_usage("PathPlanner/PathfindingCommand", PathfindingCommand._instances, "")
+        report_usage("PathPlanner/PathFindingCommand", PathfindingCommand._instances, "")
 
     def initialize(self):
         self._currentTrajectory = None

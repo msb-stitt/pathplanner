@@ -67,6 +67,8 @@ dependencies {
     // WPILib's tunables read JSON through avaje, which GradleRIO 2027.0.0-alpha-7 adds to a robot
     // project at 3.14; the auto chooser's Selectable needs it
     testRuntimeOnly "io.avaje:avaje-jsonb:3.14"
+    // The scenario runner records the library's error reports through a static mock
+    testImplementation 'org.mockito:mockito-core:5.25.0'
 }
 
 // Set up exports properly
@@ -253,6 +255,8 @@ test {
     inputs.dir('../pathplannerlib-python/tests/e2e/traces')
     inputs.property('parityWrite', System.getenv('PARITY_WRITE') ?: '')
     useJUnitPlatform()
+    // Mockito's static mock loads its agent into the running test JVM
+    jvmArgs '-XX:+EnableDynamicAgentLoading'
     systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
     testLogging {
         events "failed"

@@ -217,8 +217,9 @@ class PathPlannerAuto(Command):
                                                + "' Expected: '2025.X'")
 
                 self._initFromJson(auto_json, mirror)
-        except FileNotFoundError as e:
-            report_error(str(e), True)
+        except (FileNotFoundError, IsADirectoryError, PermissionError) as e:
+            # A file that cannot be opened, as Java's FileNotFoundException reports it
+            report_error(filePath + ' (' + e.strerror + ')', True)
             self._autoCommand = cmd.none()
         except json.JSONDecodeError:
             report_error('Failed to parse JSON in file required by auto: ' + auto_name, True)
@@ -617,7 +618,7 @@ class AutoBuilder:
         :param drive_subsystem: the subsystem for the robot's drive
         """
         if AutoBuilder._configured:
-            report_error('AutoBuilder has already been configured. This is likely in error.', True)
+            report_error('Auto builder has already been configured. This is likely in error.', True)
 
         AutoBuilder._pathFollowingCommandBuilder = lambda path: FollowPathCommand(
             path,
@@ -678,7 +679,7 @@ class AutoBuilder:
         :param should_flip_pose: Supplier that determines if the starting pose should be flipped to the other side of the field. This will maintain a global blue alliance origin. NOTE: paths will not be flipped when configured with a custom path following command. Flipping the paths must be handled in your command.
         """
         if AutoBuilder._configured:
-            report_error('AutoBuilder has already been configured. This is likely in error.', True)
+            report_error('Auto builder has already been configured. This is likely in error.', True)
 
         AutoBuilder._pathFollowingCommandBuilder = path_following_command_builder
         AutoBuilder._getPose = pose_supplier
