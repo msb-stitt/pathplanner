@@ -1,0 +1,208 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/pathfind_full",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      1.0,
+      1.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "pathfinder"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            1.5,
+            1.5
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            6.5,
+            2.5
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable",
+      "args": []
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "new",
+      "class": "GridPosition",
+      "args": [
+        {
+          "int": 2
+        },
+        {
+          "int": 3
+        }
+      ],
+      "as": "a",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "GridPosition",
+      "args": [
+        {
+          "int": 2
+        },
+        {
+          "int": 3
+        }
+      ],
+      "as": "same",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "GridPosition",
+      "args": [
+        {
+          "int": 2
+        },
+        {
+          "int": 1
+        }
+      ],
+      "as": "below",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "GridPosition",
+      "args": [
+        {
+          "int": 2
+        },
+        {
+          "int": 5
+        }
+      ],
+      "as": "above",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "GridPosition",
+      "args": [
+        {
+          "int": 1
+        },
+        {
+          "int": 9
+        }
+      ],
+      "as": "left",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "GridPosition",
+      "args": [
+        {
+          "int": 4
+        },
+        {
+          "int": 0
+        }
+      ],
+      "as": "right",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "compareTo",
+      "args": [
+        {
+          "ref": "same"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "compareTo",
+      "args": [
+        {
+          "ref": "below"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "compareTo",
+      "args": [
+        {
+          "ref": "above"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "compareTo",
+      "args": [
+        {
+          "ref": "left"
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "compareTo",
+      "args": [
+        {
+          "ref": "right"
+        }
+      ]
+    }
+  ]
+}

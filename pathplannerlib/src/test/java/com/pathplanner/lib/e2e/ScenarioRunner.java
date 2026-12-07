@@ -614,6 +614,10 @@ public class ScenarioRunner {
       // A module's class in Python, FlippingUtil's own in Java
       return FlippingUtil.FieldSymmetry.class;
     }
+    if (name.equals("GridPosition")) {
+      // A module's class in Python, LocalADStar's own in Java
+      return LocalADStar.GridPosition.class;
+    }
     throw new IllegalArgumentException("No class " + name);
   }
 

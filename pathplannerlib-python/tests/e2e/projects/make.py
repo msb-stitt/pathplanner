@@ -2,7 +2,8 @@
 Writes the end-to-end tests' projects beside itself: the paths, autos and Choreo trajectories of
 features and differential, written by hand to the format the libraries read to reach their
 features and edge cases; differential's settings.json, for a differential robot; pathfind's
-navgrid.json, pathfind_coarse's in 1 m nodes, and navgrid_broken's, which does not parse as one;
+navgrid.json, pathfind_coarse's in 1 m nodes, pathfind_full's of obstacles alone, and
+navgrid_broken's, which does not parse as one;
 chooser's autos folder, with an auto that does not parse, a file that is not an auto and a folder
 named as one; a project holding only a settings.json for each drive motor type the GUI offers; and
 nofriction's, for wheels with no friction, and nomass's, for a robot of no mass, with pathfind's
@@ -217,6 +218,10 @@ def main() -> None:
     write(deploy('pathfind_coarse') / 'pathplanner' / 'navgrid.json',
           {'field_size': {'x': 8.0, 'y': 4.0}, 'nodeSizeMeters': 1.0,
            'grid': [[False] * 8 for _ in range(4)]})
+    write(deploy('pathfind_full') / 'pathplanner' / 'settings.json', features_settings)
+    write(deploy('pathfind_full') / 'pathplanner' / 'navgrid.json',
+          {'field_size': {'x': 8.0, 'y': 4.0}, 'nodeSizeMeters': 1.0,
+           'grid': [[True] * 8 for _ in range(4)]})
     write(deploy('navgrid_broken') / 'pathplanner' / 'settings.json', features_settings)
     write(deploy('navgrid_broken') / 'pathplanner' / 'navgrid.json', {'grid': 'not a grid'})
     autos = deploy('chooser') / 'pathplanner' / 'autos'
