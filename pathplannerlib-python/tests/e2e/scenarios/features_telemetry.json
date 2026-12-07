@@ -1,0 +1,84 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      1.0,
+      6.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      },
+      "flip": false
+    },
+    {
+      "op": "logging",
+      "log": [
+        "currentPose",
+        "targetPose",
+        "activePath"
+      ]
+    },
+    {
+      "op": "path",
+      "name": "MovingStart"
+    },
+    {
+      "op": "followPath",
+      "path": "MovingStart"
+    },
+    {
+      "op": "run",
+      "seconds": 0.6,
+      "every": 10
+    },
+    {
+      "op": "telemetry"
+    },
+    {
+      "op": "logging",
+      "log": [
+        "activePath"
+      ]
+    },
+    {
+      "op": "call",
+      "class": "PPLibTelemetry",
+      "method": "enableCompetitionMode"
+    },
+    {
+      "op": "path",
+      "name": "Short"
+    },
+    {
+      "op": "followPath",
+      "path": "Short"
+    },
+    {
+      "op": "run",
+      "seconds": 0.6,
+      "every": 10
+    },
+    {
+      "op": "telemetry"
+    }
+  ]
+}

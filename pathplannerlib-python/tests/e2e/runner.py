@@ -11,6 +11,7 @@ trace to traces/; this test compares the two.
 import enum
 import json
 import math
+import threading
 import time
 import pathlib
 
@@ -38,6 +39,8 @@ from pathplannerlib.trajectory import (PathPlannerTrajectory, PathPlannerTraject
 from pathplannerlib.util import DriveFeedforwards
 from pathplannerlib.pathfinders import LocalADStar
 from pathplannerlib.pathfinding import Pathfinding
+from pathplannerlib.telemetry import PPLibTelemetry
+from ntcore import NetworkTableInstance
 
 from .robot import FirstOrderRobot
 
@@ -203,6 +206,7 @@ def reset_library() -> None:
     EventScheduler._eventLoop.clear()
     Pathfinding._pathfinder = None
     PathPlannerAuto.setCurrentTrajectory(None)
+    PPLibTelemetry._compMode = False
 
 
 def _classes() -> dict:
@@ -238,16 +242,21 @@ PATH_GETTERS = ('getStartingHolonomicPose', 'getStartingDifferentialPose', 'getI
 
 class Sleeps:
     """
-    Stands in for pathfinders.py's time module and counts the planning threads' sleeps: a planner
-    sleeps only when it has no request and no work left.
+    Stands in for pathfinders.py's time module and counts each planning thread's sleeps: a planner
+    sleeps only when it has no request and no work left. Each thread has its own count, since the
+    planners of earlier scenarios go on sleeping.
     """
 
     def __init__(self):
-        self.count = 0
+        self.counts: dict = {}
 
     def sleep(self, seconds: float) -> None:
-        self.count += 1
+        thread = threading.get_ident()
+        self.counts[thread] = self.counts.get(thread, 0) + 1
         time.sleep(seconds)
+
+    def count(self, thread: threading.Thread) -> int:
+        return self.counts.get(thread.ident, 0)
 
 
 SLEEPS = Sleeps()
@@ -267,10 +276,11 @@ def settle(pathfinder: LocalADStar, timeout: float = 20.0) -> None:
 
     while time.monotonic() < deadline:
         if not busy():
-            seen = SLEEPS.count
-            while SLEEPS.count == seen and time.monotonic() < deadline:
+            thread = pathfinder._planningThread
+            seen = SLEEPS.count(thread)
+            while SLEEPS.count(thread) == seen and time.monotonic() < deadline:
                 time.sleep(0.001)
-            if SLEEPS.count != seen and not busy():
+            if SLEEPS.count(thread) != seen and not busy():
                 return
         time.sleep(0.001)
     raise TimeoutError('The pathfinder did not settle: reset %s, minor %s, major %s, eps %s' % (
@@ -537,6 +547,29 @@ class Runner:
             lambda: self.record(label, [float(self.cycle), True])))
         trigger.on_false(commands2.InstantCommand(
             lambda: self.record(label, [float(self.cycle), False])))
+
+    def op_logging(self, step: dict) -> None:
+        """Records what PathPlannerLogging logs, for the callbacks the step names; the rest off."""
+        def recorder(name):
+            return lambda v: self.record('log.' + name, [float(self.cycle), value(v)])
+        names = step.get('log', [])
+        PathPlannerLogging.setLogCurrentPoseCallback(
+            recorder('currentPose') if 'currentPose' in names else None)
+        PathPlannerLogging.setLogTargetPoseCallback(
+            recorder('targetPose') if 'targetPose' in names else None)
+        PathPlannerLogging.setLogActivePathCallback(
+            recorder('activePath') if 'activePath' in names else None)
+
+    def op_telemetry(self, step: dict) -> None:
+        """Records the values PPLibTelemetry last published, read by new subscribers."""
+        nt = NetworkTableInstance.get_default()
+        subscribers = [nt.get_double_array_topic('/PathPlanner/vel').subscribe([]),
+                       nt.get_struct_topic('/PathPlanner/currentPose', Pose2d).subscribe(Pose2d()),
+                       nt.get_struct_topic('/PathPlanner/targetPose', Pose2d).subscribe(Pose2d()),
+                       nt.get_struct_array_topic('/PathPlanner/activePath', Pose2d).subscribe([])]
+        self.record('telemetry', [s.get() for s in subscribers])
+        for s in subscribers:
+            s.close()
 
     def op_scheduled(self, step: dict) -> None:
         self.record('scheduled', self.objects[step['command']].is_scheduled())

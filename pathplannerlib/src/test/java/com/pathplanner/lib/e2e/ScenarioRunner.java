@@ -29,7 +29,9 @@ import com.pathplanner.lib.trajectory.PathPlannerTrajectoryState;
 import com.pathplanner.lib.trajectory.SwerveModuleTrajectoryState;
 import com.pathplanner.lib.trajectory.TrajectoryAccess;
 import com.pathplanner.lib.util.DriveFeedforwards;
+import com.pathplanner.lib.util.PPLibTelemetry;
 import com.pathplanner.lib.util.PPLibTesting;
+import com.pathplanner.lib.util.PathPlannerLogging;
 import com.pathplanner.lib.util.swerve.SwerveSetpoint;
 import com.pathplanner.lib.util.swerve.SwerveSetpointGenerator;
 import java.io.File;
@@ -61,6 +63,10 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.networktables.DoubleArraySubscriber;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StructArraySubscriber;
+import org.wpilib.networktables.StructSubscriber;
 import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.simulation.SimHooks;
 import org.wpilib.util.Pair;
@@ -309,6 +315,9 @@ public class ScenarioRunner {
       java.lang.reflect.Field f = Pathfinding.class.getDeclaredField("pathfinder");
       f.setAccessible(true);
       f.set(null, null);
+      java.lang.reflect.Field comp = PPLibTelemetry.class.getDeclaredField("compMode");
+      comp.setAccessible(true);
+      comp.set(null, false);
     } catch (ReflectiveOperationException e) {
       throw new IllegalStateException(e);
     }
@@ -391,6 +400,8 @@ public class ScenarioRunner {
           call(c);
         }
       }
+      case "logging" -> logging(step);
+      case "telemetry" -> telemetry();
       case "new" -> construct(step);
       case "call" -> call(step);
       case "command" -> {
@@ -400,6 +411,39 @@ public class ScenarioRunner {
       case "scheduled" ->
           record("scheduled", ((Command) objects.get(step.get("command"))).isScheduled());
       default -> throw new IllegalArgumentException("Unknown op " + op);
+    }
+  }
+
+  /** Records what PathPlannerLogging logs, for the callbacks the step names; the rest off. */
+  private void logging(JSONObject step) {
+    JSONArray names = (JSONArray) step.getOrDefault("log", new JSONArray());
+    PathPlannerLogging.setLogCurrentPoseCallback(
+        names.contains("currentPose")
+            ? v -> record("log.currentPose", list((double) cycle, v))
+            : null);
+    PathPlannerLogging.setLogTargetPoseCallback(
+        names.contains("targetPose")
+            ? v -> record("log.targetPose", list((double) cycle, v))
+            : null);
+    PathPlannerLogging.setLogActivePathCallback(
+        names.contains("activePath")
+            ? v -> record("log.activePath", list((double) cycle, v))
+            : null);
+  }
+
+  /** Records the values PPLibTelemetry last published, read by new subscribers. */
+  private void telemetry() {
+    NetworkTableInstance nt = NetworkTableInstance.getDefault();
+    try (DoubleArraySubscriber vel =
+            nt.getDoubleArrayTopic("/PathPlanner/vel").subscribe(new double[0]);
+        StructSubscriber<Pose2d> pose =
+            nt.getStructTopic("/PathPlanner/currentPose", Pose2d.struct).subscribe(new Pose2d());
+        StructSubscriber<Pose2d> target =
+            nt.getStructTopic("/PathPlanner/targetPose", Pose2d.struct).subscribe(new Pose2d());
+        StructArraySubscriber<Pose2d> path =
+            nt.getStructArrayTopic("/PathPlanner/activePath", Pose2d.struct)
+                .subscribe(new Pose2d[0])) {
+      record("telemetry", list(vel.get(), pose.get(), target.get(), path.get()));
     }
   }
 
