@@ -186,6 +186,17 @@ def trajectory_state(s) -> list:
             value(s.heading), feedforwards(s.feedforwards)]
 
 
+def holonomic_controller(spec: dict) -> PPHolonomicDriveController:
+    """
+    A holonomic controller of the translation and rotation gains, each [kP, kI, kD] and an i-zone
+    after them if given, and the period if given. The same as the Java runner's.
+    """
+    t, r = PIDConstants(*spec['translation']), PIDConstants(*spec['rotation'])
+    if 'period' in spec:
+        return PPHolonomicDriveController(t, r, spec['period'])
+    return PPHolonomicDriveController(t, r)
+
+
 def reset_library() -> None:
     """Puts the library's and the scheduler's static state back as it was at import."""
     commands2.CommandScheduler.reset_instance()
@@ -457,8 +468,7 @@ class Runner:
     def op_autoBuilder(self, step: dict) -> None:
         spec = step['controller']
         if spec['type'] == 'holonomic':
-            controller = PPHolonomicDriveController(PIDConstants(*spec['translation']),
-                                                    PIDConstants(*spec['rotation']))
+            controller = holonomic_controller(spec)
         else:
             controller = PPLTVController(DT)
         self.objects['controller'] = controller
@@ -653,8 +663,7 @@ class Runner:
         runs beside another, its output recorded rather than driven.
         """
         spec = step['controller']
-        controller = PPHolonomicDriveController(PIDConstants(*spec['translation']),
-                                                PIDConstants(*spec['rotation']))
+        controller = holonomic_controller(spec)
         label = step.get('label', 'alone')
         command = FollowPathCommand(
             self.objects[step['path']], self.robot.pose, self.robot.robot_relative_speeds,

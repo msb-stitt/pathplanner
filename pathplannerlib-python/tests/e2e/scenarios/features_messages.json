@@ -410,6 +410,40 @@
       "b": {
         "ref": "b"
       }
+    },
+    {
+      "op": "call",
+      "target": "A",
+      "method": "getIdealTrajectory",
+      "args": [
+        {
+          "ref": "config"
+        }
+      ],
+      "as": "tA",
+      "record": false
+    },
+    {
+      "op": "call",
+      "target": "tA",
+      "method": "sample",
+      "args": [
+        0.5
+      ],
+      "as": "st",
+      "record": false
+    },
+    {
+      "op": "field",
+      "target": "st",
+      "name": "feedforwards",
+      "as": "ff"
+    },
+    {
+      "op": "call",
+      "target": "ff",
+      "method": "reverse",
+      "message": true
     }
   ]
 }

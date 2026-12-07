@@ -1,0 +1,256 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve"
+  },
+  "reports": true,
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "namedCommand",
+      "name": "shoot"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "Group sequential",
+        true
+      ],
+      "as": "a"
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "Group sequential",
+        false
+      ],
+      "as": "a"
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "ChoreoGroup sequential",
+        false
+      ],
+      "as": "a"
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "ChoreoGroup sequential",
+        true
+      ],
+      "as": "a"
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "Group parallel",
+        true
+      ],
+      "as": "a"
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "Group parallel",
+        false
+      ],
+      "as": "a"
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "ChoreoGroup parallel",
+        false
+      ],
+      "as": "a"
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "ChoreoGroup parallel",
+        true
+      ],
+      "as": "a"
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "Group race",
+        true
+      ],
+      "as": "a"
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "Group race",
+        false
+      ],
+      "as": "a"
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "ChoreoGroup race",
+        false
+      ],
+      "as": "a"
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "ChoreoGroup race",
+        true
+      ],
+      "as": "a"
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "Group deadline",
+        true
+      ],
+      "as": "a"
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "Group deadline",
+        false
+      ],
+      "as": "a"
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "ChoreoGroup deadline",
+        false
+      ],
+      "as": "a"
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "getStartingPose"
+    },
+    {
+      "op": "new",
+      "class": "PathPlannerAuto",
+      "args": [
+        "ChoreoGroup deadline",
+        true
+      ],
+      "as": "a"
+    },
+    {
+      "op": "call",
+      "target": "a",
+      "method": "getStartingPose"
+    }
+  ]
+}

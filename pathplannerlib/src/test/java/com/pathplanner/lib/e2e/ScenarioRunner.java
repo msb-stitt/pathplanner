@@ -576,12 +576,8 @@ public class ScenarioRunner {
    * beside another, its output recorded rather than driven.
    */
   private void followPathAlone(JSONObject step) {
-    JSONObject spec = (JSONObject) step.get("controller");
-    double[] t = numbers(spec.get("translation"));
-    double[] r = numbers(spec.get("rotation"));
     PPHolonomicDriveController controller =
-        new PPHolonomicDriveController(
-            new PIDConstants(t[0], t[1], t[2]), new PIDConstants(r[0], r[1], r[2]));
+        holonomicController((JSONObject) step.get("controller"));
     String label = (String) step.getOrDefault("label", "alone");
     Command command =
         new FollowPathCommand(
@@ -1142,15 +1138,29 @@ public class ScenarioRunner {
     return (Subsystem) objects.computeIfAbsent(name, n -> new Subsystem() {});
   }
 
+  /**
+   * A holonomic controller of the translation and rotation gains, each [kP, kI, kD] and an i-zone
+   * after them if given, and the period if given.
+   */
+  private static PPHolonomicDriveController holonomicController(JSONObject spec) {
+    PIDConstants t = pid(numbers(spec.get("translation")));
+    PIDConstants r = pid(numbers(spec.get("rotation")));
+    return spec.containsKey("period")
+        ? new PPHolonomicDriveController(t, r, number(spec, "period", DT))
+        : new PPHolonomicDriveController(t, r);
+  }
+
+  private static PIDConstants pid(double[] k) {
+    return k.length > 3
+        ? new PIDConstants(k[0], k[1], k[2], k[3])
+        : new PIDConstants(k[0], k[1], k[2]);
+  }
+
   private void autoBuilder(JSONObject step) {
     JSONObject spec = (JSONObject) step.get("controller");
     PathFollowingController controller;
     if (spec.get("type").equals("holonomic")) {
-      double[] t = numbers(spec.get("translation"));
-      double[] r = numbers(spec.get("rotation"));
-      controller =
-          new PPHolonomicDriveController(
-              new PIDConstants(t[0], t[1], t[2]), new PIDConstants(r[0], r[1], r[2]));
+      controller = holonomicController(spec);
     } else {
       controller = new PPLTVController(DT);
     }

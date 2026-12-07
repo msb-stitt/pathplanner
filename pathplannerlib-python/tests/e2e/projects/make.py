@@ -124,6 +124,9 @@ PATHS = {
 }
 
 
+GROUPS = ('sequential', 'parallel', 'race', 'deadline')
+
+
 def auto(command, reset_odom=True, choreo=False, version='2025.0'):
     return {'version': version, 'command': command, 'resetOdom': reset_odom, 'folder': None,
             'choreoAuto': choreo}
@@ -141,6 +144,9 @@ AUTOS = {
     'ChoreoAuto': auto(group('sequential', follow('Simple'), named('shoot')), choreo=True),
     'ChoreoTooNew': auto(group('sequential', follow('TooNew')), choreo=True),
     'OldPathAuto': auto(group('sequential', follow('OldVersion'))),
+    # Each kind of group around a path, and around a Choreo path, for the groups' arguments
+    **{f'Group {kind}': auto(group(kind, follow('Short'))) for kind in GROUPS},
+    **{f'ChoreoGroup {kind}': auto(group(kind, follow('Simple')), choreo=True) for kind in GROUPS},
     'Waits': auto(group('sequential', wait(0.25), wait(0.5))),
     'FeaturesAuto': auto(group('sequential', follow('Features'), follow('Reversed'))),
 }
