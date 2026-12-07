@@ -1,0 +1,56 @@
+# The fork's gate on python-2027: `ninja check`, the Java library's build and scenario traces,
+# then the Python library's tests against them with coverage, on each Python the library
+# supports. `ninja mutate` runs weekly and by hand. Upstream's pplib-ci.yml is left as it is.
+name: Python 2027
+
+on:
+  push:
+    branches: [python-2027]
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  check:
+    if: github.event_name != 'schedule'
+    name: ninja check, Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    container: wpilib/systemcore-cross-debian:trixie
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.15']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+      - name: Install ninja
+        run: apt-get update && apt-get install -y ninja-build
+      - name: Make the Python environment
+        working-directory: pathplannerlib-python
+        run: |
+          uv venv --python ${{ matrix.python }} .venv
+          uv pip install --python .venv -r requirements.txt -r requirements-test.txt
+      - name: ninja check
+        run: |
+          chmod +x pathplannerlib/gradlew
+          ninja check
+
+  mutate:
+    if: github.event_name != 'push'
+    name: ninja mutate
+    runs-on: ubuntu-24.04
+    container: wpilib/systemcore-cross-debian:trixie
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+      - name: Install ninja
+        run: apt-get update && apt-get install -y ninja-build
+      - name: Make the Python environment
+        working-directory: pathplannerlib-python
+        run: |
+          uv venv --python 3.15 .venv
+          uv pip install --python .venv -r requirements.txt -r requirements-test.txt
+      - name: ninja mutate
+        run: |
+          chmod +x pathplannerlib/gradlew
+          ninja mutate
