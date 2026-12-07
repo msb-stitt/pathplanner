@@ -39,6 +39,7 @@ from pathplannerlib.trajectory import (PathPlannerTrajectory, PathPlannerTraject
 from pathplannerlib.util import DriveFeedforwards
 from pathplannerlib.pathfinders import LocalADStar
 from pathplannerlib.pathfinding import Pathfinding
+from pathplannerlib.commands import FollowPathCommand
 from pathplannerlib.telemetry import PPLibTelemetry
 from ntcore import NetworkTableInstance
 
@@ -590,6 +591,22 @@ class Runner:
             method(lambda: v[0], lambda: v[1])
         else:
             method(lambda: v)
+
+    def op_followPathAlone(self, step: dict) -> None:
+        """
+        Schedules a FollowPathCommand with no requirements and its own holonomic controller, so it
+        runs beside another, its output recorded rather than driven.
+        """
+        spec = step['controller']
+        controller = PPHolonomicDriveController(PIDConstants(*spec['translation']),
+                                                PIDConstants(*spec['rotation']))
+        label = step.get('label', 'alone')
+        command = FollowPathCommand(
+            self.objects[step['path']], self.robot.pose, self.robot.robot_relative_speeds,
+            lambda speeds, ff: self.record(label, [float(self.cycle), speeds]), controller,
+            self.config, lambda: self.flip)
+        self.objects[step.get('as', 'alone')] = command
+        command.schedule()
 
     def op_configureCustom(self, step: dict) -> None:
         """Configures AutoBuilder with a builder whose command records the path it was given."""

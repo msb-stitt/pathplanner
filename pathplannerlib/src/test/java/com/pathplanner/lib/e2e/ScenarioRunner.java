@@ -4,6 +4,7 @@ import static org.wpilib.units.Units.RotationsPerSecond;
 
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
+import com.pathplanner.lib.commands.FollowPathCommand;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
@@ -412,6 +413,7 @@ public class ScenarioRunner {
             Boolean.TRUE.equals(step.get("holonomic")));
       }
       case "chooser" -> chooser(step);
+      case "followPathAlone" -> followPathAlone(step);
       case "logging" -> logging(step);
       case "telemetry" -> telemetry();
       case "new" -> construct(step);
@@ -482,6 +484,31 @@ public class ScenarioRunner {
     List<String> names = new ArrayList<>(AutoBuilder.getAllAutoNames());
     names.sort(null);
     record("chooser", list(names, options, chooser.getSelected()));
+  }
+
+  /**
+   * Schedules a FollowPathCommand with no requirements and its own holonomic controller, so it runs
+   * beside another, its output recorded rather than driven.
+   */
+  private void followPathAlone(JSONObject step) {
+    JSONObject spec = (JSONObject) step.get("controller");
+    double[] t = numbers(spec.get("translation"));
+    double[] r = numbers(spec.get("rotation"));
+    PPHolonomicDriveController controller =
+        new PPHolonomicDriveController(
+            new PIDConstants(t[0], t[1], t[2]), new PIDConstants(r[0], r[1], r[2]));
+    String label = (String) step.getOrDefault("label", "alone");
+    Command command =
+        new FollowPathCommand(
+            (PathPlannerPath) objects.get(step.get("path")),
+            robot::pose,
+            robot::robotRelativeSpeeds,
+            (speeds, ff) -> record(label, list((double) cycle, speeds)),
+            controller,
+            config,
+            () -> flip);
+    objects.put((String) step.getOrDefault("as", "alone"), command);
+    CommandScheduler.getInstance().schedule(command);
   }
 
   /** Records what PathPlannerLogging logs, for the callbacks the step names; the rest off. */

@@ -1,0 +1,80 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      1.0,
+      6.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      },
+      "flip": false
+    },
+    {
+      "op": "path",
+      "name": "MovingStart"
+    },
+    {
+      "op": "path",
+      "name": "Features"
+    },
+    {
+      "op": "followPath",
+      "path": "MovingStart"
+    },
+    {
+      "op": "run",
+      "seconds": 0.5,
+      "every": 5
+    },
+    {
+      "op": "followPathAlone",
+      "path": "Features",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "op": "run",
+      "seconds": 0.5,
+      "every": 5
+    },
+    {
+      "op": "scheduled",
+      "command": "alone"
+    },
+    {
+      "op": "scheduled",
+      "command": "command"
+    }
+  ]
+}
