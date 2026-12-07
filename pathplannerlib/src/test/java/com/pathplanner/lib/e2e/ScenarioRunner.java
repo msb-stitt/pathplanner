@@ -347,6 +347,14 @@ public class ScenarioRunner {
       case "run" -> run(step);
       case "namedCommand" -> namedCommand(step);
       case "eventTrigger" -> eventTrigger(step);
+      case "schedule" ->
+          CommandScheduler.getInstance().schedule((Command) objects.get(step.get("command")));
+      case "watch" -> {
+        String label = (String) step.get("label");
+        Trigger trigger = (Trigger) objects.get(step.get("trigger"));
+        trigger.onTrue(new InstantCommand(() -> record(label, list((double) cycle, true))));
+        trigger.onFalse(new InstantCommand(() -> record(label, list((double) cycle, false))));
+      }
       case "pathInfo" -> {
         for (String method : PATH_GETTERS) {
           JSONObject c = new JSONObject();
@@ -698,6 +706,14 @@ public class ScenarioRunner {
     record("trajectory.states", states);
   }
 
+  /** Records a pose reset, and resets the robot unless the pose is null. */
+  private void resetPose(Pose2d pose) {
+    record("resetPose", list((double) cycle, pose));
+    if (pose != null) {
+      robot.resetPose(pose);
+    }
+  }
+
   /** Records when an EventTrigger, or a PointTowardsZoneTrigger if zone, turns on and off. */
   private void eventTrigger(JSONObject step) {
     String name = (String) step.get("name");
@@ -742,7 +758,7 @@ public class ScenarioRunner {
     objects.put("drive", drive);
     AutoBuilder.configure(
         robot::pose,
-        robot::resetPose,
+        this::resetPose,
         robot::robotRelativeSpeeds,
         robot::output,
         controller,

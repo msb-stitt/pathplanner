@@ -189,6 +189,7 @@ def reset_library() -> None:
     PointTowardsZoneTrigger._zoneConditions.clear()
     EventScheduler._eventLoop.clear()
     Pathfinding._pathfinder = None
+    PathPlannerAuto.setCurrentTrajectory(None)
 
 
 def _classes() -> dict:
@@ -306,6 +307,12 @@ class Runner:
                                               lambda: self.cycle - started[0] >= cycles)
         NamedCommands.registerCommand(name, command)
 
+    def reset_pose(self, pose) -> None:
+        """Records a pose reset, and resets the robot unless the pose is None."""
+        self.record('resetPose', [float(self.cycle), pose])
+        if pose is not None:
+            self.robot.reset_pose(pose)
+
     def op_eventTrigger(self, step: dict) -> None:
         """Records when an EventTrigger, or a PointTowardsZoneTrigger if zone, turns on and off."""
         name = step['name']
@@ -338,7 +345,7 @@ class Runner:
         self.flip = bool(step.get('flip', False))
         drive = commands2.Subsystem()
         self.objects['drive'] = drive
-        AutoBuilder.configure(self.robot.pose, self.robot.reset_pose,
+        AutoBuilder.configure(self.robot.pose, self.reset_pose,
                               self.robot.robot_relative_speeds, self.robot.output, controller,
                               self.config, lambda: self.flip, drive)
 
@@ -421,6 +428,18 @@ class Runner:
 
     def op_command(self, step: dict) -> None:
         self.robot.output(ChassisVelocities(*step['speeds']), None)
+
+    def op_schedule(self, step: dict) -> None:
+        self.objects[step['command']].schedule()
+
+    def op_watch(self, step: dict) -> None:
+        """Records when a stored Trigger turns on and off, under the step's label."""
+        label = step['label']
+        trigger = self.objects[step['trigger']]
+        trigger.on_true(commands2.InstantCommand(
+            lambda: self.record(label, [float(self.cycle), True])))
+        trigger.on_false(commands2.InstantCommand(
+            lambda: self.record(label, [float(self.cycle), False])))
 
     def op_scheduled(self, step: dict) -> None:
         self.record('scheduled', self.objects[step['command']].is_scheduled())
