@@ -233,6 +233,21 @@
     {
       "op": "call",
       "target": "auto",
+      "method": "activePath",
+      "args": [
+        ""
+      ],
+      "as": "active none",
+      "record": false
+    },
+    {
+      "op": "watch",
+      "trigger": "active none",
+      "label": "active none"
+    },
+    {
+      "op": "call",
+      "target": "auto",
       "method": "nearFieldPosition",
       "args": [
         {

@@ -1,0 +1,143 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/features",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      2.0,
+      2.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      },
+      "flip": false
+    },
+    {
+      "op": "new",
+      "class": "PathPoint",
+      "args": [
+        {
+          "translation": [
+            2.0,
+            2.0
+          ]
+        }
+      ],
+      "as": "a",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPoint",
+      "args": [
+        {
+          "translation": [
+            3.0,
+            2.0
+          ]
+        }
+      ],
+      "as": "b",
+      "record": false
+    },
+    {
+      "op": "new",
+      "class": "PathPoint",
+      "args": [
+        {
+          "translation": [
+            4.0,
+            2.0
+          ]
+        }
+      ],
+      "as": "c",
+      "record": false
+    },
+    {
+      "op": "call",
+      "class": "PathPlannerPath",
+      "method": "fromPathPoints",
+      "args": [
+        {
+          "list": [
+            {
+              "ref": "a"
+            },
+            {
+              "ref": "b"
+            },
+            {
+              "ref": "c"
+            }
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.1,
+            0.0
+          ]
+        }
+      ],
+      "as": "slow end",
+      "record": false
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "followPath",
+      "args": [
+        {
+          "ref": "slow end"
+        }
+      ],
+      "as": "follow",
+      "record": false
+    },
+    {
+      "op": "schedule",
+      "command": "follow"
+    },
+    {
+      "op": "run",
+      "seconds": 3.0,
+      "every": 10
+    },
+    {
+      "op": "scheduled",
+      "command": "follow"
+    },
+    {
+      "op": "run",
+      "seconds": 0.2,
+      "every": 1
+    }
+  ]
+}

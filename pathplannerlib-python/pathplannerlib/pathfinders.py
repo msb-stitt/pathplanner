@@ -342,7 +342,7 @@ class LocalADStar(Pathfinder):
             self._currentWaypoints = waypoints
             self._pathLock.release()
 
-            self._newPathAvailable = False
+            self._newPathAvailable = True
         elif do_major:
             # A major pass comes only with a reset, and its request ends on the pass that brings eps
             # to 1

@@ -5,3 +5,23 @@ pathplannerlib.events.xǁEventSchedulerǁcancelCommand__mutmut_6: None for False
 pathplannerlib.events.xǁEventSchedulerǁexecute__mutmut_13: None for False in the scheduler's own map of running commands, which it reads only as true or false
 pathplannerlib.events.xǁEventSchedulerǁend__mutmut_3: None for the scheduler handed to each event's cancelEvent, which no event reads
 pathplannerlib.controller.xǁPPHolonomicDriveControllerǁcalculateRobotRelativeSpeeds__mutmut_12: the 0 dropped from ChassisVelocities(xFF, yFF, 0), whose omega defaults to 0
+pathplannerlib.commands.xǁFollowPathCommandǁ__init____mutmut_18: the ideal trajectory made on first use in initialize rather than in the constructor; a flipped path then makes its own rather than flipping the original's, which moves features_follow_red from 2.9e-12 to 1.4e-11 off Java
+pathplannerlib.commands.xǁFollowPathCommandǁ__init____mutmut_20: the constructor's trajectory set to None when there is no ideal one; initialize sets it before anything reads it
+pathplannerlib.commands.xǁFollowPathCommandǁ__init____mutmut_21: the constructor's trajectory set to None; initialize sets it before anything reads it
+pathplannerlib.commands.xǁFollowPathCommandǁend__mutmut_1: the current path's name set to None, which setCurrentTrajectory(None) on the next line sets to '' again
+pathplannerlib.commands.xǁFollowPathCommandǁend__mutmut_2: the current path's name set to 'XXXX', which setCurrentTrajectory(None) on the next line sets to '' again
+pathplannerlib.commands.xǁFollowPathCommandǁinitialize__mutmut_7: the controller reset with no pose; neither controller's reset reads it
+pathplannerlib.commands.xǁFollowPathCommandǁinitialize__mutmut_8: the controller reset with no speeds; neither controller's reset reads them
+pathplannerlib.commands.xǁFollowPathCommandǁinitialize__mutmut_27: < 30.0 for <= 30.0; degrees() is never exactly 30.0, the radians either side of pi/6 giving 29.999999999999996 and 30.000000000000004
+pathplannerlib.commands.xǁFollowPathCommandǁinitialize__mutmut_31: the ideal trajectory asked for with no config; the constructor has made it, and a flipped path carries it flipped
+pathplannerlib.commands.xǁPathfindingCommandǁ__init____mutmut_18: a target path's rotation started at None; a path's last point always carries a rotation target, and a Choreo path's is read from its trajectory
+pathplannerlib.commands.xǁPathfindingCommandǁ__init____mutmut_21: a Choreo path's ideal trajectory asked for with no config; it is read from the file when the path loads
+pathplannerlib.commands.xǁPathfindingCommandǁ__init____mutmut_49: a target pose's original pose set to None; it is read only for a target path
+pathplannerlib.commands.xǁPathfindingCommandǁinitialize__mutmut_2: the time offset reset to None; it is read only after a new path sets it
+pathplannerlib.commands.xǁPathfindingCommandǁinitialize__mutmut_3: the time offset reset to 1.0; it is read only after a new path sets it
+pathplannerlib.commands.xǁPathfindingCommandǁinitialize__mutmut_4: finish reset to None, which is false as False is
+pathplannerlib.commands.xǁPathfindingCommandǁinitialize__mutmut_7: the controller reset with no pose; neither controller's reset reads it
+pathplannerlib.commands.xǁPathfindingCommandǁinitialize__mutmut_8: the controller reset with no speeds; neither controller's reset reads them
+pathplannerlib.commands.xǁPathfindingCommandǁexecute__mutmut_83: < 0.02 for <= 0.02; at exactly 0.02 the original sets the offset to the 0.02 it already is
+pathplannerlib.commands.xǁPathfindThenFollowPathǁ__init____mutmut_76: the join path's follow command given no requirements; it runs inside the deferred command, which the scheduler sees in its place
+pathplannerlib.commands.xǁPathfindThenFollowPathǁ__init____mutmut_98: the pathfinding command given no requirements; the group's are the union of its commands', and the follow command's are the same

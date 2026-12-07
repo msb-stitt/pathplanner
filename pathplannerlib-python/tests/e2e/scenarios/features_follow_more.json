@@ -49,7 +49,29 @@
         {
           "ref": "DriveEvent"
         }
-      ]
+      ],
+      "message": true
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "pathfindThenFollowPath",
+      "args": [
+        {
+          "ref": "DriveEvent"
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        }
+      ],
+      "message": true
     },
     {
       "op": "path",

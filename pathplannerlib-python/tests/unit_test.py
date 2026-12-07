@@ -6,6 +6,7 @@ import math
 import pathlib
 import time
 
+import commands2
 import pytest
 from wpimath import ChassisVelocities, DCMotor, Pose2d, Rotation2d, Translation2d
 
@@ -49,8 +50,22 @@ def test_robot_config_needs_module_offsets_or_a_trackwidth():
 
 
 def test_pathfinding_command_needs_a_target_path_or_pose():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='^Either target_path or target_pose must be specified for '
+                                         'PathfindingCommand$'):
         PathfindingCommand(*command_arguments())
+
+
+def test_pathfinding_command_to_a_pose_stops_there_unless_given_an_end_speed():
+    """
+    Python alone defaults the goal's end speed, to 0 m/s as Java's AutoBuilder passes, so the
+    command outputs zero speeds when it ends.
+    """
+    outputs = []
+    arguments = list(command_arguments())
+    arguments[3] = lambda speeds, feedforwards: outputs.append((speeds.vx, speeds.vy, speeds.omega))
+    command = PathfindingCommand(*arguments, target_pose=Pose2d(5.0, 5.0, Rotation2d()))
+    command.end(False)
+    assert outputs == [(0.0, 0.0, 0.0)]
 
 
 def test_pathfinding_command_takes_a_new_path_of_two_points(monkeypatch):
@@ -66,12 +81,84 @@ def test_pathfinding_command_takes_a_new_path_of_two_points(monkeypatch):
     assert len(command._currentTrajectory.getStates()) == 2
 
 
+def straight(*xs: float) -> PathPlannerPath:
+    """A path of constrained points along y = 1 m, at each x given."""
+    return PathPlannerPath.fromPathPoints([PathPoint(Translation2d(x, 1.0), constraints=CONSTRAINTS) for x in xs],
+                                          CONSTRAINTS, GoalEndState(0.0, Rotation2d()))
+
+
+def pathfinding_at(monkeypatch, pose: list, speeds: ChassisVelocities, paths: list,
+                   **target) -> PathfindingCommand:
+    """
+    A pathfinding command, initialized with its robot at pose[0], which the test may move, and
+    offered each of the paths in turn as a new path.
+    """
+    offered = list(paths)
+    monkeypatch.setattr(Pathfinding, 'isNewPathAvailable', lambda: bool(offered))
+    monkeypatch.setattr(Pathfinding, 'getCurrentPath', lambda constraints, goal: offered.pop(0))
+    arguments = list(command_arguments())
+    arguments[1] = lambda: pose[0]
+    arguments[2] = lambda: speeds
+    command = PathfindingCommand(*arguments, **(target or {'target_pose': Pose2d(5.0, 5.0, Rotation2d())}))
+    command.initialize()
+    return command
+
+
+def test_pathfinding_takes_a_new_path_exactly_2_m_from_the_old_one_s_end(monkeypatch):
+    """Updates stop nearer than 2 m to the end; at exactly 2 m, which no closed loop lands on, they go on."""
+    old, new = straight(1.0, 2.0, 3.0), straight(1.0, 2.0, 4.0)
+    command = pathfinding_at(monkeypatch, [Pose2d(1.0, 1.0, Rotation2d())], ChassisVelocities(), [old, new])
+    command.execute()
+    command.execute()
+    assert command._currentPath is new
+
+
+def test_pathfinding_finds_the_robot_between_the_states_nearest_it(monkeypatch):
+    """
+    The search for the two states nearest the robot stays with the first of two equally near, and
+    reaches the last state. A robot exactly halfway between states, or past the last but one when a
+    path arrives, is what no closed loop lands on.
+    """
+    path = straight(1.0, 2.0, 3.0)  # From 0.5 m/s, its states are at 0 s, 2 s and 6 s
+    halfway = pathfinding_at(monkeypatch, [Pose2d(2.5, 1.0, Rotation2d())], ChassisVelocities(0.5, 0.0, 0.0), [path])
+    halfway.execute()
+    assert halfway._timeOffset == halfway._currentTrajectory.getState(1).timeSeconds
+    beyond = pathfinding_at(monkeypatch, [Pose2d(3.2, 1.0, Rotation2d())], ChassisVelocities(0.5, 0.0, 0.0), [path])
+    beyond.execute()
+    assert beyond._timeOffset == beyond._currentTrajectory.getState(2).timeSeconds
+
+
+def test_pathfinding_moves_on_a_loop_only_below_0_1_m_per_s(monkeypatch):
+    """A robot at the path's start is moved on a loop if slower than 0.1 m/s; at exactly 0.1 m/s it is not."""
+    command = pathfinding_at(monkeypatch, [Pose2d(1.0, 1.0, Rotation2d())], ChassisVelocities(0.1, 0.0, 0.0),
+                             [straight(1.0, 2.0, 3.0)])
+    command.execute()
+    assert command._timeOffset == 0.0
+
+
+def test_pathfinding_to_a_path_ends_when_stopped_exactly_on_its_start(monkeypatch):
+    """The robot ends within its stopping distance, which is 0 m at rest, so exactly on the target."""
+    pose = [Pose2d(1.0, 1.0, Rotation2d())]
+    command = pathfinding_at(monkeypatch, pose, ChassisVelocities(), [], target_path=straight(5.0, 6.0))
+    assert not command.is_finished()
+    pose[0] = Pose2d(5.0, 1.0, Rotation2d())
+    assert command.is_finished()
+
+
 def test_pathfind_then_follow_joins_a_path_of_one_point_with_no_command():
     one = PathPlannerPath.fromPathPoints([PathPoint(Translation2d(1.0, 1.0))], CONSTRAINTS,
                                          GoalEndState(0.0, Rotation2d()))
     group = PathfindThenFollowPath(one, *command_arguments())
     join = group._commands[1]._supplier()
     assert join.get_name() == 'InstantCommand'
+
+
+def test_pathfind_then_follow_requires_each_of_its_subsystems():
+    """Its join command requires each subsystem given, as Java's, not the tuple of them."""
+    drive = commands2.Subsystem()
+    group = PathfindThenFollowPath(straight(2.0, 3.0), *command_arguments(), drive)
+    assert group._commands[1].get_requirements() == {drive}
+    assert group.get_requirements() == {drive}
 
 
 def test_auto_that_fails_to_read_reports_it(monkeypatch):

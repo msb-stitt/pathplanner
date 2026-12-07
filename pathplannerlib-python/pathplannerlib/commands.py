@@ -473,7 +473,7 @@ class PathfindThenFollowPath(SequentialCommandGroup):
                 *requirements,
                 target_path=goal_path
             ),
-            DeferredCommand(buildJoinCommand, requirements),
+            DeferredCommand(buildJoinCommand, *requirements),
             FollowPathCommand(
                 goal_path,
                 pose_supplier,
