@@ -1,0 +1,81 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/differential",
+  "robot": {
+    "drive": "swerve"
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "pathfinder"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            2.0,
+            2.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            14.0,
+            6.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "default field"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "pathInfo",
+      "path": "default field"
+    }
+  ]
+}

@@ -22,6 +22,8 @@ import com.pathplanner.lib.path.PathPoint;
 import com.pathplanner.lib.path.PointTowardsZone;
 import com.pathplanner.lib.path.RotationTarget;
 import com.pathplanner.lib.path.Waypoint;
+import com.pathplanner.lib.pathfinding.LocalADStar;
+import com.pathplanner.lib.pathfinding.Pathfinding;
 import com.pathplanner.lib.trajectory.PathPlannerTrajectory;
 import com.pathplanner.lib.trajectory.PathPlannerTrajectoryState;
 import com.pathplanner.lib.trajectory.SwerveModuleTrajectoryState;
@@ -61,6 +63,7 @@ import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.simulation.SimHooks;
+import org.wpilib.util.Pair;
 
 /**
  * Runs a scenario in the Java library and returns its trace, the same as the Python tests' runner
@@ -301,6 +304,14 @@ public class ScenarioRunner {
     scheduler.getDefaultButtonLoop().clear();
     PPLibTesting.resetForTesting();
     PathPlannerPath.clearCache();
+    // Pathfinding's pathfinder, which resetForTesting keeps, as the Python runner's reset clears it
+    try {
+      java.lang.reflect.Field f = Pathfinding.class.getDeclaredField("pathfinder");
+      f.setAccessible(true);
+      f.set(null, null);
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException(e);
+    }
   }
 
   @SuppressWarnings("unchecked")
@@ -362,6 +373,8 @@ public class ScenarioRunner {
       case "namedCommand" -> namedCommand(step);
       case "eventTrigger" -> eventTrigger(step);
       case "setpoint" -> setpoint(step);
+      case "pathfinder" -> pathfinder(step);
+      case "settle" -> settle(objects.get(step.getOrDefault("pathfinder", "pathfinder")));
       case "schedule" ->
           CommandScheduler.getInstance().schedule((Command) objects.get(step.get("command")));
       case "watch" -> {
@@ -486,6 +499,12 @@ public class ScenarioRunner {
           case "translation" -> {
             double[] d = numbers(v);
             yield new Translation2d(d[0], d[1]);
+          }
+          case "pair" -> {
+            JSONArray p = (JSONArray) v;
+            double[] p0 = numbers(p.get(0));
+            double[] p1 = numbers(p.get(1));
+            yield Pair.of(new Translation2d(p0[0], p0[1]), new Translation2d(p1[0], p1[1]));
           }
           case "rotation" -> new Rotation2d(((Number) v).doubleValue());
           case "speeds" -> {
@@ -773,6 +792,58 @@ public class ScenarioRunner {
     }
   }
 
+  /** Makes a LocalADStar from the project's navgrid.json, as Pathfinding's pathfinder. */
+  private void pathfinder(JSONObject step) {
+    LocalADStar pathfinder = new LocalADStar();
+    Pathfinding.setPathfinder(pathfinder);
+    objects.put((String) step.getOrDefault("as", "pathfinder"), pathfinder);
+  }
+
+  /**
+   * Waits for the pathfinder's last plan: until it has taken every request and then slept, so that
+   * the plan a scenario reads is its final one, whatever the thread's timing. The same as the
+   * Python runner's.
+   */
+  static void settle(Object pathfinder) throws Exception {
+    Class<?> c = LocalADStar.class;
+    java.lang.reflect.Field reset = c.getDeclaredField("requestReset");
+    java.lang.reflect.Field minor = c.getDeclaredField("requestMinor");
+    java.lang.reflect.Field major = c.getDeclaredField("requestMajor");
+    java.lang.reflect.Field thread = c.getDeclaredField("planningThread");
+    for (var f : new java.lang.reflect.Field[] {reset, minor, major, thread}) {
+      f.setAccessible(true);
+    }
+    Thread planner = (Thread) thread.get(pathfinder);
+    long deadline = System.nanoTime() + 20_000_000_000L;
+    while (System.nanoTime() < deadline) {
+      boolean busy =
+          reset.getBoolean(pathfinder)
+              || minor.getBoolean(pathfinder)
+              || major.getBoolean(pathfinder);
+      if (!busy && planner.getState() == Thread.State.TIMED_WAITING) {
+        return;
+      }
+      Thread.sleep(1);
+    }
+    StringBuilder state = new StringBuilder("The pathfinder did not settle:");
+    for (String name :
+        new String[] {
+          "requestReset", "requestMinor", "requestMajor", "requestStart", "requestGoal", "eps"
+        }) {
+      java.lang.reflect.Field f = c.getDeclaredField(name);
+      f.setAccessible(true);
+      state.append(' ').append(name).append(' ').append(f.get(pathfinder));
+    }
+    throw new IllegalStateException(state.toString());
+  }
+
+  /** Pathfinding's pathfinder, or null. */
+  private static Object currentPathfinder() throws Exception {
+    java.lang.reflect.Field f = Pathfinding.class.getDeclaredField("pathfinder");
+    f.setAccessible(true);
+    return f.get(null);
+  }
+
   /** Records a pose reset, and resets the robot unless the pose is null. */
   private void resetPose(Pose2d pose) {
     record("resetPose", list((double) cycle, pose));
@@ -840,13 +911,16 @@ public class ScenarioRunner {
     CommandScheduler.getInstance().schedule(command);
   }
 
-  private void run(JSONObject step) {
+  private void run(JSONObject step) throws Exception {
     int every = (int) number(step, "every", 1);
     int cycles = (int) Math.round(((Number) step.get("seconds")).doubleValue() / DT);
     CommandScheduler scheduler = CommandScheduler.getInstance();
     for (int i = 0; i < cycles; i++) {
       SimHooks.stepTiming(DT);
       robot.step(DT);
+      if (Boolean.TRUE.equals(step.get("settle")) && currentPathfinder() != null) {
+        settle(currentPathfinder());
+      }
       scheduler.run();
       cycle++;
       if (cycle % every == 0) {

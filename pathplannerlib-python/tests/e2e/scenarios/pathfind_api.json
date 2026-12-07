@@ -1,0 +1,572 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/pathfind",
+  "robot": {
+    "drive": "swerve"
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "pathfinder"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            7.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "around wall"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "pathInfo",
+      "path": "around wall"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setDynamicObstacles",
+      "args": [
+        {
+          "list": [
+            {
+              "pair": [
+                [
+                  5.0,
+                  2.5
+                ],
+                [
+                  6.0,
+                  4.0
+                ]
+              ]
+            },
+            {
+              "pair": [
+                [
+                  1.5,
+                  0.0
+                ],
+                [
+                  2.0,
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "translation": [
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "with obstacles"
+    },
+    {
+      "op": "pathInfo",
+      "path": "with obstacles"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setDynamicObstacles",
+      "args": [
+        {
+          "list": [
+            {
+              "pair": [
+                [
+                  7.5,
+                  3.5
+                ],
+                [
+                  7.9,
+                  3.9
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "translation": [
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            3.6,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "goal in wall"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "pathInfo",
+      "path": "goal in wall"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            5.8,
+            2.8
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            3.5
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "start in block"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "pathInfo",
+      "path": "start in block"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            6.0,
+            3.5
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            6.0,
+            3.5
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "start is goal"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            0.6,
+            0.55
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "same node"
+    },
+    {
+      "op": "call",
+      "target": "pathfinder",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "call",
+      "class": "Pathfinding",
+      "method": "setStartPosition",
+      "args": [
+        {
+          "translation": [
+            1.0,
+            3.5
+          ]
+        }
+      ]
+    },
+    {
+      "op": "call",
+      "class": "Pathfinding",
+      "method": "setGoalPosition",
+      "args": [
+        {
+          "translation": [
+            7.0,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "class": "Pathfinding",
+      "method": "isNewPathAvailable"
+    },
+    {
+      "op": "call",
+      "class": "Pathfinding",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "static"
+    },
+    {
+      "op": "call",
+      "class": "Pathfinding",
+      "method": "setDynamicObstacles",
+      "args": [
+        {
+          "list": [
+            {
+              "pair": [
+                [
+                  3.0,
+                  3.0
+                ],
+                [
+                  3.4,
+                  3.9
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "translation": [
+            1.0,
+            3.5
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "call",
+      "class": "Pathfinding",
+      "method": "getCurrentPath",
+      "args": [
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        {
+          "goal": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "as": "static obstacles"
+    },
+    {
+      "op": "pathInfo",
+      "path": "static"
+    },
+    {
+      "op": "pathInfo",
+      "path": "static obstacles"
+    }
+  ]
+}

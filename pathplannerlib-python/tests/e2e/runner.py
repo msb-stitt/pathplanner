@@ -11,6 +11,7 @@ trace to traces/; this test compares the two.
 import enum
 import json
 import math
+import time
 import pathlib
 
 import commands2
@@ -35,6 +36,7 @@ from pathplannerlib.path import (ConstraintsZone, EventMarker, GoalEndState, Ide
 from pathplannerlib.trajectory import (PathPlannerTrajectory, PathPlannerTrajectoryState,
                                        SwerveModuleTrajectoryState)
 from pathplannerlib.util import DriveFeedforwards
+from pathplannerlib.pathfinders import LocalADStar
 from pathplannerlib.pathfinding import Pathfinding
 
 from .robot import FirstOrderRobot
@@ -234,6 +236,48 @@ CLASSES = _classes()
 PATH_GETTERS = ('getStartingHolonomicPose', 'getStartingDifferentialPose', 'getInitialHeading', 'isReversed', 'isChoreoPath', 'numPoints', 'getGlobalConstraints', 'getGoalEndState', 'getIdealStartingState', 'getEventMarkers', 'getWaypoints', 'getRotationTargets', 'getPointTowardsZones', 'getConstraintZones', 'getAllPathPoints', 'getPathPoses')
 
 
+class Sleeps:
+    """
+    Stands in for pathfinders.py's time module and counts the planning threads' sleeps: a planner
+    sleeps only when it has no request and no work left.
+    """
+
+    def __init__(self):
+        self.count = 0
+
+    def sleep(self, seconds: float) -> None:
+        self.count += 1
+        time.sleep(seconds)
+
+
+SLEEPS = Sleeps()
+
+
+def settle(pathfinder: LocalADStar, timeout: float = 20.0) -> None:
+    """
+    Waits for the pathfinder's last plan: until it has taken every request and then slept, so that
+    the plan a scenario reads is its final one, whatever the thread's timing. The same as the Java
+    runner's.
+    """
+    deadline = time.monotonic() + timeout
+
+    def busy() -> bool:
+        with pathfinder._requestLock:
+            return pathfinder._requestReset or pathfinder._requestMinor or pathfinder._requestMajor
+
+    while time.monotonic() < deadline:
+        if not busy():
+            seen = SLEEPS.count
+            while SLEEPS.count == seen and time.monotonic() < deadline:
+                time.sleep(0.001)
+            if SLEEPS.count != seen and not busy():
+                return
+        time.sleep(0.001)
+    raise TimeoutError('The pathfinder did not settle: reset %s, minor %s, major %s, eps %s' % (
+        pathfinder._requestReset, pathfinder._requestMinor, pathfinder._requestMajor,
+        getattr(pathfinder, '_eps', None)))
+
+
 class Runner:
     def __init__(self, scenario: dict, motors: dict):
         self.scenario = scenario
@@ -253,6 +297,7 @@ class Runner:
         for module in _DEPLOY_READERS:
             monkeypatch.setattr(module, 'get_deploy_directory', lambda: str(self.deploy))
         monkeypatch.setattr(pathplannerlib.config, 'DCMotor', JavaMotors(self.motors))
+        monkeypatch.setattr(pathplannerlib.pathfinders, 'time', SLEEPS)
         reset_library()
         sim.pause_timing()
         sim.DriverStationSim.set_enabled(True)
@@ -372,6 +417,8 @@ class Runner:
         for _ in range(cycles):
             sim.step_timing(DT)
             self.robot.step(DT)
+            if step.get('settle') and Pathfinding._pathfinder is not None:
+                settle(Pathfinding._pathfinder)
             scheduler.run()
             self.cycle += 1
             if self.cycle % every == 0:
@@ -391,6 +438,8 @@ class Runner:
             return Pose2d(v[0], v[1], Rotation2d(v[2]))
         if kind == 'translation':
             return Translation2d(v[0], v[1])
+        if kind == 'pair':
+            return (Translation2d(*v[0]), Translation2d(*v[1]))
         if kind == 'rotation':
             return Rotation2d(v)
         if kind == 'speeds':
@@ -467,6 +516,15 @@ class Runner:
                     self.record('setpoint', [value(setpoint.robot_relative_speeds),
                                              value(setpoint.module_states),
                                              feedforwards(setpoint.feedforwards)])
+
+    def op_pathfinder(self, step: dict) -> None:
+        """Makes a LocalADStar from the project's navgrid.json, as Pathfinding's pathfinder."""
+        pathfinder = LocalADStar()
+        Pathfinding.setPathfinder(pathfinder)
+        self.objects[step.get('as', 'pathfinder')] = pathfinder
+
+    def op_settle(self, step: dict) -> None:
+        settle(self.objects[step.get('pathfinder', 'pathfinder')])
 
     def op_schedule(self, step: dict) -> None:
         self.objects[step['command']].schedule()

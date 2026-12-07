@@ -1,0 +1,173 @@
+{
+  "project": "pathplannerlib-python/tests/e2e/projects/pathfind",
+  "robot": {
+    "drive": "swerve",
+    "start": [
+      1.0,
+      1.0,
+      0.0
+    ]
+  },
+  "steps": [
+    {
+      "op": "config"
+    },
+    {
+      "op": "autoBuilder",
+      "controller": {
+        "type": "holonomic",
+        "translation": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      },
+      "flip": false
+    },
+    {
+      "op": "pathfinder"
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "isPathfindingConfigured"
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "pathfindToPose",
+      "args": [
+        {
+          "pose": [
+            1.2,
+            1.1,
+            0.0
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        }
+      ],
+      "as": "near"
+    },
+    {
+      "op": "schedule",
+      "command": "near"
+    },
+    {
+      "op": "run",
+      "seconds": 0.5,
+      "every": 5,
+      "settle": true
+    },
+    {
+      "op": "scheduled",
+      "command": "near"
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "pathfindToPose",
+      "args": [
+        {
+          "pose": [
+            7.0,
+            1.0,
+            1.5707963267948966
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        0.0
+      ],
+      "as": "toPose"
+    },
+    {
+      "op": "schedule",
+      "command": "toPose"
+    },
+    {
+      "op": "run",
+      "seconds": 8.0,
+      "every": 10,
+      "settle": true
+    },
+    {
+      "op": "scheduled",
+      "command": "toPose"
+    },
+    {
+      "op": "call",
+      "class": "AutoBuilder",
+      "method": "pathfindToPose",
+      "args": [
+        {
+          "pose": [
+            4.5,
+            3.5,
+            0.0
+          ]
+        },
+        {
+          "constraints": [
+            2.0,
+            2.0,
+            3.0,
+            4.0,
+            12.0,
+            false
+          ]
+        },
+        0.5
+      ],
+      "as": "back"
+    },
+    {
+      "op": "schedule",
+      "command": "back"
+    },
+    {
+      "op": "run",
+      "seconds": 5.0,
+      "every": 10,
+      "settle": true
+    },
+    {
+      "op": "scheduled",
+      "command": "back"
+    },
+    {
+      "op": "command",
+      "speeds": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "op": "run",
+      "seconds": 0.5,
+      "every": 25
+    }
+  ]
+}

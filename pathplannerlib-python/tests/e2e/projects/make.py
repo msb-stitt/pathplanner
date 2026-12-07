@@ -1,8 +1,9 @@
 """
 Writes the end-to-end tests' projects beside itself: the paths, autos and Choreo trajectories of
 features and differential, written by hand to the format the libraries read to reach their
-features and edge cases; differential's settings.json, for a differential robot; and a project
-holding only a settings.json for each drive motor type the GUI offers. Run it from anywhere.
+features and edge cases; differential's settings.json, for a differential robot; pathfind's
+navgrid.json, and navgrid_broken's, which does not parse as one; and a project holding only a
+settings.json for each drive motor type the GUI offers. Run it from anywhere.
 """
 import json
 import pathlib
@@ -155,6 +156,18 @@ def write(path: pathlib.Path, content) -> None:
     path.write_text(json.dumps(content, indent=2) + '\n')
 
 
+def navgrid() -> dict:
+    """An 8 m by 4 m field in 0.25 m nodes, with a wall open at its top and a block."""
+    nodes_x, nodes_y = 32, 16
+    grid = [[False] * nodes_x for _ in range(nodes_y)]
+    for row in range(0, 11):
+        grid[row][14] = grid[row][15] = True
+    for row in range(10, 13):
+        for col in range(22, 26):
+            grid[row][col] = True
+    return {'field_size': {'x': 8.0, 'y': 4.0}, 'nodeSizeMeters': 0.25, 'grid': grid}
+
+
 def main() -> None:
     features_settings = json.loads((deploy('features') / 'pathplanner' / 'settings.json').read_text())
     for project in ('features', 'differential'):
@@ -169,6 +182,10 @@ def main() -> None:
     for motor in MOTORS:
         write(deploy('motor_' + motor) / 'pathplanner' / 'settings.json',
               dict(features_settings, driveMotorType=motor))
+    write(deploy('pathfind') / 'pathplanner' / 'settings.json', features_settings)
+    write(deploy('pathfind') / 'pathplanner' / 'navgrid.json', navgrid())
+    write(deploy('navgrid_broken') / 'pathplanner' / 'settings.json', features_settings)
+    write(deploy('navgrid_broken') / 'pathplanner' / 'navgrid.json', {'grid': 'not a grid'})
     write(deploy('motor_unknown') / 'pathplanner' / 'settings.json',
           dict(features_settings, driveMotorType='steam'))
 

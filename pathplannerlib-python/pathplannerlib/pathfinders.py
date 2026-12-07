@@ -93,14 +93,14 @@ class LocalADStar(Pathfinder):
     _nodesX: int = math.ceil(_fieldLength / _nodeSize)
     _nodesY: int = math.ceil(_fieldWidth / _nodeSize)
 
-    _g: Dict[GridPosition, float] = {}
-    _rhs: Dict[GridPosition, float] = {}
-    _open: Dict[GridPosition, Tuple[float, float]] = {}
-    _incons: Dict[GridPosition, Tuple[float, float]] = {}
-    _closed: Set[GridPosition] = set()
-    _staticObstacles: Set[GridPosition] = set()
-    _dynamicObstacles: Set[GridPosition] = set()
-    _requestObstacles: Set[GridPosition] = set()
+    _g: Dict[GridPosition, float]
+    _rhs: Dict[GridPosition, float]
+    _open: Dict[GridPosition, Tuple[float, float]]
+    _incons: Dict[GridPosition, Tuple[float, float]]
+    _closed: Set[GridPosition]
+    _staticObstacles: Set[GridPosition]
+    _dynamicObstacles: Set[GridPosition]
+    _requestObstacles: Set[GridPosition]
 
     _requestStart: GridPosition
     _requestRealStartPos: Translation2d
@@ -115,13 +115,27 @@ class LocalADStar(Pathfinder):
     _requestReset: bool = True
     _newPathAvailable: bool = True
 
-    _pathLock: RLock = RLock()
-    _requestLock: RLock = RLock()
+    _pathLock: RLock
+    _requestLock: RLock
 
-    _currentWaypoints: List[Waypoint] = []
-    _currentPathFull: List[GridPosition] = []
+    _currentWaypoints: List[Waypoint]
+    _currentPathFull: List[GridPosition]
 
     def __init__(self):
+        # Each instance's own state, as the Java library's fields, so that no two planners share it
+        self._g = {}
+        self._rhs = {}
+        self._open = {}
+        self._incons = {}
+        self._closed = set()
+        self._staticObstacles = set()
+        self._dynamicObstacles = set()
+        self._requestObstacles = set()
+        self._pathLock = RLock()
+        self._requestLock = RLock()
+        self._currentWaypoints = []
+        self._currentPathFull = []
+
         self._planningThread = Thread(target=self._runThread, daemon=True)
 
         self._requestStart = GridPosition(0, 0)

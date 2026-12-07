@@ -994,7 +994,8 @@ class PathPlannerPath:
             # The ideal starting state is known, generate the ideal trajectory
             heading = self.getInitialHeading()
             fieldSpeeds = Translation2d(self._idealStartingState.velocity, heading)
-            startingSpeeds = ChassisVelocities(fieldSpeeds.x, fieldSpeeds.y, 0.0).to_robot_relative(heading)
+            startingSpeeds = ChassisVelocities(fieldSpeeds.x, fieldSpeeds.y, 0.0).to_robot_relative(
+                self._idealStartingState.rotation)
             self._idealTrajectory = self.generateTrajectory(startingSpeeds, self._idealStartingState.rotation,
                                                             robotConfig)
 
@@ -1177,8 +1178,8 @@ class PathPlannerPath:
             delta = distance - targetSpacing
             if delta > targetSpacing * 0.25:
                 # Points are too far apart, increment t by correct amount
-                correctIncrement = (targetSpacing * targetIncrement) / distance
-                pos = pos - targetIncrement + correctIncrement
+                correctIncrement = (targetSpacing * trueIncrement) / distance
+                pos = pos - trueIncrement + correctIncrement
                 trueIncrement = correctIncrement
 
                 position = self._samplePath(pos)
@@ -1189,8 +1190,8 @@ class PathPlannerPath:
                     pos = pos - (correctIncrement * 0.5)
                     trueIncrement = correctIncrement * 0.5
                     position = self._samplePath(pos)
-                else:
-                    invalid = False
+            else:
+                invalid = False
 
             # Add a rotation target to the previous point if it is closer to it than
             # the current point
@@ -1203,7 +1204,10 @@ class PathPlannerPath:
             points[-1].waypointRelativePos = pos
             pos = numSegments
 
-        for i in range(1, len(points) - 1):
+        # As the Java library's loop: the bound read each pass, and the inserted points skipped
+        i = 0
+        while i + 1 < len(points) - 1:
+            i += 1
             # Set the rotation target for point towards zones
             pointZone = self._pointZoneForWaypointPos(points[i].waypointRelativePos)
             if pointZone is not None:
@@ -1224,16 +1228,16 @@ class PathPlannerPath:
                 after2WaypointPos = floatLerp(points[i].waypointRelativePos, points[i + 1].waypointRelativePos, 0.67)
 
                 before1 = PathPoint(self._samplePath(before1WaypointPos), None,
-                                    self._constraintsForWaypointPos(before1WaypointPos))
+                                    points[i].constraints)
                 before1.waypointRelativePos = before1WaypointPos
                 before2 = PathPoint(self._samplePath(before2WaypointPos), None,
-                                    self._constraintsForWaypointPos(before2WaypointPos))
+                                    points[i].constraints)
                 before2.waypointRelativePos = before2WaypointPos
                 after1 = PathPoint(self._samplePath(after1WaypointPos), None,
-                                   self._constraintsForWaypointPos(after1WaypointPos))
+                                   points[i].constraints)
                 after1.waypointRelativePos = after1WaypointPos
                 after2 = PathPoint(self._samplePath(after2WaypointPos), None,
-                                   self._constraintsForWaypointPos(after2WaypointPos))
+                                   points[i].constraints)
                 after2.waypointRelativePos = after2WaypointPos
 
                 points.insert(i, before2)
@@ -1247,10 +1251,10 @@ class PathPlannerPath:
                 afterWaypointPos = floatLerp(points[i].waypointRelativePos, points[i + 1].waypointRelativePos, 0.5)
 
                 before = PathPoint(self._samplePath(beforeWaypointPos), None,
-                                   self._constraintsForWaypointPos(beforeWaypointPos))
+                                   points[i].constraints)
                 before.waypointRelativePos = beforeWaypointPos
                 after = PathPoint(self._samplePath(afterWaypointPos), None,
-                                  self._constraintsForWaypointPos(afterWaypointPos))
+                                  points[i].constraints)
                 after.waypointRelativePos = afterWaypointPos
 
                 points.insert(i, before)
