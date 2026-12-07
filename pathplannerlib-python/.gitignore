@@ -1,4 +1,7 @@
 /dist
 /*.egg-info
 /docs
-/docsmd
+/docsmd/.venv/
+/build/
+/mutants/
+/.coverage

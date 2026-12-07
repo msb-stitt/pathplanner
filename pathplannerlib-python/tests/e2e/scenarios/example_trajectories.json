@@ -1,0 +1,11 @@
+{
+  "project": "examples/java",
+  "robot": {"drive": "swerve"},
+  "steps": [
+    {"op": "config"},
+    {"op": "path", "name": "Pickup"},
+    {"op": "trajectory", "path": "Pickup"},
+    {"op": "path", "name": "Score"},
+    {"op": "trajectory", "path": "Score"}
+  ]
+}

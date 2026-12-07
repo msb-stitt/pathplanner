@@ -1,0 +1,31 @@
+# The fork's gate: `ninja check` holds the Java library's scenario traces to the committed ones,
+# then runs the Python library's tests, which compare its traces with Java's, and fails below the
+# coverage tools/check_coverage.py asks. `ninja mutate` runs mutmut. The Python environment is
+# pathplannerlib-python/.venv, made as pathplannerlib-python/README.md says.
+
+py = pathplannerlib-python
+venv = $py/.venv/bin
+
+rule java
+  command = cd pathplannerlib && ./gradlew build
+  description = the Java library builds and its tests, the scenario traces among them, pass
+  pool = console
+
+rule python
+  command = cd $py && .venv/bin/coverage run -m pytest -q && .venv/bin/coverage json -q -o build/coverage.json && .venv/bin/coverage report --skip-covered && .venv/bin/python tools/check_coverage.py build/coverage.json
+  description = the Python library's tests pass, and cover what tools/check_coverage.py asks
+  pool = console
+
+rule mutate
+  command = cd $py && .venv/bin/mutmut run && .venv/bin/mutmut results && .venv/bin/python tools/check_mutants.py
+  description = mutmut kills each mutant but those listed as equivalent
+  pool = console
+
+# No step writes its output, so each runs every time.
+build java.run: java
+build python.run: python | java.run
+build check: phony python.run
+build mutate.run: mutate | python.run
+build mutate: phony mutate.run
+
+default check

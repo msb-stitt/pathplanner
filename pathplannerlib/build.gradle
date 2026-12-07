@@ -1,4 +1,5 @@
 import org.wpilib.toolchain.*
+import org.gradle.internal.os.OperatingSystem
 
 plugins {
     id 'cpp'
@@ -197,7 +198,57 @@ wrapper {
     gradleVersion = '9.4.1'
 }
 
+// The end-to-end tests run WPILib's HAL, NetworkTables and math in simulation, so the test JVM
+// loads WPILib's JNI libraries for this desktop, from the same WPILib's C++ artifacts.
+def testNativesClassifier = {
+    def os = OperatingSystem.current()
+    def arch = System.getProperty('os.arch')
+    if (os.isMacOsX()) {
+        return 'osxuniversal'
+    }
+    if (os.isWindows()) {
+        return 'windowsx86-64'
+    }
+    return (arch == 'aarch64' || arch == 'arm64') ? 'linuxarm64' : 'linuxx86-64'
+}()
+
+configurations {
+    testNatives
+}
+
+dependencies {
+    [
+        'wpiutil',
+        'wpinet',
+        'ntcore',
+        'wpimath',
+        'hal',
+        'datalog'
+    ].each { lib ->
+        testNatives "org.wpilib.${lib}:${lib}-cpp:${wpilibVersion}:${testNativesClassifier}@zip"
+    }
+}
+
+def testNativesDir = layout.buildDirectory.dir('testNatives')
+
+tasks.register('extractTestNatives', Sync) {
+    from(configurations.testNatives.collect { zipTree(it) }) {
+        include '**/shared/*'
+        exclude '**/*.debug', '**/*.pdb'
+        eachFile { it.path = it.name }
+    }
+    includeEmptyDirs = false
+    into testNativesDir
+}
+
 test {
+    dependsOn 'extractTestNatives'
+    systemProperty 'java.library.path', testNativesDir.get().asFile.absolutePath
+    environment 'LD_LIBRARY_PATH', testNativesDir.get().asFile.absolutePath
+    // The scenario test reads the scenarios and holds or writes their traces.
+    inputs.dir('../pathplannerlib-python/tests/e2e/scenarios')
+    inputs.dir('../pathplannerlib-python/tests/e2e/traces')
+    inputs.property('parityWrite', System.getenv('PARITY_WRITE') ?: '')
     useJUnitPlatform()
     systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
     testLogging {

@@ -1,0 +1,12 @@
+{
+  "project": "examples/java",
+  "robot": {"drive": "swerve", "start": [1.0, 2.0, 0.5], "tau": 0.1, "maxAccel": 4.0, "maxAngularAccel": 6.0},
+  "steps": [
+    {"op": "command", "speeds": [3.0, 1.0, 2.0]},
+    {"op": "run", "seconds": 1.0},
+    {"op": "command", "speeds": [-2.0, 0.5, -1.0]},
+    {"op": "run", "seconds": 1.0},
+    {"op": "command", "speeds": [0.0, 0.0, 0.0]},
+    {"op": "run", "seconds": 0.5}
+  ]
+}

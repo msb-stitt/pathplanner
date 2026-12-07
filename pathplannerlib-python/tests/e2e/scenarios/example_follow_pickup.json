@@ -1,0 +1,13 @@
+{
+  "project": "examples/java",
+  "robot": {"drive": "swerve", "start": [1.4267285779652068, 1.8797673373522068, 0.0]},
+  "steps": [
+    {"op": "config"},
+    {"op": "path", "name": "Pickup"},
+    {"op": "trajectory", "path": "Pickup"},
+    {"op": "autoBuilder", "controller": {"type": "holonomic", "translation": [5.0, 0.0, 0.0], "rotation": [5.0, 0.0, 0.0]}},
+    {"op": "followPath", "path": "Pickup", "as": "follow"},
+    {"op": "run", "seconds": 6.0},
+    {"op": "scheduled", "command": "follow"}
+  ]
+}
