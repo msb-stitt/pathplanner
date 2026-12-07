@@ -1,5 +1,7 @@
 package com.pathplanner.lib.e2e;
 
+import static org.wpilib.units.Units.RotationsPerSecond;
+
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 import com.pathplanner.lib.config.PIDConstants;
@@ -26,6 +28,8 @@ import com.pathplanner.lib.trajectory.SwerveModuleTrajectoryState;
 import com.pathplanner.lib.trajectory.TrajectoryAccess;
 import com.pathplanner.lib.util.DriveFeedforwards;
 import com.pathplanner.lib.util.PPLibTesting;
+import com.pathplanner.lib.util.swerve.SwerveSetpoint;
+import com.pathplanner.lib.util.swerve.SwerveSetpointGenerator;
 import java.io.File;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Executable;
@@ -111,13 +115,13 @@ public class ScenarioRunner {
       return d;
     }
     if (v instanceof Pose2d p) {
-      return list(p.getX(), p.getY(), p.getRotation().getRadians());
+      return list(p.getX(), p.getY(), radians(p.getRotation()));
     }
     if (v instanceof Translation2d t) {
       return list(t.getX(), t.getY());
     }
     if (v instanceof Rotation2d r) {
-      return r.getRadians();
+      return radians(r);
     }
     if (v instanceof ChassisVelocities s) {
       return list(s.vx, s.vy, s.omega);
@@ -256,6 +260,16 @@ public class ScenarioRunner {
     return out;
   }
 
+  /**
+   * A rotation's radians, one within 1e-9 of -pi given as its value plus 2 pi, so that the same
+   * rotation either side of the cut at pi, as the sign of a zero in atan2 decides, is recorded
+   * alike. The same as the Python runner's.
+   */
+  static double radians(Rotation2d r) {
+    double a = r.getRadians();
+    return a < -Math.PI + 1e-9 ? a + 2 * Math.PI : a;
+  }
+
   static Object feedforwards(DriveFeedforwards ff) {
     if (ff == null) {
       return null;
@@ -347,6 +361,7 @@ public class ScenarioRunner {
       case "run" -> run(step);
       case "namedCommand" -> namedCommand(step);
       case "eventTrigger" -> eventTrigger(step);
+      case "setpoint" -> setpoint(step);
       case "schedule" ->
           CommandScheduler.getInstance().schedule((Command) objects.get(step.get("command")));
       case "watch" -> {
@@ -704,6 +719,58 @@ public class ScenarioRunner {
       states.add(trajectoryState(s));
     }
     record("trajectory.states", states);
+  }
+
+  /**
+   * Runs the swerve setpoint generator from rest through the commanded robot-relative speeds, each
+   * [vx, vy, omega, seconds], recording each setpoint.
+   */
+  private void setpoint(JSONObject step) throws Exception {
+    double maxSteer = ((Number) step.get("maxSteer")).doubleValue();
+    SwerveSetpointGenerator generator =
+        Boolean.TRUE.equals(step.get("rotations"))
+            ? new SwerveSetpointGenerator(config, RotationsPerSecond.of(maxSteer))
+            : new SwerveSetpointGenerator(config, maxSteer);
+    int n = config.numModules;
+    SwerveModuleVelocity[] modules = new SwerveModuleVelocity[n];
+    for (int m = 0; m < n; m++) {
+      modules[m] = new SwerveModuleVelocity();
+    }
+    SwerveSetpoint setpoint =
+        new SwerveSetpoint(new ChassisVelocities(), modules, DriveFeedforwards.zeros(n));
+    Object voltage = step.get("voltage");
+    PathConstraints constraints = null;
+    if (step.containsKey("constraints")) {
+      JSONObject c = new JSONObject();
+      c.put("constraints", step.get("constraints"));
+      constraints = (PathConstraints) arg(c, PathConstraints.class, PathConstraints.class);
+    }
+    int every = (int) number(step, "every", 1.0);
+    int count = 0;
+    for (Object o : (JSONArray) step.get("commands")) {
+      double[] c = numbers(o);
+      ChassisVelocities desired = new ChassisVelocities(c[0], c[1], c[2]);
+      for (int i = 0; i < (int) Math.round(c[3] / DT); i++) {
+        if (voltage == null) {
+          setpoint =
+              constraints == null
+                  ? generator.generateSetpoint(setpoint, desired, DT)
+                  : generator.generateSetpoint(setpoint, desired, constraints, DT);
+        } else {
+          double v = "NaN".equals(voltage) ? Double.NaN : ((Number) voltage).doubleValue();
+          setpoint = generator.generateSetpoint(setpoint, desired, constraints, DT, v);
+        }
+        count++;
+        if (count % every == 0) {
+          record(
+              "setpoint",
+              list(
+                  setpoint.robotRelativeSpeeds(),
+                  list((Object[]) setpoint.moduleStates()),
+                  feedforwards(setpoint.feedforwards())));
+        }
+      }
+    }
   }
 
   /** Records a pose reset, and resets the robot unless the pose is null. */

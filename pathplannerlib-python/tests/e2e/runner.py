@@ -14,6 +14,7 @@ import math
 import pathlib
 
 import commands2
+from pathplannerlib.util.swerve import SwerveSetpoint, SwerveSetpointGenerator
 import hal
 import wpilib.simulation as sim
 import numpy as np
@@ -66,6 +67,16 @@ class JavaMotors:
         return lambda num_motors: DCMotor(*self._constants[java_name], num_motors)
 
 
+def radians(r: Rotation2d) -> float:
+    """
+    A rotation's radians, one within 1e-9 of -pi given as its value plus 2 pi, so that the same
+    rotation either side of the cut at pi, as the sign of a zero in atan2 decides, is recorded alike.
+    The same as the Java runner's.
+    """
+    a = r.radians()
+    return a + 2 * math.pi if a < -math.pi + 1e-9 else a
+
+
 def value(v):
     """The value recorded for v: numbers, strings, booleans, null and lists of them."""
     if v is None or isinstance(v, (bool, str)):
@@ -80,11 +91,11 @@ def value(v):
             return 'Infinity' if v > 0 else '-Infinity'
         return v
     if isinstance(v, Pose2d):
-        return [v.x, v.y, v.rotation().radians()]
+        return [v.x, v.y, radians(v.rotation())]
     if isinstance(v, Translation2d):
         return [v.x, v.y]
     if isinstance(v, Rotation2d):
-        return v.radians()
+        return radians(v)
     if isinstance(v, ChassisVelocities):
         return [v.vx, v.vy, v.omega]
     if isinstance(v, (list, tuple)) and v and all(isinstance(x, Event) for x in v):
@@ -428,6 +439,34 @@ class Runner:
 
     def op_command(self, step: dict) -> None:
         self.robot.output(ChassisVelocities(*step['speeds']), None)
+
+    def op_setpoint(self, step: dict) -> None:
+        """
+        Runs the swerve setpoint generator from rest through the commanded robot-relative speeds,
+        each [vx, vy, omega, seconds], recording each setpoint.
+        """
+        if step.get('rotations'):
+            generator = SwerveSetpointGenerator.from_rots_per_sec(self.config, step['maxSteer'])
+        else:
+            generator = SwerveSetpointGenerator(self.config, step['maxSteer'])
+        n = self.config.numModules
+        setpoint = SwerveSetpoint(ChassisVelocities(), [SwerveModuleVelocity() for _ in range(n)],
+                                  DriveFeedforwards.zeros(n))
+        voltage = step.get('voltage')
+        if voltage == 'NaN':
+            voltage = math.nan
+        constraints = self.arg({'constraints': step['constraints']}) if 'constraints' in step else None
+        every = int(step.get('every', 1))
+        count = 0
+        for vx, vy, omega, seconds in step['commands']:
+            for _ in range(int(round(seconds / DT))):
+                setpoint = generator.generateSetpoint(setpoint, ChassisVelocities(vx, vy, omega), DT,
+                                                      voltage, constraints)
+                count += 1
+                if count % every == 0:
+                    self.record('setpoint', [value(setpoint.robot_relative_speeds),
+                                             value(setpoint.module_states),
+                                             feedforwards(setpoint.feedforwards)])
 
     def op_schedule(self, step: dict) -> None:
         self.objects[step['command']].schedule()
