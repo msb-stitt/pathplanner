@@ -433,3 +433,15 @@ def test_planner_step_into_an_obstacle_collides(planner):
     assert planner._isCollision(a, b, {a})
     assert planner._isCollision(a, b, {b})
     assert math.isinf(planner._cost(a, b, {b}))
+
+
+@pytest.mark.parametrize('ref, angle, unwrapped', [
+    (0.0, 4.0, 4.0 - 2.0 * math.pi),
+    (0.0, -4.0, -4.0 + 2.0 * math.pi),
+    (1.0, 2.0, 2.0),
+])
+def test_setpoint_generator_unwraps_an_angle_to_within_pi_of_its_reference(ref, angle, unwrapped):
+    """Each of _unwrapAngle's branches, away from the edges at ±π, which a scenario reaches on
+    one platform's round-off and not another's."""
+    from pathplannerlib.util.swerve import SwerveSetpointGenerator
+    assert SwerveSetpointGenerator._unwrapAngle(ref, angle) == unwrapped
