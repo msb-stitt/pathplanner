@@ -22,3 +22,9 @@ inputs came from. Each runs from `pathplannerlib-python`, and the mutant probes 
 - `kill_check.sh`, with `mutant_check.py`, reports the first scenario each mutant fails;
   `compare.py` and `records_check.py` show where a scenario parts from Java's trace;
   `mutant_plugin.py` runs the unit tests under a mutant, as a pytest plugin.
+- `gui_resave.sh` has PathPlanner's GUI, v2026.1.2, save the `features` project's paths and autos
+  from its model, finding an auto's Reset Odometry checkbox by `gui_find_checkbox.py`; `gui/`
+  holds what it saved. The GUI did not open the autos whose top command is not a sequential group,
+  nor `Everything`, whose wait time is a Choreo expression, so `gui/` lacks them.
+  `gui_compare.py` lists where the GUI's files differ from the hand-written ones, and `gui_run.sh`
+  runs the scenarios on the GUI's files, in a worktree, both libraries compared.
